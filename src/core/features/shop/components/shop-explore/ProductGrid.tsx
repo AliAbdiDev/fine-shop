@@ -41,7 +41,7 @@ export function ProductGrid({
 
   if (products.length === 0) {
     return (
-      <div className="py-12 text-center text-muted-foreground">
+      <div className="text-muted-foreground py-12 text-center">
         محصولی یافت نشد.
       </div>
     );
@@ -88,7 +88,6 @@ export function ProductGrid({
             }
             badge={category}
             title={product.name}
-            description={product.description}
             headerClassName="p-3.5 pb-1"
             footerClassName="p-3.5 pt-0"
             footer={

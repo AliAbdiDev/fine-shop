@@ -16,7 +16,7 @@ export default function RootLayout({
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full py-8">{children}</main>
+      <main className="mx-auto min-h-screen w-full py-8">{children}</main>
       <SiteFooter />
     </>
   );

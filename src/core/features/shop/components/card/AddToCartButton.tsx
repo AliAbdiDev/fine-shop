@@ -58,8 +58,8 @@ export function AddToCartButton({
 
   return (
     <Button
-      size="icon"
-      className="h-8 w-8 shrink-0 rounded-md"
+      size="icon-lg"
+      className="shrink-0 rounded-md"
       aria-label="افزودن به سبد خرید"
       disabled={disabled}
       onClick={handleClick}

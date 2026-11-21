@@ -89,7 +89,7 @@ export function useProducts(p: ListParams) {
 
 export function useInfiniteProducts(
   p: Omit<ListParams, "page">,
-  options?: { enabled?: boolean },
+  options?: { enabled?: boolean, gcTime?: number },
 ) {
   return useInfiniteQuery({
     queryKey: productKeys.infinite(p),
@@ -101,7 +101,8 @@ export function useInfiniteProducts(
       ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.meta?.next ?? undefined,
-    enabled: options?.enabled ?? true,
+    ...options,
+
   });
 }
 

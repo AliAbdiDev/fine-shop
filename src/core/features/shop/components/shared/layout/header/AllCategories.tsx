@@ -23,6 +23,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/core/components/ui/sheet";
+import { getCategoryRoute, ROUTES } from "@/core/constants/misc";
 import { type Categorys } from "@/core/types/entities.types";
 
 /* ─────────────────────────────────────────────
@@ -95,7 +96,9 @@ function VirtualizedCategoryList({
       >
         {virtualizer.getVirtualItems().map((virtualRow) => {
           const item = items[virtualRow.index];
-          const href = item.slug ? `/shop/${item.slug}` : "/shop";
+          const href = item.slug
+            ? getCategoryRoute(item.slug)
+            : (ROUTES.SHOP as Route);
 
           return (
             <div

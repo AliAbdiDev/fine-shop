@@ -2,9 +2,14 @@
 
 import * as React from "react";
 
-import { Loader2, SearchX } from "lucide-react";
+import { type Route } from "next";
+
+import Link from "next/link";
+
+import { ArrowRight, Loader2, SearchX } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 
+import { Button } from "@/core/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -18,7 +23,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/core/components/ui/popover";
+import { ROUTES } from "@/core/constants/misc";
 import { useDebounce } from "@/core/hooks/useDebounce";
+import useHashBackClose from "@/core/hooks/useHashBackCloset";
 import { useInfiniteProducts } from "@/core/services/client/products";
 import { type Product } from "@/core/types/entities.types";
 import { cn } from "@/core/utils/helpers";
@@ -53,9 +60,15 @@ function ProductCommandItem({
       value={String(product.id)}
       disabled={isDisabled}
       onSelect={() => onSelect(product)}
-      className="py-2"
+      className="my-1.5 p-0"
     >
-      <span className="truncate text-sm">{product.name}</span>
+      <Link
+        href={(ROUTES.SHOP + "/" + String(product.id)) as Route}
+        className="block size-full cursor-pointer px-4 py-2.5"
+        onClick={() => onSelect(product)}
+      >
+        <span className="truncate text-sm">{product.name}</span>
+      </Link>
     </CommandItem>
   );
 }
@@ -67,10 +80,12 @@ function ProductCommand({
   onSelect,
   pageSize,
   debounceMs,
+  onOpen,
 }: {
   onSelect: (product: Product) => void;
   pageSize: number;
   debounceMs: number;
+  onOpen: (v: boolean) => void;
 }) {
   const [search, setSearch] = React.useState("");
   const debouncedSearch = useDebounce(search.trim(), debounceMs);
@@ -89,7 +104,7 @@ function ProductCommand({
       search: debouncedSearch,
       page_size: pageSize,
     },
-    { enabled: hasSearch },
+    { enabled: hasSearch, gcTime: 0 },
   );
 
   const products = React.useMemo(
@@ -97,15 +112,6 @@ function ProductCommand({
     [data],
   );
 
-  React.useEffect(() => {
-    console.log("[search]", JSON.stringify(search));
-  }, [search]);
-
-  React.useEffect(() => {
-    console.log("[debouncedSearch]", JSON.stringify(debouncedSearch));
-  }, [debouncedSearch]);
-
-  /* Infinite scroll — فقط وقتی سرچ فعال است */
   const { ref: sentinelRef, inView } = useInView({
     rootMargin: "120px 0px",
     threshold: 0,
@@ -126,17 +132,29 @@ function ProductCommand({
   return (
     <Command
       shouldFilter={false}
-      className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium"
+      className="**:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium"
     >
-      <CommandInput
-        value={search}
-        onValueChange={setSearch}
-        autoFocus
-        placeholder="دنبال چه محصولی می‌گردید؟"
-        inputGroupClassName="h-10! rounded-lg!"
-      />
+      <div className="flex w-full items-center gap-1 pb-2">
+        <Button
+          variant="secondary"
+          className="shrink-0"
+          onClick={() => onOpen(false)}
+        >
+          <ArrowRight />
+        </Button>
 
-      <CommandList key={debouncedSearch} className="max-h-[min(60vh,22rem)]">
+        <CommandInput
+          wrapperClassName="flex-1 min-w-0"
+          inputGroupClassName="h-11! md:h-10! md:rounded-lg!"
+          className="w-full!"
+          value={search}
+          onValueChange={setSearch}
+          autoFocus
+          placeholder="دنبال چه محصولی می‌گردید؟"
+        />
+      </div>
+
+      <CommandList key={debouncedSearch} className="max-h-[min(60vh,20rem)]">
         {/* بدون سرچ: فقط راهنما */}
         {!hasSearch && (
           <div className="text-muted-foreground px-4 py-8 text-center text-sm">
@@ -198,6 +216,7 @@ function ProductCommand({
 /* ─────────────────────────────────────────────
    Public Popover
    ───────────────────────────────────────────── */
+
 export function ProductCommandDialog({
   open: openProp,
   onOpenChange: onOpenChangeProp,
@@ -219,6 +238,16 @@ export function ProductCommandDialog({
     [isControlled, onOpenChangeProp],
   );
 
+  const handleClose = React.useCallback(() => {
+    setOpen(false);
+  }, [setOpen]);
+
+  const { closeWithoutBack } = useHashBackClose({
+    open,
+    onClose: handleClose,
+    hash: "#search",
+  });
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {trigger ? (
@@ -236,9 +265,11 @@ export function ProductCommandDialog({
         )}
       >
         <ProductCommand
+          onOpen={setOpen}
           onSelect={(product) => {
+            // اگر onSelect کاربر را به صفحه محصول هدایت می‌کند، از closeWithoutBack استفاده کنید
+            closeWithoutBack();
             onSelect?.(product);
-            setOpen(false);
           }}
           pageSize={pageSize}
           debounceMs={debounceMs}

@@ -10,7 +10,6 @@ import { ImageIcon } from "lucide-react";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -22,7 +21,6 @@ export interface VerticalCardProps {
   imageAlt?: string;
 
   title?: ReactNode;
-  description?: ReactNode;
   badge?: ReactNode;
   footer?: ReactNode;
   children?: ReactNode;
@@ -63,13 +61,12 @@ export function VerticalCard({
   image,
   imageAlt,
   title,
-  description,
   badge,
   footer,
   children,
   mediaOverlay,
   href,
-  aspect = "4/3",
+  aspect = "video",
   priority = false,
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
   className,
@@ -120,7 +117,7 @@ export function VerticalCard({
         {mediaOverlay}
       </div>
 
-      {(badge || title || description) && (
+      {(badge || title) && (
         <CardHeader
           className={cn(
             "flex flex-col gap-1.5 p-4 pb-2",
@@ -143,12 +140,6 @@ export function VerticalCard({
             >
               {title}
             </CardTitle>
-          )}
-
-          {description && (
-            <CardDescription className="text-muted-foreground text-2xs leading-relaxed sm:text-xs">
-              {description}
-            </CardDescription>
           )}
         </CardHeader>
       )}

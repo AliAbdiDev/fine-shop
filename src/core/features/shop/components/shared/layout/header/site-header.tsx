@@ -9,6 +9,7 @@ import { BadgePercent, Search, Truck } from "lucide-react";
 import { Logo } from "@/core/components/custom/Logos";
 import { Button } from "@/core/components/ui/button";
 import { Separator } from "@/core/components/ui/separator";
+import { getCategoryRoute, ROUTES } from "@/core/constants/misc";
 import { getAllCategories } from "@/core/services/server/categorie";
 import { type Categorys } from "@/core/types/entities.types";
 import { cn } from "@/core/utils/helpers";
@@ -99,7 +100,7 @@ function DesktopNav({
         <div className="flex w-full items-center justify-between">
           <div className="flex items-center gap-3 overflow-x-auto lg:gap-5">
             <Link
-              href={`/shop`}
+              href={ROUTES.SHOP as Route}
               className="text-foreground hover:text-primary text-2xs shrink-0 whitespace-nowrap transition-colors lg:text-xs"
             >
               کل محصولات
@@ -107,7 +108,7 @@ function DesktopNav({
             {categories.slice(0, 5).map((cat) => (
               <Link
                 key={cat.id}
-                href={`/shop/${cat.name}` as Route}
+                href={getCategoryRoute(cat.slug)}
                 className="text-foreground hover:text-primary text-2xs shrink-0 whitespace-nowrap transition-colors lg:text-xs"
               >
                 {cat.name}
@@ -117,7 +118,7 @@ function DesktopNav({
           <Button
             variant="ghost"
             className="font-vazir-bold text-primary hover:text-primary shrink-0 text-[13px] hover:bg-transparent"
-            render={<Link href="/shop" />}
+            render={<Link href={(ROUTES.SHOP + "?sort=descending") as Route} />}
             nativeButton={false}
           >
             <BadgePercent />
@@ -152,7 +153,7 @@ function MobileNav({
           <Button
             variant="ghost"
             className="font-vazir-bold text-primary hover:text-primary text-2xs shrink-0 px-0 hover:bg-transparent"
-            render={<Link href="/shop" />}
+            render={<Link href={(ROUTES.SHOP + "?sort=descending") as Route} />}
             nativeButton={false}
           >
             پیشنهادهای ویژه
@@ -160,10 +161,10 @@ function MobileNav({
           <Button
             variant="ghost"
             className="font-vazir-bold text-2xs h-auto shrink-0 gap-1.5 px-0 hover:bg-transparent"
-            render={<Link href="/shop" />}
+            render={<Link href={(ROUTES.SHOP + "?sort=popular") as Route} />}
             nativeButton={false}
           >
-            پرفروش ها
+            محبوب ترین ها
           </Button>
         </div>
       </div>

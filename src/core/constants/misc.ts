@@ -1,3 +1,5 @@
+import { type Route as NextRoute } from "next";
+
 import { type LayoutRoutes, type AppRoutes } from "../../../.next/types/routes";
 
 export const BRAND_NAME = 'سرو'
@@ -42,6 +44,9 @@ export const ROLE_HOME: Record<Role, Route> = {
     [ROLES.BUYER]: ROUTES.HOME,
     [ROLES.ADMIN]: ROUTES.ADMIN,
 }
+
+export const getCategoryRoute = (slug: string): NextRoute =>
+    `/shop/category/${slug}` as NextRoute;
 
 // dynamic route examp
 // export const ROUTES = {
