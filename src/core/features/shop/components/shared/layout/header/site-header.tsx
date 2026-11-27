@@ -231,7 +231,7 @@ function AnnouncementBar() {
 async function Nav() {
   const r = await getAllCategories();
 
-  const categories: Categorys = r.ok ? r.data : [];
+  const categories: Categorys = r.ok && r.data ? r.data : [];
 
   return (
     <>

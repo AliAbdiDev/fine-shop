@@ -66,7 +66,7 @@ export function VerticalCard({
   children,
   mediaOverlay,
   href,
-  aspect = "video",
+  aspect = "4/3",
   priority = false,
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
   className,
@@ -91,6 +91,7 @@ export function VerticalCard({
         className={cn(
           "relative w-full overflow-hidden bg-white",
           aspectMap[aspect],
+          "h-65",
           mediaBgClassName,
           mediaClassName,
         )}
@@ -120,7 +121,7 @@ export function VerticalCard({
       {(badge || title) && (
         <CardHeader
           className={cn(
-            "flex flex-col gap-1.5 p-4 pb-2",
+            "flex flex-col gap-1.5",
             alignMap[align],
             headerClassName,
           )}
@@ -134,7 +135,7 @@ export function VerticalCard({
           {title && (
             <CardTitle
               className={cn(
-                "font-vazir-bold line-clamp-1 text-base leading-snug",
+                "font-vazir-bold line-clamp-1 pb-2 text-base leading-snug",
                 align === "center" && "text-center",
               )}
             >
@@ -147,7 +148,7 @@ export function VerticalCard({
       {children && (
         <CardContent
           className={cn(
-            "flex flex-1 flex-col gap-2 px-4 pb-2",
+            "flex flex-1 flex-col gap-2 px-4 py-2",
             alignMap[align],
             contentClassName,
           )}

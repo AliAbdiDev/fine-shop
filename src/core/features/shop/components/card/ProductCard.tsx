@@ -2,8 +2,10 @@ import { type Route } from "next";
 
 import { VerticalCard } from "@/core/components/custom/verticalCard";
 import { Badge } from "@/core/components/ui/badge";
-import { type Product } from "@/core/types/entities.types";
-import { isFile, toPersianNum } from "@/core/utils/helpers";
+import { Skeleton } from "@/core/components/ui/skeleton";
+import { ROUTES } from "@/core/constants/misc";
+import { type Image, type Product } from "@/core/types/entities.types";
+import { toPersianNum } from "@/core/utils/helpers";
 
 import { AddToCartButton } from "./AddToCartButton";
 
@@ -13,9 +15,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, priority }: ProductCardProps) {
-  const hasDiscount =
-    product.discountedPrice != null &&
-    product.discountedPrice < product.basePrice;
+  const hasDiscount = product.discountedPrice !== null;
 
   const discount = hasDiscount
     ? Math.round(
@@ -24,16 +24,15 @@ export function ProductCard({ product, priority }: ProductCardProps) {
       )
     : 0;
 
-  const price = product.discountedPrice ?? product.basePrice;
-  const image = !isFile(product.images?.[0]) ? product.images?.[0] : null;
-  const category = product.categoryLabel ?? product.category;
+  const price = product.discountedPrice ?? null;
+  const image = product.images?.[0] as Image;
 
   return (
     <div className="keen-slider__slide">
       <VerticalCard
         image={image?.url || ""}
         imageAlt={image?.alt ?? product.name ?? ""}
-        href={`/product/${product.id}` as Route}
+        href={`${ROUTES.SHOP}/${product.id}` as Route}
         aspect="square"
         className="h-full"
         mediaClassName="bg-secondary"
@@ -48,7 +47,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
             </Badge>
           ) : null
         }
-        badge={category}
+        // badge={category}
         title={product.name}
         headerClassName="p-3.5 pb-1"
         footerClassName="p-3.5 pt-0"
@@ -60,7 +59,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
                   {toPersianNum(product.basePrice)}
                 </span>
               )}
-              <span className="text-sm font-extrabold">
+              <span className="font-vazir-bold text-base">
                 {toPersianNum(price)}
                 <span className="text-muted-foreground mr-1 text-xs font-normal">
                   تومان
@@ -78,3 +77,22 @@ export function ProductCard({ product, priority }: ProductCardProps) {
     </div>
   );
 }
+
+export const ProductCardSkeleton = () => (
+  <div className="border-border bg-card flex flex-col space-y-3 overflow-hidden rounded-lg border p-3.5">
+    <Skeleton className="aspect-4/3 h-60 w-full rounded-md" />
+    <Skeleton className="h-4 w-3/4" />
+    <Skeleton className="h-3 w-1/2" />
+    <div className="flex items-center justify-between pt-2">
+      <Skeleton className="h-4 w-1/3" />
+      <Skeleton className="size-9 rounded-md" />
+    </div>
+  </div>
+);
+export const ProductCardSkeletons = ({ number = 3 }: { number: number }) => {
+  if (number <= 0) return <ProductCardSkeleton />;
+
+  return Array.from({ length: number }).map((_, i) => {
+    return <ProductCardSkeleton key={i} />;
+  });
+};

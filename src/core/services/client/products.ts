@@ -29,7 +29,7 @@ export const useCreateProduct = () => {
       unwrap(
         await api.post<void, Product>("/product/", payload, {
           token,
-          timeout: 30_000,
+          timeout: 120_000,
         }),
       ),
     onSuccess: () => {

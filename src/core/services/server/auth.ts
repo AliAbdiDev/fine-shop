@@ -2,7 +2,6 @@
 
 import { type Route } from "next";
 
-import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { isNullOrUndefined } from "@sindresorhus/is";
@@ -12,7 +11,7 @@ import { api } from "@/core/services/configs/api";
 import { type User } from "@/core/types/entities.types";
 import { deleteCookie, getCookieValue, setCookie } from "@/core/utils/cookie/serverCookie";
 
-import { cookieOptions, profileKey } from "./misc-utils";
+import { cookieOptions } from "./misc-utils";
 import { type ApiResult } from "../configs/fetcher/types/client.types";
 
 type LoginSuccessEnvelope = { data: { user: User }, token: string };
@@ -55,9 +54,7 @@ export async function actionSendLoginOtpAction({
     if (user) {
         await setCookie({
             name: "user-profile",
-            value: {
-                isSuperuser: user.isSuperuser,
-            },
+            value: user,
             options: cookieOptions,
         });
     }
@@ -86,7 +83,6 @@ export const actionLogout = async () => {
         await deleteCookie('token')
         await deleteCookie('user-profile')
 
-        updateTag(profileKey(token))
         redirect('/', 'replace')
     }
     return r

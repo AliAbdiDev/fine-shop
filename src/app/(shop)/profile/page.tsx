@@ -1,7 +1,14 @@
 "use client";
 
-import { MapPin, ShoppingBag, User as UserIcon } from "lucide-react";
+import Link from "next/link";
 
+import { ArrowLeft, MapPin, ShoppingBag, User as UserIcon } from "lucide-react";
+
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/core/components/ui/avatar";
 import {
   Card,
   CardContent,
@@ -15,21 +22,37 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/core/components/ui/tabs";
+import { BREAKPOINTS, ROUTES } from "@/core/constants/misc";
 import {
   ProfileAddressesTab,
   ProfileInfoTab,
   ProfileOrdersTab,
+  resolveAvatarUrl,
 } from "@/core/features/shop/components/profile";
+import { useIsMobile } from "@/core/hooks/use-mobile";
 import { useAuthSelector } from "@/core/states/auth";
+import { type User } from "@/core/types/entities.types";
+
+const MOBILE_PROFILE_LINKS = [
+  {
+    href: ROUTES.PROFILE_ADDRESSES,
+    label: "آدرس‌ها",
+    icon: MapPin,
+  },
+  {
+    href: ROUTES.PROFILE_ORDERS,
+    label: "سفارش‌ها",
+    icon: ShoppingBag,
+  },
+] as const;
 
 /**
- * Skeleton placeholder displayed while authentication and user info are hydrating.
- * Annotated with accessible busy state for assistive technologies.
+ * Skeleton placeholder displayed while authentication, user info, and viewport breakpoint hydrate.
  */
 function ProfileSkeleton() {
   return (
     <div
-      className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:py-8"
+      className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 sm:py-8"
       role="status"
       aria-busy="true"
       aria-live="polite"
@@ -46,16 +69,16 @@ function ProfileSkeleton() {
 
       {/* Main card skeleton */}
       <Card>
-        <CardHeader className="space-y-3 pb-6">
+        <CardHeader className="flex flex-col gap-3 pb-6">
           <div className="flex items-center gap-4">
             <Skeleton className="size-16 rounded-full sm:size-20" />
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Skeleton className="h-6 w-40" />
               <Skeleton className="h-4 w-56" />
             </div>
           </div>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="flex flex-col gap-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
@@ -72,40 +95,109 @@ function ProfileSkeleton() {
 }
 
 /**
- * Buyer Profile Page with 3 accessible tabs:
- * 1. Profile information (view and edit personal details)
- * 2. Addresses (manage saved shipping addresses)
- * 3. Orders and Payments (order tracking and payment history)
+ * Mobile profile overview rendered exclusively below the `sm` (640px) breakpoint.
+ */
+function MobileProfileMenu({ userInfo }: { userInfo: Partial<User> | null }) {
+  const fullName =
+    `${userInfo?.firstName ?? ""} ${userInfo?.lastName ?? ""}`.trim() ||
+    "حساب کاربری خریدار";
+  const email = userInfo?.email || "ایمیل ثبت نشده است";
+  const avatarUrl = resolveAvatarUrl(userInfo?.avatar);
+
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 py-4">
+      <h1 className="sr-only">پروفایل کاربری و تنظیمات حساب</h1>
+
+      <Link
+        href={ROUTES.PROFILE_INFO}
+        aria-label={`ویرایش اطلاعات پروفایل، ${fullName}`}
+        className="focus-visible:ring-ring block w-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+      >
+        <article className="border-border bg-card hover:bg-accent/40 relative flex w-full flex-col items-center gap-2 rounded-2xl border px-4 py-6 text-center shadow-xs transition-colors">
+          <ArrowLeft
+            className="text-muted-foreground absolute top-4 left-4 size-5"
+            aria-hidden="true"
+          />
+
+          <Avatar className="border-border size-20 border">
+            <AvatarImage src={avatarUrl} alt={fullName} />
+            <AvatarFallback className="bg-primary/10 text-primary">
+              <UserIcon className="size-9" aria-hidden="true" />
+            </AvatarFallback>
+          </Avatar>
+
+          <h2 className="font-vazir-bold text-foreground text-base text-balance wrap-break-word">
+            {fullName}
+          </h2>
+
+          <p className="text-muted-foreground max-w-full text-sm break-all">
+            {email}
+          </p>
+        </article>
+      </Link>
+
+      <nav aria-label="بخش‌های حساب کاربری">
+        <ul className="flex flex-col gap-3">
+          {MOBILE_PROFILE_LINKS.map(({ href, label, icon: Icon }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="border-border bg-card hover:bg-accent/40 focus-visible:ring-ring flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon
+                    className="text-muted-foreground size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{label}</span>
+                </span>
+                <ArrowLeft
+                  className="text-muted-foreground size-4 shrink-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}
+
+/**
+ * Buyer Profile Page:
+ * - Mobile (< 640px / `sm`): renders lightweight profile overview card + navigation links.
+ * - Desktop (>= 640px / `sm` and up): renders the 3-tab interface.
  */
 export default function BuyerProfilePage() {
   const tokenIsHydrated = useAuthSelector.useTokenIsHydrated();
   const userInfoIsHydrated = useAuthSelector.useUserInfoIsHydrated();
+  const userInfo = useAuthSelector.useUserInfo();
+  const isMobile = useIsMobile(BREAKPOINTS.sm);
 
-  if (!tokenIsHydrated || !userInfoIsHydrated) {
+  if (!tokenIsHydrated || !userInfoIsHydrated || isMobile === undefined) {
     return <ProfileSkeleton />;
   }
 
+  if (isMobile) return <MobileProfileMenu userInfo={userInfo} />;
+
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-3 py-4 sm:px-6 sm:py-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-3 py-4 sm:px-6 sm:py-6">
       {/* Hidden top-level heading for screen reader navigation hierarchy */}
       <h1 className="sr-only">پروفایل کاربری و تنظیمات حساب</h1>
 
       <Tabs
         defaultValue="info"
-        className="w-full space-y-6"
+        className="flex w-full flex-col gap-6"
         aria-label="بخش‌های پروفایل کاربر"
       >
-        {/* Mobile-optimized scrollable tab bar */}
-        <div className="w-full [scrollbar-width:none] overflow-x-auto pb-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <TabsList
-            aria-label="انتخاب تب پروفایل"
-            className="bg-muted/80 inline-flex h-auto w-full min-w-[340px] items-center justify-between gap-1 rounded-2xl p-1 sm:w-full"
-          >
+        {/* Scrollable tab bar */}
+        <div className="w-full scrollbar-none overflow-x-auto pb-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <TabsList aria-label="انتخاب تب پروفایل" className="max-w-full">
             <TabsTrigger
               value="info"
               id="profile-tab-info"
               aria-controls="profile-panel-info"
-              className="data-active:bg-background min-h-[40px] flex-1 py-2 text-xs font-medium transition-all data-active:shadow-xs sm:text-sm"
             >
               <UserIcon className="size-4 shrink-0" aria-hidden="true" />
               <span>اطلاعات پروفایل</span>
@@ -115,7 +207,6 @@ export default function BuyerProfilePage() {
               value="addresses"
               id="profile-tab-addresses"
               aria-controls="profile-panel-addresses"
-              className="data-active:bg-background min-h-[40px] flex-1 py-2 text-xs font-medium transition-all data-active:shadow-xs sm:text-sm"
             >
               <MapPin className="size-4 shrink-0" aria-hidden="true" />
               <span>آدرس‌ها</span>
@@ -125,7 +216,6 @@ export default function BuyerProfilePage() {
               value="orders"
               id="profile-tab-orders"
               aria-controls="profile-panel-orders"
-              className="data-active:bg-background min-h-[40px] flex-1 py-2 text-xs font-medium transition-all data-active:shadow-xs sm:text-sm"
             >
               <ShoppingBag className="size-4 shrink-0" aria-hidden="true" />
               <span>سفارش‌ها</span>

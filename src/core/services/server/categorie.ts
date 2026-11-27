@@ -6,6 +6,7 @@ import { type Categorys } from "@/core/types/entities.types";
 
 import { categorieKey } from "./misc-utils";
 import { api } from "../configs/api";
+import { type ApiResult } from "../configs/fetcher/types/client.types";
 
 const PAGE_SIZE = 100;
 
@@ -15,37 +16,35 @@ function fetchPage(page: number) {
     });
 }
 
-export async function getAllCategories() {
-    try {
-        cacheTag(categorieKey);
-        cacheLife("max");
+export async function getAllCategories(): Promise<ApiResult<Categorys>> {
+    cacheTag(categorieKey);
+    cacheLife("max");
 
-        const first = await fetchPage(1);
-        if (!first.ok || !first.data) return { ok: false, data: [] } as const;
+    const first = await fetchPage(1);
 
-        const totalPages = first.meta?.totalPages ?? 1;
+    if (!first.ok || !first.data) return first;
 
-        if (totalPages <= 1) return first;
+    const totalPages = first.meta?.totalPages ?? 1;
 
-        const rest = await Promise.all(
-            Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 2)),
-        );
+    if (totalPages <= 1) return first;
 
-        const failed = rest.find((r) => !r.ok);
-        if (failed && !failed.ok) return { ok: false, data: [] } as const;
+    const rest = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 2)),
+    );
 
-        const results = [
-            ...first.data,
-            ...rest.flatMap((r) => (r.ok && r.data ? r.data : [])),
-        ];
+    const failed = rest.find((r) => !r.ok);
 
-        return {
-            ok: true,
-            status: first.status,
-            statusText: first.statusText,
-            data: results,
-        };
-    } catch {
-        return { ok: false, data: [] } as const;
-    }
+    if (failed) return failed;
+
+    const results = [
+        ...first.data,
+        ...rest.flatMap((r) => (r.ok && r.data ? r.data : [])),
+    ];
+
+    return {
+        ok: true,
+        status: first.status,
+        statusText: first.statusText,
+        data: results,
+    };
 }

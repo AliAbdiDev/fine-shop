@@ -1,9 +1,10 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import { type Categorys } from "@/core/types/entities.types";
 
 import { api } from "../configs/api";
 import { unwrap } from "../configs/fetcher/unwrap";
+import { getAllCategories } from "../server/categorie";
 import { categoryKeys, type ListParams } from "../shared/keys";
 
 /* -------------------- select types -------------------- */
@@ -59,4 +60,12 @@ export function useCategoriesInfiniteSelect(
       }
     },
   };
+}
+
+export function useCategories() {
+  return useQuery({
+    queryKey: categoryKeys.all(),
+    queryFn: async () =>
+      unwrap(await getAllCategories()),
+  });
 }

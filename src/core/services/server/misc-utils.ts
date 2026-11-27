@@ -1,5 +1,3 @@
-import { createHash } from "crypto";
-
 import { APP_MODE } from "@/core/constants/misc";
 import { type CookieOptions } from "@/core/utils/cookie/types";
 // Types
@@ -35,10 +33,4 @@ export const cookieOptions: CookieOptions = {
     maxAge: 60 * 60 * 24 * 7,
 };
 
-//helpers
-export function buildHash(input: string): string {
-    return createHash("sha256").update(input).digest("hex").slice(0, 24);
-}
-
-export const profileKey = (token: string) => `profile-${buildHash(token)}`
 export const categorieKey = "categories";

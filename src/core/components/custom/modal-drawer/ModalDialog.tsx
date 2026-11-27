@@ -11,8 +11,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/core/components/ui/dialog";
+import useHashBackClose from "@/core/hooks/useHashBackCloset";
 
-type ModalDialogProps = {
+export type ModalDialogProps = {
   trigger?: React.ReactNode;
   title?: string;
   description?: React.ReactNode;
@@ -52,13 +53,26 @@ export const ModalDialog = ({
 
   const open = isControlled ? controlledOpen : internalOpen;
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (isControlled) {
-      controlledOnOpenChange?.(nextOpen);
-    } else {
-      setInternalOpen(nextOpen);
-    }
-  };
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (isControlled) {
+        controlledOnOpenChange?.(nextOpen);
+      } else {
+        setInternalOpen(nextOpen);
+      }
+    },
+    [isControlled, controlledOnOpenChange],
+  );
+
+  const handleHashClose = React.useCallback(() => {
+    handleOpenChange(false);
+  }, [handleOpenChange]);
+
+  useHashBackClose({
+    open,
+    onClose: handleHashClose,
+    hash: "#modal",
+  });
 
   const previousOpenRef = React.useRef(open);
 

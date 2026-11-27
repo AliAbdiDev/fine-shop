@@ -38,6 +38,20 @@ export const userSchema = z
 
 export type UserTypeSchema = z.infer<typeof userSchema>;
 
+// ------------- Address --------------
+export const addressSchema = z.object({
+    title: maxCharacter().min(1, "لطفاً عنوان آدرس را وارد کنید"),
+    recipientName: maxCharacter().min(1, "نام تحویل‌گیرنده الزامی است"),
+    phone: phoneNumberSchema,
+    province: maxCharacter().min(1, "استان الزامی است"),
+    city: maxCharacter().min(1, "شهر الزامی است"),
+    postalCode: stringSchema.regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد"),
+    addressDetail: maxCharacter(500).min(5, "نشانی دقیق پستی را به طور کامل وارد کنید"),
+    isDefault: z.boolean(),
+});
+
+export type AddressTypeSchema = z.infer<typeof addressSchema>;
+
 // ------------- Product --------------
 export const productSchema = z
     .object({
@@ -58,7 +72,7 @@ export const productSchema = z
                     imageFile
                 ],
                 "لطفا تصویری را آپلود کنید",
-            ) satisfies z.ZodType<ImageWithFile>)
+            ) satisfies z.ZodType<ImageWithFile>, "لطفا تصویری معتبر آپلود کنید")
             .min(1, "لطفا تصویری را آپلود کنید")
             .max(8, "حداکثر تعداد مجاز اپلود 8 تصویر است"),
         isAvailable: z.boolean(),

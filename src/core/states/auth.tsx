@@ -86,6 +86,7 @@ const useAuthStore = createStore<AuthStore>((set, get) => ({
   },
 
   setUserInfo: (next) => {
+    console.log("🚀 ~ next:", next);
     // undefined = "not checked yet" → don't touch the value
     if (next === undefined) {
       if (!get().userInfoIsHydrated) set({ userInfoIsHydrated: true });

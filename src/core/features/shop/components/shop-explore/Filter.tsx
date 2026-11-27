@@ -1,13 +1,10 @@
 "use client";
 
-import { useCallback, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { type Route } from "next";
+import { Search, X } from "lucide-react";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-
-import { Check, Search, X } from "lucide-react";
-
+import { ColorSelectGroup } from "@/core/components/custom/ColorSelectGroup";
 import {
   Accordion,
   AccordionContent,
@@ -20,131 +17,42 @@ import { Checkbox } from "@/core/components/ui/checkbox";
 import { Input } from "@/core/components/ui/input";
 import { Label } from "@/core/components/ui/label";
 import { ScrollArea } from "@/core/components/ui/scroll-area";
+import { useDebouncedCallback } from "@/core/hooks/useDebounce";
+import { type EntityId } from "@/core/types/entities.types";
 import { cn, toPersianNum } from "@/core/utils/helpers";
 
+import {
+  mapColorsToSwatchOptions,
+  type RawColorAttribute,
+} from "./colorPalette";
+import { type ArrayFilterKey } from "./filterSearchParams";
+import { useFilters } from "./useFilters";
+
 /* ─────────────────────────────────────────────
-   Types
+   Types & Helpers
    ───────────────────────────────────────────── */
 
 export interface FilterOption {
-  id: number;
+  id: EntityId;
   name: string;
   slug: string;
   count?: number;
 }
 
-export interface ColorOption {
-  id: number;
-  name: string;
-  slug: string;
-  value: string;
-}
-
+export type ColorOption = RawColorAttribute;
 export interface FilterSidebarProps {
-  categories: FilterOption[];
   colors?: ColorOption[];
   materials?: FilterOption[];
+  sizes?: FilterOption[];
   maxPrice: number;
   className?: string;
 }
 
-/* ─────────────────────────────────────────────
-   URL state hook
-   ───────────────────────────────────────────── */
-
-type ParamValue = string | string[] | number | boolean | null | undefined;
-
-function useFilters() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-
-  const getArray = useCallback(
-    (key: string): string[] => {
-      const v = searchParams.get(key);
-      return v ? v.split(",").filter(Boolean) : [];
-    },
-    [searchParams],
-  );
-
-  const getNumber = useCallback(
-    (key: string): number | null => {
-      const v = searchParams.get(key);
-      if (!v) return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
-    },
-    [searchParams],
-  );
-
-  const setParams = useCallback(
-    (updates: Record<string, ParamValue>) => {
-      const params = new URLSearchParams(searchParams.toString());
-
-      for (const [key, value] of Object.entries(updates)) {
-        if (
-          value === null ||
-          value === undefined ||
-          value === "" ||
-          (Array.isArray(value) && value.length === 0)
-        ) {
-          params.delete(key);
-        } else if (Array.isArray(value)) {
-          params.set(key, value.join(","));
-        } else if (typeof value === "boolean") {
-          if (value) params.set(key, "1");
-          else params.delete(key);
-        } else {
-          params.set(key, String(value));
-        }
-      }
-
-      params.delete("page");
-
-      startTransition(() => {
-        router.push(`${pathname}?${params.toString()}` as Route, {
-          scroll: false,
-        });
-      });
-    },
-    [router, pathname, searchParams],
-  );
-
-  const toggleArray = useCallback(
-    (key: string, value: string) => {
-      const current = getArray(key);
-      const next = current.includes(value)
-        ? current.filter((v) => v !== value)
-        : [...current, value];
-      setParams({ [key]: next });
-    },
-    [getArray, setParams],
-  );
-
-  const clearAll = useCallback(() => {
-    startTransition(() => {
-      router.push(pathname as Route, { scroll: false });
-    });
-  }, [router, pathname]);
-
-  const activeCount = Array.from(searchParams.keys()).filter(
-    (k) =>
-      k !== "sort" &&
-      k !== "page" &&
-      k !== "page_size" &&
-      k !== "search",
-  ).length;
-
-  return {
-    getArray,
-    getNumber,
-    setParams,
-    toggleArray,
-    clearAll,
-    isPending,
-    activeCount,
-  };
+function normalizeDigits(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/\D/g, "");
 }
 
 /* ─────────────────────────────────────────────
@@ -165,6 +73,7 @@ function FilterSection({
       <AccordionTrigger className="font-vazir-bold bg-transparent py-3 text-sm hover:no-underline">
         {title}
       </AccordionTrigger>
+
       <AccordionContent className="bg-transparent pt-1 pb-4">
         {children}
       </AccordionContent>
@@ -180,21 +89,23 @@ function CheckboxList({
   paramKey,
   options,
   searchable = false,
-  maxVisible = 8,
+  maxVisible = 4,
 }: {
-  paramKey: string;
+  paramKey: ArrayFilterKey;
   options: FilterOption[];
   searchable?: boolean;
   maxVisible?: number;
 }) {
-  const { getArray, toggleArray } = useFilters();
+  const { filters, toggleArray } = useFilters();
+  const selected = filters[paramKey] ?? [];
+
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
 
-  const selected = getArray(paramKey);
-
   const filtered = query
-    ? options.filter((o) => o.name.toLowerCase().includes(query.toLowerCase()))
+    ? options.filter((option) =>
+        option.name.toLowerCase().includes(query.toLowerCase()),
+      )
     : options;
 
   const visible = expanded ? filtered : filtered.slice(0, maxVisible);
@@ -206,6 +117,7 @@ function CheckboxList({
       {searchable && (
         <div className="relative">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2" />
+
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -216,49 +128,55 @@ function CheckboxList({
       )}
 
       <ul className="w-full space-y-2.5">
-        {visible.map((opt) => {
-          const id = `${paramKey}-${opt.id}`;
-          const checked = selected.includes(opt.slug);
+        {visible.map((option) => {
+          const id = `${paramKey}-${option.id}`;
+          const checked = selected.includes(option.slug);
 
           return (
-            <li key={opt.id} className="w-full min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <Checkbox
-                    id={id}
-                    checked={checked}
-                    onCheckedChange={() => toggleArray(paramKey, opt.slug)}
-                    className="shrink-0"
-                  />
-                  <Label
-                    htmlFor={id}
-                    title={opt.name}
-                    className="cursor-pointer truncate text-xs font-normal sm:text-[13px]"
-                  >
-                    {opt.name}
-                  </Label>
-                </div>
-                {opt.count != null && (
-                  <span className="text-muted-foreground shrink-0 text-[10px] tabular-nums">
-                    {toPersianNum(opt.count)}
+            <li
+              key={option.id}
+              className="hover:bg-primary/10 w-full rounded-md duration-150"
+            >
+              <Label
+                htmlFor={id}
+                className="flex size-full cursor-pointer items-center gap-2.5 px-1.5 py-1.5"
+              >
+                <Checkbox
+                  id={id}
+                  checked={checked}
+                  onCheckedChange={() => toggleArray(paramKey, option.slug)}
+                  className="size-4"
+                />
+
+                <span
+                  title={option.name}
+                  className="sm:text-2sm truncate text-xs"
+                >
+                  {option.name}
+                </span>
+
+                {option.count != null && (
+                  <span className="text-muted-foreground mr-auto shrink-0 text-[10px] tabular-nums">
+                    {toPersianNum(option.count)}
                   </span>
                 )}
-              </div>
+              </Label>
             </li>
           );
         })}
       </ul>
 
       {hasMore && (
-        <button
+        <Button
           type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="text-primary text-xs hover:underline"
+          variant="ghost"
+          onClick={() => setExpanded((value) => !value)}
+          className="text-xs"
         >
           {expanded
             ? "نمایش کمتر"
             : `نمایش ${toPersianNum(hiddenCount)} مورد دیگر`}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -267,14 +185,15 @@ function CheckboxList({
 /* ─────────────────────────────────────────────
    Price
    ───────────────────────────────────────────── */
-
 function PriceFilter({ maxPrice }: { maxPrice: number }) {
-  const { getNumber, setParams } = useFilters();
-  const minVal = getNumber("min_price")?.toString() ?? "";
-  const maxVal = getNumber("max_price")?.toString() ?? "";
+  const { filters, setPriceRange } = useFilters();
+
+  const minVal = filters.min_price?.toString() ?? "";
+  const maxVal = filters.max_price?.toString() ?? "";
 
   const [min, setMin] = useState(minVal);
   const [prevMinVal, setPrevMinVal] = useState(minVal);
+
   if (minVal !== prevMinVal) {
     setPrevMinVal(minVal);
     setMin(minVal);
@@ -282,16 +201,42 @@ function PriceFilter({ maxPrice }: { maxPrice: number }) {
 
   const [max, setMax] = useState(maxVal);
   const [prevMaxVal, setPrevMaxVal] = useState(maxVal);
+
   if (maxVal !== prevMaxVal) {
     setPrevMaxVal(maxVal);
     setMax(maxVal);
   }
 
-  const apply = () => {
-    setParams({
-      min_price: min ? Number(min) : null,
-      max_price: max ? Number(max) : null,
-    });
+  const applyRange = (nextMin: string, nextMax: string) => {
+    setPriceRange(
+      nextMin ? Number(nextMin) : null,
+      nextMax ? Number(nextMax) : null,
+    );
+  };
+
+  const debouncedApply = useDebouncedCallback(applyRange, 1400);
+
+  useEffect(() => {
+    debouncedApply.cancel();
+  }, [minVal, maxVal, debouncedApply]);
+
+  const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextMin = normalizeDigits(e.target.value);
+    setMin(nextMin);
+    debouncedApply(nextMin, max);
+  };
+
+  const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextMax = normalizeDigits(e.target.value);
+    setMax(nextMax);
+    debouncedApply(min, nextMax);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      debouncedApply.cancel();
+      applyRange(min, max);
+    }
   };
 
   return (
@@ -300,66 +245,49 @@ function PriceFilter({ maxPrice }: { maxPrice: number }) {
         <Input
           type="text"
           inputMode="numeric"
-          value={min}
-          onChange={(e) => setMin(e.target.value.replace(/\D/g, ""))}
-          onBlur={apply}
+          value={toPersianNum(min)}
+          onChange={handleMinChange}
+          onKeyDown={handleKeyDown}
           placeholder="از"
           className="h-9 min-w-0 flex-1 text-xs"
         />
+
         <span className="text-muted-foreground shrink-0 text-xs">تا</span>
+
         <Input
           type="text"
           inputMode="numeric"
-          value={max}
-          onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))}
-          onBlur={apply}
+          value={toPersianNum(max)}
+          onChange={handleMaxChange}
+          onKeyDown={handleKeyDown}
           placeholder="تا"
           className="h-9 min-w-0 flex-1 text-xs"
         />
       </div>
+
       <p className="text-muted-foreground text-[10px]">
         حداکثر تا {toPersianNum(maxPrice)} تومان
       </p>
     </div>
   );
 }
-
 /* ─────────────────────────────────────────────
    Color
    ───────────────────────────────────────────── */
 
 function ColorFilter({ colors }: { colors: ColorOption[] }) {
-  const { getArray, toggleArray } = useFilters();
-  const selected = getArray("رنگ");
+  const { filters, toggleArray } = useFilters();
+  const swatchOptions = useMemo(
+    () => mapColorsToSwatchOptions(colors),
+    [colors],
+  );
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {colors.map((c) => {
-        const checked = selected.includes(c.slug);
-        return (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => toggleArray("رنگ", c.slug)}
-            aria-label={c.name}
-            aria-pressed={checked}
-            title={c.name}
-            className={cn(
-              "ring-border hover:ring-foreground/40 relative h-7 w-7 shrink-0 rounded-full ring-1 transition",
-              checked && "ring-primary ring-2",
-            )}
-            style={{ backgroundColor: c.value }}
-          >
-            {checked && (
-              <Check
-                className="absolute inset-0 m-auto h-3.5 w-3.5 text-white mix-blend-difference"
-                strokeWidth={3}
-              />
-            )}
-          </button>
-        );
-      })}
-    </div>
+    <ColorSelectGroup
+      options={swatchOptions}
+      selected={filters.color ?? []}
+      onToggle={(slug) => toggleArray("color", slug)}
+    />
   );
 }
 
@@ -368,7 +296,7 @@ function ColorFilter({ colors }: { colors: ColorOption[] }) {
    ───────────────────────────────────────────── */
 
 function FilterHeader({ className }: { className?: string }) {
-  const { activeCount, clearAll, isPending } = useFilters();
+  const { activeCount, clearFilters } = useFilters();
 
   return (
     <div
@@ -376,6 +304,7 @@ function FilterHeader({ className }: { className?: string }) {
     >
       <div className="flex min-w-0 items-center gap-2">
         <h2 className="font-vazir-bold truncate text-sm">فیلترها</h2>
+
         {activeCount > 0 && (
           <Badge
             variant="secondary"
@@ -385,13 +314,13 @@ function FilterHeader({ className }: { className?: string }) {
           </Badge>
         )}
       </div>
+
       {activeCount > 0 && (
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          onClick={clearAll}
-          disabled={isPending}
+          onClick={clearFilters}
           className="text-muted-foreground hover:text-destructive h-7 shrink-0 gap-1 px-2 text-[11px]"
         >
           <X className="h-3 w-3" />
@@ -403,28 +332,20 @@ function FilterHeader({ className }: { className?: string }) {
 }
 
 /* ─────────────────────────────────────────────
-   Content — shared
+   Content
    ───────────────────────────────────────────── */
 
 function FilterContent({
-  categories,
   colors,
   materials,
+  sizes,
   maxPrice,
 }: Omit<FilterSidebarProps, "className">) {
   return (
     <>
       <FilterHeader className="pb-2" />
 
-      <Accordion
-        multiple
-        className="border-none"
-        defaultValue={["category", "price", "color", "material"]}
-      >
-        <FilterSection value="category" title="دسته‌بندی">
-          <CheckboxList paramKey="category" options={categories} searchable />
-        </FilterSection>
-
+      <Accordion multiple className="border-none" defaultValue={["price"]}>
         <FilterSection value="price" title="قیمت">
           <PriceFilter maxPrice={maxPrice} />
         </FilterSection>
@@ -437,7 +358,13 @@ function FilterContent({
 
         {materials && materials.length > 0 && (
           <FilterSection value="material" title="جنس">
-            <CheckboxList paramKey="جنس" options={materials} searchable />
+            <CheckboxList paramKey="material" options={materials} searchable />
+          </FilterSection>
+        )}
+
+        {sizes && sizes.length > 0 && (
+          <FilterSection value="size" title="سایز">
+            <CheckboxList paramKey="size" options={sizes} searchable />
           </FilterSection>
         )}
       </Accordion>
@@ -453,7 +380,7 @@ export function FilterSidebar(props: FilterSidebarProps) {
   return (
     <aside
       className={cn(
-        "bg-card border-border sticky top-4 hidden h-fit w-85 shrink-0 overflow-hidden rounded-lg border lg:block",
+        "bg-card border-border sticky top-4 hidden h-fit w-79 shrink-0 overflow-hidden rounded-lg border lg:block",
         props.className,
       )}
     >

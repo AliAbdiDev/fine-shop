@@ -18,6 +18,7 @@
   /* مقیاس با line-height مناسب فارسی */
   --text-2xs: calc(var(--font-size-base) * 0.6875); /* 11px */
   --text-xs: calc(var(--font-size-base) * 0.75); /* 12px */
+  --text-2sm: calc(var(--font-size-base) * 0.738636); /* 13px */
   --text-sm: calc(var(--font-size-base) * 0.875); /* 14px */
   --text-base: var(--font-size-base); /* 16px */
   --text-lg: calc(var(--font-size-base) * 1.125); /* 18px */
@@ -115,7 +116,9 @@
   --popover: oklch(100% 0 0); /* #FFFFFF */
   --popover-foreground: oklch(22.63% 0.016 145.19); /* #262B26 */
 
-  --primary: oklch(53.5% 0.145 40.07); /* Accessible primary for WCAG AA >= 4.5:1 */
+  --primary: oklch(
+    53.5% 0.145 40.07
+  ); /* Accessible primary for WCAG AA >= 4.5:1 */
   --primary-foreground: oklch(100% 0 0); /* #FFFFFF */
 
   /* L2 — سطح ثانویه (مکمل سفید: سکشن‌ها، کارت‌ها، خبرنامه) */

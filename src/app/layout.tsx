@@ -1,13 +1,17 @@
 import localFont from "next/font/local";
 
 import "./globals.css";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Toaster } from "sonner";
 
 import { TooltipProvider } from "@/core/components/ui/tooltip";
 import { MswProvider } from "@/core/mocks/configs/MswProvider";
 import QueryProvider from "@/core/services/configs/query/QueryProvider";
 import { AuthInitializer } from "@/core/states/auth";
+import { getCookieValue } from "@/core/utils/cookie/serverCookie";
 import { cn } from "@/core/utils/helpers";
+
+import { Suspense } from "react";
 
 const vazirRegular = localFont({
   variable: "--vazir-regular",
@@ -71,14 +75,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <TooltipProvider>
           <MswProvider>
-            <AuthInitializer />
+            <Suspense fallback={null}>
+              <AuthSeverWrraper />
+            </Suspense>
             <QueryProvider>
-              {children}
-              <Toaster richColors position="bottom-center" />
+              <NuqsAdapter>{children}</NuqsAdapter>
+              <Toaster
+                richColors
+                position="bottom-center"
+                closeButton
+                dir="rtl"
+                swipeDirections={["bottom", "left", "right", "top"]}
+              />
             </QueryProvider>
           </MswProvider>
         </TooltipProvider>
       </body>
     </html>
   );
+}
+
+async function AuthSeverWrraper() {
+  const token = await getCookieValue("token");
+  const userProfile = token?.trim()
+    ? await getCookieValue("user-profile")
+    : null;
+  const userInfo = token?.trim() ? (userProfile ?? undefined) : null;
+
+  return <AuthInitializer token={token} userInfo={userInfo} />;
 }
