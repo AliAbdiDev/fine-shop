@@ -4,7 +4,7 @@ import { type Metadata } from "next";
 
 import { type SearchParams } from "nuqs/server";
 
-import { ExploreCatalog } from "@/core/features/shop/components/shop-explore/ExploreCatalog";
+import { ExploreCatalog } from "@/core/features/shop/components/shop-explore";
 import {
   hasAnyQueryParam,
   loadFilterSearchParams,

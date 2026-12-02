@@ -26,20 +26,59 @@ import {
 } from "@/core/components/ui/sheet";
 import { ROUTES } from "@/core/constants/misc";
 import {
+  ProductCard,
+  ProductCardSkeletons,
+} from "@/core/features/shop/components/card/ProductCard";
+import { useCategories } from "@/core/services/domains/categories/categories-queries";
+import { useInfiniteProducts } from "@/core/services/domains/products/products-queries";
+import { type ProductListItem } from "@/core/types/entities.types";
+
+import {
   FilterSidebar,
   MobileFilterPanel,
   MobileFilterTrigger,
-} from "@/core/features/shop/components/shop-explore/Filter";
-import { ProductGrid } from "@/core/features/shop/components/shop-explore/ProductGrid";
-import { useCategories } from "@/core/services/client/categories";
-import { useInfiniteProducts } from "@/core/services/client/products";
-
-import { useCatalogFilterProps } from "./useCatalogFilterProps";
-import { useFilters } from "./useFilters";
+} from "./FilterPanel";
+import { useCatalogFilterProps, useFilters } from "./useExploreFilters";
 
 export interface ExploreCatalogProps {
   initialCategory?: string;
   categoryName?: string;
+}
+
+function ProductGrid({
+  products = [],
+  isPending = false,
+  isFetchingNextPage = false,
+}: {
+  products?: ProductListItem[];
+  isPending?: boolean;
+  isFetchingNextPage?: boolean;
+}) {
+  if (isPending) {
+    return (
+      <div className="3xl:grid-cols-4 grid gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+        <ProductCardSkeletons number={6} />
+      </div>
+    );
+  }
+
+  if (products.length === 0) {
+    return (
+      <div className="text-muted-foreground py-12 text-center">
+        محصولی یافت نشد.
+      </div>
+    );
+  }
+
+  return (
+    <div className="3xl:grid-cols-4 grid gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
+
+      {isFetchingNextPage && <ProductCardSkeletons number={3} />}
+    </div>
+  );
 }
 
 export function ExploreCatalog({

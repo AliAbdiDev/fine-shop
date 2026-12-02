@@ -1,4 +1,6 @@
-import { isNullOrUndefined, isNumber } from "@sindresorhus/is";
+"use client";
+
+import { isNumber } from "@sindresorhus/is";
 import {
   useInfiniteQuery,
   useMutation,
@@ -7,18 +9,31 @@ import {
 } from "@tanstack/react-query";
 
 import { useAuthSelector } from "@/core/states/auth";
-import {
-  type Products,
-  type Product,
-  type ProductAttributes,
-  type EntityId,
-} from "@/core/types/entities.types";
+import { type EntityId } from "@/core/types/entities.types";
 
-import { api } from "../configs/api";
-import { type ApiError } from "../configs/fetcher/types/client.types";
-import { unwrap } from "../configs/fetcher/unwrap";
-import { revalidateTagWithTags } from "../server/actions";
-import { attributeKeys, type ListParams, productKeys } from "../shared/keys";
+import {
+  createProduct,
+  deleteProduct,
+  deleteProductImage,
+  fetchProductAttributes,
+  fetchProductById,
+  fetchProducts,
+  updateProduct,
+} from "./products-api";
+import {
+  attributeKeys,
+  PRODUCT_CACHE_TAGS,
+  productKeys,
+} from "./products-keys";
+import { type ApiError } from "../../configs/fetcher/types/client.types";
+import { unwrap } from "../../configs/fetcher/unwrap";
+import { type ListParams } from "../../shared/keys";
+import { revalidateTagWithTags } from "../../shared/revalidate-actions";
+
+function revalidateProductSliders() {
+  void revalidateTagWithTags(PRODUCT_CACHE_TAGS.priceAsc, { expire: 0 });
+  void revalidateTagWithTags(PRODUCT_CACHE_TAGS.popular, { expire: 0 });
+}
 
 export const useCreateProduct = () => {
   const queryClient = useQueryClient();
@@ -26,16 +41,10 @@ export const useCreateProduct = () => {
 
   return useMutation({
     mutationFn: async (payload: FormData) =>
-      unwrap(
-        await api.post<void, Product>("/product/", payload, {
-          token,
-          timeout: 120_000,
-        }),
-      ),
+      unwrap(await createProduct(payload, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-      revalidateTagWithTags("product:price_asc", { expire: 0 });
-      revalidateTagWithTags("product:popular", { expire: 0 });
+      revalidateProductSliders();
     },
     meta: {
       toastMessage: (error) => {
@@ -63,46 +72,34 @@ export function useEditProduct({ id }: { id: EntityId | null }) {
 
   return useMutation({
     mutationFn: async (payload: FormData) => {
-      if (isNullOrUndefined(isId)) throw new Error("id is required");
-      return unwrap(
-        await api.patch<Product, Product>(`/product/${id}/`, payload, {
-          token,
-          timeout: 30_000,
-        }),
-      );
+      if (!isId) throw new Error("id is required");
+      return unwrap(await updateProduct(id, payload, token));
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-      revalidateTagWithTags("product:price_asc", { expire: 0 });
-      revalidateTagWithTags("product:popular", { expire: 0 });
+      revalidateProductSliders();
     },
   });
 }
 
-export function useProducts(p: ListParams) {
+export function useProducts(params: ListParams) {
   return useQuery({
-    queryKey: productKeys.list(p),
-    queryFn: async () =>
-      unwrap(await api.get<Products>("/product/", { query: p })),
+    queryKey: productKeys.list(params),
+    queryFn: async ({ signal }) => unwrap(await fetchProducts(params, { signal })),
   });
 }
 
 export function useInfiniteProducts(
-  p: Omit<ListParams, "page">,
-  options?: { enabled?: boolean, gcTime?: number },
+  params: Omit<ListParams, "page">,
+  options?: { enabled?: boolean; gcTime?: number },
 ) {
   return useInfiniteQuery({
-    queryKey: productKeys.infinite(p),
-    queryFn: async ({ pageParam = 1 }) =>
-      unwrap(
-        await api.get<Products>("/product/", {
-          query: { ...p, page: pageParam },
-        }),
-      ),
+    queryKey: productKeys.infinite(params),
+    queryFn: async ({ pageParam = 1, signal }) =>
+      unwrap(await fetchProducts({ ...params, page: pageParam }, { signal })),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.meta?.next ?? undefined,
     ...options,
-
   });
 }
 
@@ -117,9 +114,9 @@ export function useProduct({
 
   return useQuery({
     queryKey: isId ? productKeys.detail(id) : [],
-    queryFn: async () => {
-      if (isNullOrUndefined(isId)) throw new Error("id is required");
-      return unwrap(await api.get<Product>(`/product/${id}/`));
+    queryFn: async ({ signal }) => {
+      if (!isId) throw new Error("id is required");
+      return unwrap(await fetchProductById(id, { signal }));
     },
     enabled: enabled && isId,
   });
@@ -128,8 +125,7 @@ export function useProduct({
 export const useAttributes = ({ enabled = true }: { enabled?: boolean }) => {
   return useQuery({
     queryKey: attributeKeys.all(),
-    queryFn: async () =>
-      unwrap(await api.get<ProductAttributes>("/product/types/")),
+    queryFn: async ({ signal }) => unwrap(await fetchProductAttributes({ signal })),
     enabled,
   });
 };
@@ -139,13 +135,8 @@ export const useRemoveImageProduct = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (id: EntityId) => {
-      return unwrap(
-        await api.delete<Product, Product>(`/product/image/${id}/`, undefined, {
-          token,
-        }),
-      );
-    },
+    mutationFn: async (id: EntityId) =>
+      unwrap(await deleteProductImage(id, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
     },
@@ -157,17 +148,10 @@ export const useRemoveProduct = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (id: EntityId) => {
-      return unwrap(
-        await api.delete<Product, Product>(`/product/${id}/`, undefined, {
-          token,
-        }),
-      );
-    },
+    mutationFn: async (id: EntityId) => unwrap(await deleteProduct(id, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-      revalidateTagWithTags("product:price_asc", { expire: 0 });
-      revalidateTagWithTags("product:popular", { expire: 0 });
+      revalidateProductSliders();
     },
   });
 };

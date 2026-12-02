@@ -6,8 +6,10 @@ export type ListParams = {
   search?: string;
   [key: string]: unknown;
 };
+
 type Prefix = string;
 
+/** Build a standardized TanStack Query key factory for a service domain. */
 export function createKeys<P extends Prefix>(prefix: P) {
   return {
     all: () => [prefix] as const,
@@ -19,12 +21,3 @@ export function createKeys<P extends Prefix>(prefix: P) {
     detail: (id: EntityId) => [prefix, "detail", id] as const,
   };
 }
-
-/* ============================================================
- * Key instances
- * ============================================================ */
-export const productKeys = createKeys("product");
-export const userKeys = createKeys("user");
-export const profileKeys = createKeys("profile");
-export const attributeKeys = createKeys("attribute");
-export const categoryKeys = createKeys("category");

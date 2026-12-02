@@ -36,7 +36,7 @@ function isPaginated(v: unknown): v is Paginated<unknown> {
 
 export type DefaultAdapter<TRaw = unknown, TData = unknown> = (
     raw: TRaw,
-    query: unknown,
+    params: unknown,
 ) => AdapterOutput<TData>;
 
 /**

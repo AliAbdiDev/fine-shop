@@ -6,9 +6,9 @@ export type Image = {
     id?: EntityId;
 };
 
-export type ImageWithFile = Image | File
+export type ImageWithFile = Image | File;
 
-export type Images = Array<ImageWithFile>
+export type ImagesWithFile = Array<ImageWithFile>;
 
 export type User = {
     id?: EntityId;
@@ -26,29 +26,51 @@ export type User = {
 export type Users = Array<User>;
 
 // ------------- Product --------------
+export type ProductAttributeValue = {
+    label: string;
+    value: string;
+};
+
 export type ProductAttribute = {
     id?: EntityId;
     key: string;
-    values: Array<string>;
+    label: string;
+    values: Array<ProductAttributeValue>;
 };
 
 export type ProductAttributes = Array<ProductAttribute>;
 
-export type Product = {
-    id?: EntityId;
-    name: string;
-    category: string;
-    categoryLabel?: string;
+export type ProductVariant = {
+    id: EntityId;
     stock: number;
     basePrice: number;
-    discountedPrice?: number;
-    description?: string;
-    images: Images;
-    isAvailable?: boolean;
-    attributeList?: Array<ProductAttribute>;
+    discountedPrice: number;
+    attributes: Record<string, string>;
 };
 
-export type Products = Array<Product>;
+export type ProductBase = {
+    id: EntityId;
+    category: string;
+    categoryLabel?: string;
+    description?: string;
+    images: ImagesWithFile;
+    stock: number;
+    isAvailable: boolean;
+    attributeList: ProductAttributes;
+};
+
+export type ProductListItem = ProductBase & {
+    name: string;
+    basePrice: number;
+    discountedPrice: number;
+};
+
+export type ProductDetail = ProductBase & {
+    title: string;
+    variants: Array<ProductVariant>;
+};
+
+export type ProductList = Array<ProductListItem>;
 
 export type Category = {
     id?: EntityId;

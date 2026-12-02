@@ -15,25 +15,32 @@ import "yet-another-react-lightbox/styles.css";
 import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/core/components/ui/radio-group";
-import { type EntityId, type Product } from "@/core/types/entities.types";
+import { type EntityId, type ProductDetail } from "@/core/types/entities.types";
 import { cn, toPersianNum } from "@/core/utils/helpers";
 
 import { RelatedProductsSection } from "./RelatedProductsSection";
 import { type ProcessedAttribute, useProductDetail } from "./useProductDetail";
 
 /* -------------------------- Mock fallback ---------------------------- */
-const DEMO_PRODUCT: Product = {
+const DEMO_PRODUCT: ProductDetail = {
   id: 0,
-  name: "محصول نمونه",
+  title: "محصول نمونه",
   category: "عمومی",
   categoryLabel: "دسته‌بندی عمومی",
   stock: 12,
-  basePrice: 1_280_000,
-  discountedPrice: 896_000,
   description: "توضیحات پیش‌فرض محصول.",
   images: [],
   isAvailable: true,
   attributeList: [],
+  variants: [
+    {
+      id: 1,
+      stock: 12,
+      basePrice: 1_280_000,
+      discountedPrice: 896_000,
+      attributes: {},
+    },
+  ],
 };
 
 /* --------------------- Presentation-only helpers --------------------- */
@@ -52,9 +59,10 @@ const formatPrice = (n: number) => `${toPersianNum(n)} تومان`;
 
 /* ---------------------------- Component ------------------------------ */
 export type ProductDetailContentProps = {
-  product?: Product;
+  product?: ProductDetail;
   onAddToCart?: (payload: {
     productId?: EntityId;
+    variantId?: EntityId;
     quantity: number;
     attributes: Record<string, string>;
   }) => void;
@@ -73,6 +81,8 @@ export function ProductDetailContent({
     allImages,
     slides,
     attributes,
+    basePrice,
+    stock,
     hasDiscount,
     discountPercent,
     finalPrice,
@@ -94,7 +104,7 @@ export function ProductDetailContent({
       <main className="shop-section-space flex w-full flex-col items-start justify-between gap-12 py-3 lg:flex-row">
         <ProductGallery
           images={allImages}
-          productName={product.name}
+          productName={product.title}
           lightboxIndex={lightboxIndex}
           onOpenLightbox={openLightbox}
         />
@@ -103,14 +113,14 @@ export function ProductDetailContent({
         <section className="w-full lg:w-5/12">
           {/* Title */}
           <div className="space-y-3">
-            <h1 className="font-vazir-bold text-2xl">{product.name}</h1>
+            <h1 className="font-vazir-bold text-2xl">{product.title}</h1>
             <p className="text-muted-foreground text-base leading-relaxed">
               {product.description}
             </p>
           </div>
 
           <ProductPrice
-            basePrice={product.basePrice}
+            basePrice={basePrice}
             finalPrice={finalPrice}
             hasDiscount={hasDiscount}
             discountPercent={discountPercent}
@@ -124,7 +134,7 @@ export function ProductDetailContent({
 
           <ProductPurchaseActions
             quantity={quantity}
-            stock={product.stock}
+            stock={stock}
             inStock={inStock}
             canAddToCart={canAddToCart}
             justAdded={justAdded}
@@ -203,7 +213,7 @@ function ProductGallery({
               key={`${src}-${i}`}
               onClick={() => onOpenLightbox(i)}
               className={cn(
-                "bg-muted relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg border ring-2 ring-offset-2 transition",
+                "bg-muted relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border ring-2 ring-offset-2 transition",
                 lightboxIndex === i
                   ? "border-primary ring-primary"
                   : "border-border hover:ring-border ring-transparent",
@@ -220,8 +230,8 @@ function ProductGallery({
 }
 
 type ProductPriceProps = {
-  basePrice: number;
-  finalPrice: number;
+  basePrice: number | null;
+  finalPrice: number | null;
   hasDiscount: boolean;
   discountPercent: number;
 };
@@ -234,7 +244,7 @@ function ProductPrice({
 }: ProductPriceProps) {
   return (
     <div className="border-border border-b pt-8 pb-5">
-      {hasDiscount && (
+      {hasDiscount && basePrice != null && (
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground text-base line-through">
             {formatPrice(basePrice)}
@@ -247,7 +257,7 @@ function ProductPrice({
         </div>
       )}
       <span className="font-vazir-bold text-2xl">
-        {formatPrice(finalPrice)}
+        {finalPrice != null ? formatPrice(finalPrice) : "ناموجود"}
       </span>
     </div>
   );
@@ -281,13 +291,14 @@ function ProductAttributes({
               className="flex flex-row flex-wrap gap-2.5"
             >
               {attr.values.map((val) => {
-                const colorHex = COLOR_MAP[val] ?? val;
+                const colorHex =
+                  COLOR_MAP[val.value] ?? COLOR_MAP[val.label] ?? val.value;
                 return (
                   <RadioGroupItem
-                    key={val}
-                    value={val}
-                    aria-label={val}
-                    title={val}
+                    key={val.value}
+                    value={val.value}
+                    aria-label={val.label}
+                    title={val.label}
                     className={cn(
                       "border-border/80 size-7 rounded-full border transition-all",
                       "cursor-pointer hover:scale-105",
@@ -302,18 +313,18 @@ function ProductAttributes({
           ) : (
             <div className="flex flex-wrap gap-2">
               {attr.values.map((val) => {
-                const selected = selectedAttrs[attr.key] === val;
+                const selected = selectedAttrs[attr.key] === val.value;
                 return (
                   <Button
-                    key={val}
+                    key={val.value}
                     type="button"
                     size="sm"
                     variant={selected ? "default" : "outline"}
-                    onClick={() => onSelectAttribute(attr.key, val)}
+                    onClick={() => onSelectAttribute(attr.key, val.value)}
                     aria-pressed={selected}
                     className="min-w-12"
                   >
-                    {val}
+                    {val.label}
                   </Button>
                 );
               })}

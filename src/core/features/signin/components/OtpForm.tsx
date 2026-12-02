@@ -14,7 +14,7 @@ import {
   useFormApi,
 } from "@/core/components/custom/SmartForm";
 import { InputOTP, REGEXP_ANY_DIGITS } from "@/core/components/ui/input-otp";
-import { actionSendLoginOtpAction } from "@/core/services/server/auth";
+import { actionSendLoginOtpAction } from "@/core/services/domains/auth/auth-actions";
 
 const otpSchema = z.object({
   otp: z.string().length(6, "کد باید ۶ رقم باشد."),

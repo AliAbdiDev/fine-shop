@@ -15,11 +15,12 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { TableContentTemp } from "@/core/components/ui/table";
 import { ROUTES } from "@/core/constants/misc";
-import { type useRemoveProduct } from "@/core/services/client/products";
-import { type Product } from "@/core/types/entities.types";
-import { getDiscountInfo, toPersianNum } from "@/core/utils/helpers";
+import { type useRemoveProduct } from "@/core/services/domains/products/products-queries";
+import { type ProductListItem } from "@/core/types/entities.types";
+import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
+import { toPersianNum } from "@/core/utils/helpers";
 
-const helper = columnHelper<Product>();
+const helper = columnHelper<ProductListItem>();
 
 type RemoveMutation = ReturnType<typeof useRemoveProduct>;
 
@@ -32,7 +33,7 @@ export function ProductActions({
   product,
   remove,
 }: {
-  product: Product;
+  product: ProductListItem;
   remove: RemoveMutation;
 }) {
   const router = useRouter();
@@ -115,7 +116,10 @@ export const getProductCols = (remove: RemoveMutation) => [
 
   helper.accessor("basePrice", {
     header: "قیمت پایه",
-    cell: (info) => toPersianNum(info.getValue()),
+    cell: (info) => {
+      const value = info.getValue();
+      return value != null ? toPersianNum(value) : <TableContentTemp />;
+    },
   }),
 
   helper.accessor("discountedPrice", {
@@ -124,9 +128,12 @@ export const getProductCols = (remove: RemoveMutation) => [
       const discounted = info.getValue();
       const base = info.row.original.basePrice;
 
-      if (!discounted || discounted >= base) return <TableContentTemp />;
+      if (discounted == null || base == null || discounted >= base) {
+        return <TableContentTemp />;
+      }
 
-      const percent = getDiscountInfo(base, discounted).percent;
+      const discountResult = safeCalculateDiscountPercent(base, discounted);
+      const percent = discountResult.success ? discountResult.data : 0;
 
       return (
         <div className="flex items-center gap-2">

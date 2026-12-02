@@ -1,4 +1,4 @@
-import { isNullOrUndefined, isString } from "@sindresorhus/is";
+import { isNullOrUndefined, isPlainObject, isString } from "@sindresorhus/is";
 import { toast } from "sonner";
 
 import { APP_MODE } from "@/core/constants/misc";
@@ -10,31 +10,44 @@ import {
 } from "@/core/constants/status-messages";
 import { type ApiError } from "@/core/services/configs/fetcher/types/client.types";
 
-interface ApiClientError extends Error {
-  apiError: ApiError;
-}
+type ApiErrorLike = Partial<ApiError> & { apiError?: ApiError };
 
-function isApiClientError(e: unknown): e is ApiClientError {
-  return (
-    e instanceof Error &&
-    e.name === "ApiClientError" &&
-    "apiError" in e &&
-    typeof (e as ApiClientError).apiError === "object" &&
-    (e as ApiClientError).apiError !== null
-  );
+function extractApiError(e: unknown): Partial<ApiError> | null {
+  if (e instanceof Error && e.name === "ApiClientError") {
+    const clientErr = e as Error & ApiErrorLike;
+    return clientErr.apiError ?? clientErr;
+  }
+
+  if (isPlainObject(e) && "code" in e && "status" in e) {
+    return e as Partial<ApiError>;
+  }
+
+  return null;
 }
 
 export function resolveErrorMessage(error: unknown): string {
   if (isString(error)) {
-    if (!error || !(error in ERROR_MESSAGES)) return GENERIC_ERROR;
-    return ERROR_MESSAGES[error as ErrorMessagesKeys];
+    const trimmed = error.trim();
+    if (!trimmed) return GENERIC_ERROR;
+    if (trimmed in ERROR_MESSAGES) {
+      return ERROR_MESSAGES[trimmed as ErrorMessagesKeys];
+    }
+    return error;
   }
-  if (isApiClientError(error)) {
-    const { code } = error.apiError;
-    if (!code || !(code in ERROR_MESSAGES)) return GENERIC_ERROR;
 
-    return ERROR_MESSAGES[code as ErrorMessagesKeys];
+  const apiError = extractApiError(error);
+  if (apiError) {
+    const { code, status } = apiError;
+    if (code && code in ERROR_MESSAGES) {
+      return ERROR_MESSAGES[code as ErrorMessagesKeys];
+    }
+    if (status === 0) return ERROR_MESSAGES.NETWORK_ERROR;
+    if (typeof status === "number" && status >= 500) {
+      return ERROR_MESSAGES.SERVER_ERROR;
+    }
+    return GENERIC_ERROR;
   }
+
   return GENERIC_ERROR;
 }
 
@@ -46,6 +59,9 @@ export const notify = {
 
   error: (error?: unknown) => {
     if (!APP_MODE.isClient()) return;
+
+    const apiError = extractApiError(error);
+    if (apiError?.isCanceled) return;
 
     const msg = resolveErrorMessage(error);
     if (!isNullOrUndefined(msg)) {

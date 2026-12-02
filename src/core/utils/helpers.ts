@@ -163,48 +163,6 @@ export function toFormData(
   return fd;
 }
 
-// -----
-export interface DiscountInfo {
-  hasDiscount: boolean;
-  amount: number;
-  percent: number;
-  finalPrice: number;
-  basePrice: number;
-}
-
-/**
- *
- * @example
- *   getDiscountInfo(450_000, 380_000)
- *   // { hasDiscount: true, amount: 70000, percent: 16, finalPrice: 380000, basePrice: 450000 }
- */
-export function getDiscountInfo(
-  basePrice: number,
-  discountedPrice?: number | null,
-): DiscountInfo {
-  const base = Number.isFinite(basePrice) && basePrice > 0 ? basePrice : 0;
-  const discounted =
-    Number.isFinite(discountedPrice) && (discountedPrice ?? 0) > 0
-      ? (discountedPrice as number)
-      : null;
-
-
-  const hasDiscount =
-    base > 0 && discounted !== null && discounted < base;
-
-  const finalPrice = hasDiscount ? discounted! : base;
-  const amount = hasDiscount ? base - finalPrice : 0;
-  const percent = hasDiscount ? Math.round((amount / base) * 100) : 0;
-
-  return {
-    hasDiscount,
-    amount,
-    percent,
-    finalPrice,
-    basePrice: base,
-  };
-}
-
 const PERSIAN_DIGIT_MAP: Record<string, string> = {
   "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
   "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { ModalDialog } from "@/core/components/custom/modal-drawer/ModalDialog";
+import { ModalDrawer } from "@/core/components/custom/modal-drawer/ModalDrawer";
 import { notify } from "@/core/components/custom/notify";
 import { SelectField } from "@/core/components/custom/SelectField";
 import { Button } from "@/core/components/ui/button";
@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/core/components/ui/table";
-import { useAttributes } from "@/core/services/client/products";
+import { useAttributes } from "@/core/services/domains/products/products-queries";
 import { useProductAttributeSelector } from "@/core/states/productAttribute";
 import { type ProductAttributes } from "@/core/types/entities.types";
 
@@ -33,8 +33,8 @@ function ModalAttribute({
   const init = useProductAttributeSelector.useInit();
 
   const attsData = getAllAtts.data?.data || [];
-  const foundValuesByKey =
-    attsData.find((item) => item.key === key)?.values || [];
+  const selectedAttrGroup = attsData.find((item) => item.key === key);
+  const foundValuesByKey = selectedAttrGroup?.values || [];
 
   const isHydrat = useRef(false);
 
@@ -51,7 +51,7 @@ function ModalAttribute({
   const addAtt = useProductAttributeSelector.useAddAtt();
 
   return (
-    <ModalDialog
+    <ModalDrawer
       onClose={() => {
         setValue(null);
         setKey(null);
@@ -83,8 +83,10 @@ function ModalAttribute({
           <TableBody>
             {atts.map((att) => (
               <TableRow key={att.key}>
-                <TableCell>{att.key}</TableCell>
-                <TableCell>{att.values[0]}</TableCell>
+                <TableCell>{att.label || att.key}</TableCell>
+                <TableCell>
+                  {att.values.map((v) => v.label).join("، ")}
+                </TableCell>
                 <TableCell className="w-20">
                   <Button
                     size="sm"
@@ -108,7 +110,7 @@ function ModalAttribute({
                   value={key ?? undefined}
                   options={attsData.map((att) => ({
                     value: att.key,
-                    label: att.key,
+                    label: att.label || att.key,
                   }))}
                   isLoading={getAllAtts.isPending}
                 />
@@ -117,8 +119,8 @@ function ModalAttribute({
                 <SelectField
                   key={`value-select-${key ?? "empty"}`}
                   options={foundValuesByKey.map((foundAtt) => ({
-                    value: foundAtt,
-                    label: foundAtt,
+                    value: foundAtt.value,
+                    label: foundAtt.label,
                   }))}
                   onValueChange={(v: string) => setValue(v)}
                   isLoading={getAllAtts.isPending}
@@ -130,7 +132,14 @@ function ModalAttribute({
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    const r = addAtt({ key, values: value ? [value] : null });
+                    const selectedValueObj = foundValuesByKey.find(
+                      (item) => item.value === value,
+                    );
+                    const r = addAtt({
+                      key,
+                      label: selectedAttrGroup?.label ?? key,
+                      values: selectedValueObj ? [selectedValueObj] : null,
+                    });
                     if (r) notify.error(r.message);
                   }}
                 >
@@ -141,7 +150,7 @@ function ModalAttribute({
           </TableBody>
         </Table>
       </ScrollArea>
-    </ModalDialog>
+    </ModalDrawer>
   );
 }
 

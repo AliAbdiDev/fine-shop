@@ -19,7 +19,7 @@ import { DataTable } from "@/core/components/custom/table/DataTable";
 import { Button } from "@/core/components/ui/button";
 import { getProductCols } from "@/core/features/admin/products/column";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
-import { useProducts, useRemoveProduct } from "@/core/services/client/products";
+import { useProducts, useRemoveProduct } from "@/core/services/domains/products/products-queries";
 
 export default function ProductsPage() {
   const router = useRouter();

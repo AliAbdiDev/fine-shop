@@ -10,7 +10,7 @@ import { Logo } from "@/core/components/custom/Logos";
 import { Button } from "@/core/components/ui/button";
 import { Separator } from "@/core/components/ui/separator";
 import { getCategoryRoute, ROUTES } from "@/core/constants/misc";
-import { getAllCategories } from "@/core/services/server/categorie";
+import { getAllCategories } from "@/core/services/domains/categories/categories-cache";
 import { type Categorys } from "@/core/types/entities.types";
 import { cn } from "@/core/utils/helpers";
 

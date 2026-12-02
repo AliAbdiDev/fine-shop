@@ -2,49 +2,55 @@ import { ProductCard } from "@/core/features/shop/components/card/ProductCard";
 import {
   productsAsc,
   productsPopular,
-} from "@/core/services/server/misc-cache";
+} from "@/core/services/domains/products/products-cache";
 
 import { ProductSliderWrapper } from "../shared/ProductSliderWrapper";
 import { SectionSlider } from "../shared/Section";
 
-export async function EconomicalSlider() {
+async function fetchSliderProducts(
+  loader: typeof productsAsc | typeof productsPopular,
+) {
   try {
-    const result = await productsAsc();
+    const result = await loader();
     if (!result?.ok || !result.data || result.data.length === 0) {
-      return <div className="hidden" aria-hidden="true" />;
+      return null;
     }
-
-    return (
-      <SectionSlider tone="secondary">
-        <ProductSliderWrapper title={"پیشنهادهای خوش‌قیمت"}>
-          {result.data.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </ProductSliderWrapper>
-      </SectionSlider>
-    );
+    return result.data;
   } catch {
-    return <div className="hidden" aria-hidden="true" />;
+    return null;
   }
 }
 
-export async function PopularSlider() {
-  try {
-    const result = await productsPopular();
-    if (!result?.ok || !result.data || result.data.length === 0) {
-      return <div className="hidden" aria-hidden="true" />;
-    }
-
-    return (
-      <SectionSlider tone="card">
-        <ProductSliderWrapper title={"محبوب‌های این روزها"}>
-          {result.data.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </ProductSliderWrapper>
-      </SectionSlider>
-    );
-  } catch {
+export async function EconomicalSlider() {
+  const products = await fetchSliderProducts(productsAsc);
+  if (!products) {
     return <div className="hidden" aria-hidden="true" />;
   }
+
+  return (
+    <SectionSlider tone="secondary">
+      <ProductSliderWrapper title={"پیشنهادهای خوش‌قیمت"}>
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </ProductSliderWrapper>
+    </SectionSlider>
+  );
+}
+
+export async function PopularSlider() {
+  const products = await fetchSliderProducts(productsPopular);
+  if (!products) {
+    return <div className="hidden" aria-hidden="true" />;
+  }
+
+  return (
+    <SectionSlider tone="card">
+      <ProductSliderWrapper title={"محبوب‌های این روزها"}>
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </ProductSliderWrapper>
+    </SectionSlider>
+  );
 }

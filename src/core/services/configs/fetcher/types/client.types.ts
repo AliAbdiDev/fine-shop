@@ -23,6 +23,7 @@ export interface ApiError {
     message: string | null;
     details: { name: string[] } | null;
     raw: unknown;
+    isCanceled?: boolean;
 }
 
 export interface ApiFailure {

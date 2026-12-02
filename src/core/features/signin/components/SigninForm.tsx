@@ -15,7 +15,7 @@ import {
   type FormApi,
 } from "@/core/components/custom/SmartForm";
 import { Input } from "@/core/components/ui/input";
-import { actionSendLoginEmail } from "@/core/services/server/auth";
+import { actionSendLoginEmail } from "@/core/services/domains/auth/auth-actions";
 // اضافه شد
 import { emailShema } from "@/core/validation-shema";
 

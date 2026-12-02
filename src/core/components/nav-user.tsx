@@ -25,9 +25,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/core/components/ui/sidebar";
+import { actionLogout } from "@/core/services/domains/auth/auth-actions";
 
 import { notify } from "./custom/notify";
-import { actionLogout } from "../services/server/auth";
 import { useAuthSelector } from "../states/auth";
 
 export function NavUser() {

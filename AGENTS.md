@@ -9,7 +9,7 @@ This document is the single source of truth for AI agents (Antigravity) working 
 - **Framework**: Next.js 16 (React 19, Turbopack, App Router, Server Actions, Typed Routes, `cacheComponents: true`)
 - **Language**: TypeScript 5 (Strict mode enabled, `@/*` pointing to `./src/*`, `@/core` to `./src/core`)
 - **Styling & UI**: Tailwind CSS, `@base-ui/react`, `@radix-ui/react-slot`, `shadcn/ui`, `lucide-react`, `embla-carousel-react`, `date-fns-jalali`
-- **Data Fetching & Caching**: TanStack Query v5, `ofetch` wrapper, Next.js cache tags (`cacheTag`, `revalidateTag`)
+- **Data Fetching & Caching**: TanStack Query v5, `axios` wrapper, Next.js cache tags (`cacheTag`, `revalidateTag`)
 - **State Management**: Zustand with `auto-zustand-selectors-hook`
 - **Validation**: Zod (schemas located in `src/core/validation-shema.ts`)
 - **API Mocking**: MSW (Mock Service Worker) initialized in `src/instrumentation.ts` when `NEXT_PUBLIC_API_MOCKING=true`
@@ -36,11 +36,10 @@ fine-shop/
 │   │   ├── features/           # Feature-specific components (`admin/`, `shop/`, `signin/`)
 │   │   ├── hooks/              # Reusable React hooks (`useDebounce`, `usePaginationQuery`, etc.)
 │   │   ├── mocks/              # MSW handlers, schema, and server sync scripts
-│   │   ├── services/           # Network & data access layer
-│   │   │   ├── client/         # Client-side React Query services (`products.ts`, etc.)
+│   │   ├── services/           # Network & data access layer (domain co-located)
 │   │   │   ├── configs/        # `api.ts`, ofetch fetcher, QueryClient setup
-│   │   │   ├── server/         # Next.js Server Actions & server-side fetchers
-│   │   │   └── shared/         # Query key factories (`keys.ts`) & cache tags (`tages.ts`)
+│   │   │   ├── domains/        # Vertical domain modules (`products/`, `categories/`, `auth/`, `profile/`, `users/`)
+│   │   │   └── shared/         # Cross-domain primitives (`keys.ts`, `cache-tags.ts`, `revalidate-actions.ts`, `cookies.ts`)
 │   │   ├── states/             # Zustand stores (`auth.tsx`, `breadcrumb.ts`, etc.)
 │   │   ├── types/              # Domain entities (`entities.types.ts`) & shared types
 │   │   ├── utils/              # Pure utilities (`helpers.ts`, `jalali.ts`, cookies, proxy modules)
@@ -68,10 +67,17 @@ To prevent backend response changes from breaking UI components, this codebase e
 4. **API Client** (`src/core/services/configs/api.ts`):
    - Use `api.get`, `api.post`, etc. Always unwrap results using `unwrap(res)` in mutations/queries.
 
-### B. Query Keys & Cache Invalidation
-- Define and use query key factories from `src/core/services/shared/keys.ts` (`createKeys` helper).
-- Invalidate queries on mutation success via `queryClient.invalidateQueries({ queryKey: productKeys.lists() })`.
-- Use `revalidateTagWithTags` from `src/core/services/server/actions.ts` for on-demand server tag revalidation (`Tags` defined in `src/core/services/shared/tages.ts`).
+### B. Domain Co-location, Query Keys & Cache Invalidation
+- Organize API domains vertically under `src/core/services/domains/<domain>/` using explicit runtime suffixes instead of `client/` vs `server/` folders or mixed `index.ts` barrels:
+  - `<domain>-types.ts` — pure TypeScript types (runtime-agnostic)
+  - `<domain>-keys.ts` — TanStack Query keys via `createKeys` (`src/core/services/shared/keys.ts`) and domain cache tag constants
+  - `<domain>-api.ts` — pure `api.*` transport functions shared by both client hooks and server caches (runtime-agnostic)
+  - `<domain>-queries.ts` (`"use client"`) — TanStack Query hooks consuming `<domain>-api.ts` and `<domain>-keys.ts`
+  - `<domain>-cache.ts` (`"use cache"` + `import "server-only"`) — cached RSC fetchers using `cacheTagWithTags` (`src/core/services/shared/cache-tags.ts`)
+  - `<domain>-actions.ts` (`"use server"`) — domain-specific Next.js Server Actions
+- Invalidate client queries on mutation success via `queryClient.invalidateQueries({ queryKey: productKeys.lists() })`.
+- Register every Next.js cache tag in the `CacheTag` union inside `src/core/services/shared/cache-tags.ts` and invalidate from client mutations via `revalidateTagWithTags` in `src/core/services/shared/revalidate-actions.ts`.
+- Service runtime boundaries are enforced by ESLint `import/no-restricted-paths` rules in `eslint.config.mjs`.
 
 ### C. State Management
 - Zustand stores are wrapped with `createSelectorHooks` (`auto-zustand-selectors-hook`).
@@ -80,6 +86,12 @@ To prevent backend response changes from breaking UI components, this codebase e
 ### D. Routing & Route Guards
 - Route paths must reference `ROUTES` in `src/core/constants/misc.ts` rather than hardcoded string literals.
 - Request intercepting and role-based redirects are managed centrally in `src/proxy.ts` (NextProxy) and `src/core/utils/proxy-modules/auth.ts`.
+
+### E. Feature Module Colocation (Flat-First, Threshold-Based)
+- Keep feature-specific UI, hooks, constants, and types colocated inside their feature directory (e.g., `src/core/features/shop/components/product-detail/`, `profile/`, `shop-explore/`) without creating premature `hooks/`, `utils/`, or `types/` subfolders.
+- Keep local types, small helpers, and single-consumer sub-components in the consuming file until real size (~250+ lines) or multi-consumer reuse justifies extraction.
+- Extract separate `.ts` files only for cohesive feature hooks (`useProductDetail.ts`, `useExploreFilters.ts`), large static data (`orders-data.ts`, `colorPalette.ts`), or shared client/server URL schemas (`filterSearchParams.ts`).
+- Expose client feature entrypoints via `index.ts` and keep `nuqs/server` or server-only exports separate so pages never pull client hooks into server metadata or server code into client bundles.
 
 ---
 

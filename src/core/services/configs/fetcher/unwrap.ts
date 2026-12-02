@@ -14,6 +14,9 @@ export function createApiError(apiError: ApiError): ApiError {
     err.status = apiError.status;
     err.details = apiError.details;
     err.raw = apiError.raw;
+    if (apiError.isCanceled) {
+        err.isCanceled = true;
+    }
 
     return err;
 }

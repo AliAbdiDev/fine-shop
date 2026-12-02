@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { type User, type Product, type ImageWithFile } from "./types/entities.types";
+import { type User, type ImageWithFile } from "./types/entities.types";
 import { type Override } from "./types/misc";
 
 export const emailShema = z
@@ -13,8 +13,6 @@ const numberSchema = z.coerce.number("لطفا عدد وارد کنید");
 
 const maxCharacter = (number = 100) =>
     stringSchema.max(number, `حداکثر ${number} کاراکتر میتوانید وارد کنید`);
-
-// ------------- Image Schemas --------------
 
 
 // ------------- Phone --------------
@@ -53,50 +51,72 @@ export const addressSchema = z.object({
 export type AddressTypeSchema = z.infer<typeof addressSchema>;
 
 // ------------- Product --------------
-export const productSchema = z
-    .object({
-        name: maxCharacter(),
-        basePrice: numberSchema,
-        stock: numberSchema,
-        category: maxCharacter(),
-        images: z
-            .array(z.union(
-                [
-                    z.object(
-                        {
-                            url: z.url("لطفا تصویری معتبر آپلود کنید"),
-                            alt: stringSchema,
-                        },
-                        "لطفا تصویری معتبر آپلود کنید",
-                    ),
-                    imageFile
-                ],
-                "لطفا تصویری را آپلود کنید",
-            ) satisfies z.ZodType<ImageWithFile>, "لطفا تصویری معتبر آپلود کنید")
-            .min(1, "لطفا تصویری را آپلود کنید")
-            .max(8, "حداکثر تعداد مجاز اپلود 8 تصویر است"),
-        isAvailable: z.boolean(),
-        description: maxCharacter(5000).optional(),
-        discountedPrice: numberSchema.optional(),
-        attributeList: z
-            .array(
-                z.object({
-                    key: stringSchema,
-                    values: z.array(maxCharacter()).default([]),
-                }),
-            )
-            .optional(),
-    })
-    .superRefine((data, ctx) => {
-        if (
-            data.discountedPrice !== undefined &&
-            data.discountedPrice !== 0 &&
-            data.discountedPrice >= data.basePrice
-        ) {
-            ctx.addIssue({
-                code: "custom",
-                path: ["discountedPrice"],
-                message: "قیمت تخفیف نمی‌تواند مساوی یا بیشتر از قیمت اصلی باشد",
-            });
-        }
-    }) satisfies z.ZodType<Product>;
+const productImageItemSchema = z.union(
+    [
+        z.object(
+            {
+                url: z.url("لطفا تصویری معتبر آپلود کنید"),
+                alt: stringSchema,
+            },
+            "لطفا تصویری معتبر آپلود کنید",
+        ),
+        imageFile,
+    ],
+    "لطفا تصویری را آپلود کنید",
+) satisfies z.ZodType<ImageWithFile>;
+
+const productImagesArraySchema = z.array(
+    productImageItemSchema,
+    "لطفا تصویری معتبر آپلود کنید",
+);
+
+function buildProductSchema(requireImages: boolean) {
+    return z
+        .object({
+            name: maxCharacter(),
+            basePrice: numberSchema,
+            stock: numberSchema,
+            category: maxCharacter(),
+            categoryLabel: stringSchema.optional(),
+            images: (requireImages
+                ? productImagesArraySchema.min(1, "لطفا تصویری را آپلود کنید")
+                : productImagesArraySchema
+            ).max(8, "حداکثر تعداد مجاز اپلود 8 تصویر است"),
+            isAvailable: z.boolean(),
+            description: maxCharacter(5000).optional(),
+            discountedPrice: numberSchema.optional(),
+            attributeList: z
+                .array(
+                    z.object({
+                        key: stringSchema,
+                        label: stringSchema.optional(),
+                        values: z
+                            .array(
+                                z.object({
+                                    label: maxCharacter(),
+                                    value: maxCharacter(),
+                                }),
+                            )
+                            .default([]),
+                    }),
+                )
+                .optional(),
+        })
+        .superRefine((data, ctx) => {
+            if (
+                data.discountedPrice !== undefined &&
+                data.discountedPrice !== 0 &&
+                data.discountedPrice >= data.basePrice
+            ) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["discountedPrice"],
+                    message:
+                        "قیمت تخفیف نمی‌تواند مساوی یا بیشتر از قیمت اصلی باشد",
+                });
+            }
+        });
+}
+
+export const productSchema = buildProductSchema(true);
+export const editProductSchema = buildProductSchema(false);

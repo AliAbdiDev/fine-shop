@@ -1,29 +1,12 @@
+"use client";
+
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import { type Categorys } from "@/core/types/entities.types";
-
-import { api } from "../configs/api";
-import { unwrap } from "../configs/fetcher/unwrap";
-import { getAllCategories } from "../server/categorie";
-import { categoryKeys, type ListParams } from "../shared/keys";
-
-/* -------------------- select types -------------------- */
-
-export interface CategorySelectOption {
-  label: string;
-  value: string;
-}
-
-export interface CategoriesSelectResult {
-  isFetched?: boolean;
-  options: CategorySelectOption[];
-  isLoading: boolean;
-  isFetchingNextPage: boolean;
-  hasNextPage: boolean;
-  onLoadMore: () => void;
-}
-
-/* -------------------- hook -------------------- */
+import { fetchAllCategories, fetchCategoriesPage } from "./categories-api";
+import { categoryKeys } from "./categories-keys";
+import { type CategoriesSelectResult } from "./categories-types";
+import { unwrap } from "../../configs/fetcher/unwrap";
+import { type ListParams } from "../../shared/keys";
 
 export function useCategoriesInfiniteSelect(
   params: ListParams,
@@ -31,12 +14,9 @@ export function useCategoriesInfiniteSelect(
   const query = useInfiniteQuery({
     queryKey: categoryKeys.list(params),
     initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
+    queryFn: async ({ pageParam, signal }) => {
       const full = { ...params, page: pageParam };
-      const res = await api.get<undefined, Categorys>("/product/category/", {
-        query: full,
-      });
-
+      const res = await fetchCategoriesPage(full, { signal });
       const success = unwrap(res);
 
       return {
@@ -65,7 +45,6 @@ export function useCategoriesInfiniteSelect(
 export function useCategories() {
   return useQuery({
     queryKey: categoryKeys.all(),
-    queryFn: async () =>
-      unwrap(await getAllCategories()),
+    queryFn: async ({ signal }) => unwrap(await fetchAllCategories({ signal })),
   });
 }

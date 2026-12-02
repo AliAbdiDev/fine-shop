@@ -4,13 +4,13 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/core/components/ui/button";
 import { useCart } from "@/core/states/cart";
-import { type Product } from "@/core/types/entities.types";
+import { type ProductListItem } from "@/core/types/entities.types";
 import { showAddToCartToast } from "@/core/utils/cart-toast";
 import { isFile } from "@/core/utils/helpers";
 
 interface AddToCartButtonProps {
   disabled?: boolean;
-  product?: Product;
+  product?: ProductListItem;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   showToast?: boolean;
 }
@@ -35,18 +35,18 @@ export function AddToCartButton({
       return;
     }
 
-    if (product && product.id != null) {
+    if (product && product.id != null && product.basePrice != null) {
       const firstImage = product.images?.[0];
       const imageUrl =
         firstImage && !isFile(firstImage) ? firstImage.url : undefined;
 
       addItem({
         id: String(product.id),
-        productId: Number(product.id),
+        productId: product.id,
         name: product.name,
         image: imageUrl,
         basePrice: product.basePrice,
-        discountedPrice: product.discountedPrice,
+        discountedPrice: product.discountedPrice ?? undefined,
         quantity: 1,
       });
 
@@ -61,7 +61,7 @@ export function AddToCartButton({
       size="icon-lg"
       className="shrink-0 rounded-md"
       aria-label="افزودن به سبد خرید"
-      disabled={disabled}
+      disabled={disabled || (product != null && product.basePrice == null)}
       onClick={handleClick}
     >
       <Plus className="h-4 w-4" />

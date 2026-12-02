@@ -4,7 +4,7 @@ import { FormGrid } from "@/core/components/custom/layout/FormGrid";
 import { FormField } from "@/core/components/custom/SmartForm";
 import { ImageUpload } from "@/core/components/custom/UploadFields";
 import { Input } from "@/core/components/ui/input";
-import { removeAvatar } from "@/core/services/server/profile";
+import { removeAvatar } from "@/core/services/domains/profile/profile-actions";
 import { type User } from "@/core/types/entities.types";
 import { formatPhone } from "@/core/utils/helpers";
 

@@ -1,25 +1,39 @@
-import type { FetchOptions } from 'ofetch';
+import { type AxiosRequestConfig } from "axios";
 
 export interface TransformOptions {
   skipTransform?: boolean;
 }
 
 /**
- * نوع body از ofetch (بدون undefined).
- * از NonNullable استفاده می‌کنیم چون خودِ فیلد body در FetchOptions اختیاری است
- * و می‌خوایم فقط نوع غیر undefined رو استخراج کنیم.
+ * Allowed request payload types for the HTTP wrapper.
+ * Supports plain DTO objects/interfaces, arrays, FormData, URLSearchParams, and binary bodies.
  */
-export type RequestBody = NonNullable<FetchOptions<'json'>['body']>;
+export type RequestBody =
+  | Record<string, unknown>
+  | unknown[]
+  | object
+  | string
+  | FormData
+  | URLSearchParams
+  | Blob
+  | ArrayBuffer
+  | ArrayBufferView
+  | null;
 
 /**
- * FetcherOptions روی TBody جنییریک است،
- * و TBody محدود به RequestBody است تا با ofetch سازگار باشد.
+ * Request configuration options extending AxiosRequestConfig without positional method/url/adapter fields.
  */
-export type FetcherOptions<TBody extends RequestBody = RequestBody> =
-  Omit<FetchOptions<'json'>, 'body'> &
+export type FetcherOptions<TBody extends RequestBody = RequestBody> = Omit<
+  AxiosRequestConfig,
+  "url" | "method" | "data" | "adapter"
+> &
   TransformOptions & {
-    body?: TBody;
+    data?: TBody;
   };
 
-/** برای متدهای بدون body (GET) */
-export type RequestOptions = Omit<FetcherOptions, 'method' | 'body'>;
+/** Request options for bodyless methods such as GET. */
+export type RequestOptions = Omit<FetcherOptions, "data">;
+
+/** Request options for DELETE requests, allowing an optional body via `data`. */
+export type DeleteRequestOptions<TBody extends RequestBody = RequestBody> =
+  FetcherOptions<TBody>;

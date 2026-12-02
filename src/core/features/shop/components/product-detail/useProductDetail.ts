@@ -4,7 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
 import { useCart } from "@/core/states/cart";
-import { type EntityId, type Product } from "@/core/types/entities.types";
+import {
+    type EntityId,
+    type ProductAttributeValue,
+    type ProductDetail,
+    type ProductVariant,
+} from "@/core/types/entities.types";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 import { showAddToCartToast } from "@/core/utils/cart-toast";
 import { isFile } from "@/core/utils/helpers";
@@ -13,13 +18,14 @@ export type ProcessedAttribute = {
     key: string;
     label: string;
     isColor: boolean;
-    values: string[];
+    values: ProductAttributeValue[];
 };
 
 export type UseProductDetailOptions = {
-    product: Product;
+    product: ProductDetail;
     onAddToCart?: (payload: {
         productId?: EntityId;
+        variantId?: EntityId;
         quantity: number;
         attributes: Record<string, string>;
     }) => void;
@@ -33,11 +39,26 @@ export function useProductDetail({
 }: UseProductDetailOptions) {
     const { addItem } = useCart();
 
+    const defaultVariant = useMemo(
+        () =>
+            product.variants?.find((v) => v.stock > 0) ??
+            product.variants?.[0] ??
+            null,
+        [product.variants],
+    );
+
+    const [prevProductId, setPrevProductId] = useState(product.id);
     const [selectedAttrs, setSelectedAttrs] = useState<Record<string, string>>(
-        {},
+        () => defaultVariant?.attributes ?? {},
     );
     const [quantity, setQuantity] = useState(1);
     const [justAdded, setJustAdded] = useState(false);
+
+    if (product.id !== prevProductId) {
+        setPrevProductId(product.id);
+        setSelectedAttrs(defaultVariant?.attributes ?? {});
+        setQuantity(1);
+    }
 
     /* ------------------- Lightbox (state-based, نه URL) ------------------- */
     // -1 یعنی بسته. عدد >= 0 یعنی باز و روی همان ایندکس.
@@ -87,31 +108,46 @@ export function useProductDetail({
     const attributes = useMemo<ProcessedAttribute[]>(() => {
         if (!product?.attributeList) return [];
         return product.attributeList.map((attr, idx) => {
-            const key =
-                attr.key ||
-                (attr as unknown as { name?: string }).name ||
-                `attr-${idx}`;
-            const label = (attr as unknown as { label?: string }).label || key;
+            const key = attr.key || `attr-${idx}`;
+            const label = attr.label || key;
             const isColor =
-                (attr as unknown as { type?: string }).type === "color" ||
-                key === "color" ||
-                key === "رنگ";
-            return { key, label, isColor, values: attr.values };
+                key.toLowerCase() === "color" ||
+                key === "رنگ" ||
+                label.toLowerCase() === "color";
+            return { key, label, isColor, values: attr.values ?? [] };
         });
     }, [product.attributeList]);
 
+    const activeVariant = useMemo<ProductVariant | null>(() => {
+        if (!product.variants?.length) return null;
+        return (
+            product.variants.find((variant) =>
+                Object.entries(selectedAttrs).every(
+                    ([k, v]) => variant.attributes?.[k] === v,
+                ),
+            ) ?? null
+        );
+    }, [product.variants, selectedAttrs]);
+
+    const displayVariant = activeVariant ?? defaultVariant;
+    const basePrice = displayVariant?.basePrice ?? null;
+    const discountedPrice = displayVariant?.discountedPrice ?? null;
+    const hasBasePrice = basePrice != null && basePrice > 0;
     const hasDiscount =
-        product.discountedPrice != null &&
-        product.discountedPrice < product.basePrice;
-    const finalPrice = hasDiscount
-        ? product.discountedPrice!
-        : product.basePrice;
-    const discountResult = hasDiscount
-        ? safeCalculateDiscountPercent(product.basePrice, finalPrice)
-        : null;
+        hasBasePrice &&
+        discountedPrice != null &&
+        discountedPrice > 0 &&
+        discountedPrice < basePrice;
+    const finalPrice = hasDiscount ? discountedPrice : basePrice;
+    const discountResult =
+        hasDiscount && basePrice != null && finalPrice != null
+            ? safeCalculateDiscountPercent(basePrice, finalPrice)
+            : null;
     const discountPercent = discountResult?.success ? discountResult.data : 0;
 
-    const inStock = (product.isAvailable ?? true) && product.stock > 0;
+    const stock = activeVariant ? activeVariant.stock : 0;
+    const inStock =
+        product.isAvailable && activeVariant != null && stock > 0 && hasBasePrice;
     const allAttrsSelected = attributes.every(
         (attr) => !!selectedAttrs[attr.key],
     );
@@ -129,21 +165,24 @@ export function useProductDetail({
         setSelectedAttrs((s) => ({ ...s, [key]: value }));
     }, []);
 
+    const safeQuantity = stock > 0 ? Math.min(quantity, stock) : 1;
+
     const incrementQuantity = useCallback(() => {
-        setQuantity((q) => Math.min(Math.max(product.stock, 1), q + 1));
-    }, [product.stock]);
+        setQuantity((q) => Math.min(Math.max(stock, 1), q + 1));
+    }, [stock]);
 
     const decrementQuantity = useCallback(() => {
         setQuantity((q) => Math.max(1, q - 1));
     }, []);
 
     const handleAddToCart = useCallback(() => {
-        if (!canAddToCart) return;
+        if (!canAddToCart || basePrice == null) return;
 
         if (onAddToCart) {
             onAddToCart({
                 productId: product.id,
-                quantity,
+                variantId: activeVariant?.id,
+                quantity: safeQuantity,
                 attributes: selectedAttrs,
             });
         } else if (product.id != null) {
@@ -156,18 +195,21 @@ export function useProductDetail({
                 .map(([k, v]) => `${k}:${v}`)
                 .join("-");
 
-            const itemId = attrSuffix
-                ? `${product.id}-${attrSuffix}`
-                : String(product.id);
+            const itemId = activeVariant
+                ? `${product.id}-v${activeVariant.id}`
+                : attrSuffix
+                    ? `${product.id}-${attrSuffix}`
+                    : String(product.id);
 
             addItem({
                 id: itemId,
-                productId: Number(product.id),
-                name: product.name,
+                productId: product.id,
+                variantId: activeVariant?.id,
+                name: product.title,
                 image: imageUrl,
-                basePrice: product.basePrice,
-                discountedPrice: product.discountedPrice,
-                quantity,
+                basePrice,
+                discountedPrice: discountedPrice ?? undefined,
+                quantity: safeQuantity,
                 attributes:
                     Object.keys(selectedAttrs).length > 0 ? selectedAttrs : undefined,
             });
@@ -175,7 +217,17 @@ export function useProductDetail({
 
         showAddToCartToast();
         setJustAdded(true);
-    }, [canAddToCart, onAddToCart, product, quantity, selectedAttrs, addItem]);
+    }, [
+        canAddToCart,
+        basePrice,
+        discountedPrice,
+        onAddToCart,
+        product,
+        activeVariant,
+        safeQuantity,
+        selectedAttrs,
+        addItem,
+    ]);
 
     useEffect(() => {
         if (!justAdded) return;
@@ -186,7 +238,7 @@ export function useProductDetail({
     return {
         // state
         selectedAttrs,
-        quantity,
+        quantity: safeQuantity,
         justAdded,
         lightboxIndex,
         isLightboxOpen,
@@ -194,6 +246,9 @@ export function useProductDetail({
         allImages,
         slides,
         attributes,
+        activeVariant,
+        basePrice,
+        stock,
         hasDiscount,
         discountPercent,
         finalPrice,

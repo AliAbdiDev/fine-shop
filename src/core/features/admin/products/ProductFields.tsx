@@ -14,9 +14,9 @@ import {
 import { ImageUpload } from "@/core/components/custom/UploadFields";
 import { Input } from "@/core/components/ui/input";
 import { Textarea } from "@/core/components/ui/textarea";
-import { type CategoriesSelectResult } from "@/core/services/client/categories";
-import { useRemoveImageProduct } from "@/core/services/client/products";
-import { type Product } from "@/core/types/entities.types";
+import { type CategoriesSelectResult } from "@/core/services/domains/categories/categories-types";
+import { useRemoveImageProduct } from "@/core/services/domains/products/products-queries";
+import { type ImagesWithFile } from "@/core/types/entities.types";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 import { type productSchema } from "@/core/validation-shema";
 
@@ -154,7 +154,7 @@ export function ProductFields({
       <FormField className="pt-3" name="images" label="آپلود تصویر">
         {({ field }) => {
           const currentImages =
-            (field.value as unknown as Product["images"]) ?? [];
+            (field.value as unknown as ImagesWithFile) ?? [];
 
           const reachedMax = currentImages.length >= MAX_IMAGES;
           const slotCount = reachedMax ? MAX_IMAGES : currentImages.length + 1;

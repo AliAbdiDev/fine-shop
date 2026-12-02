@@ -7,13 +7,14 @@ import {
   ProductDetailContent,
   ProductDetailSkeleton,
 } from "@/core/features/shop/components/product-detail";
-import { useProduct } from "@/core/services/client/products";
-import { type EntityId, type Product } from "@/core/types/entities.types";
+import { useProduct } from "@/core/services/domains/products/products-queries";
+import { type EntityId, type ProductDetail } from "@/core/types/entities.types";
 
 type Props = {
-  product?: Product;
+  product?: ProductDetail;
   onAddToCart?: (payload: {
     productId?: EntityId;
+    variantId?: EntityId;
     quantity: number;
     attributes: Record<string, string>;
   }) => void;

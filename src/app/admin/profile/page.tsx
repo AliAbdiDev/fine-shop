@@ -12,7 +12,7 @@ import {
 import { notify } from "@/core/components/custom/notify";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
 import { ProfileFields } from "@/core/features/admin/profile/ProfileFields";
-import { updateProfile } from "@/core/services/server/profile";
+import { updateProfile } from "@/core/services/domains/profile/profile-actions";
 import { useAuthSelector } from "@/core/states/auth";
 import { formatPhone, toFormData } from "@/core/utils/helpers";
 import { userSchema, type UserTypeSchema } from "@/core/validation-shema";

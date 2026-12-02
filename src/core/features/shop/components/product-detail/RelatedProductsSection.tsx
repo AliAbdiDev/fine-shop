@@ -6,7 +6,7 @@ import { ChevronLeft } from "lucide-react";
 
 import { ButtonLink } from "@/core/components/ui/button";
 import { ROUTES } from "@/core/constants/misc";
-import { useProducts } from "@/core/services/client/products";
+import { useProducts } from "@/core/services/domains/products/products-queries";
 import { type EntityId } from "@/core/types/entities.types";
 
 import { ProductCard, ProductCardSkeletons } from "../card/ProductCard";

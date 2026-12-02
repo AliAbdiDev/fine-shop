@@ -2,9 +2,12 @@ import { createSelectorHooks } from "auto-zustand-selectors-hook";
 import { createStore } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { type EntityId } from "@/core/types/entities.types";
+
 export interface CartItem {
   id: string;
-  productId: number;
+  productId: EntityId;
+  variantId?: EntityId;
   name: string;
   image?: string;
   basePrice: number;

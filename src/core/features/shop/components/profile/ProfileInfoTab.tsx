@@ -23,7 +23,7 @@ import {
   CardTitle,
 } from "@/core/components/ui/card";
 import { Input } from "@/core/components/ui/input";
-import { removeAvatar, updateProfile } from "@/core/services/server/profile";
+import { removeAvatar, updateProfile } from "@/core/services/domains/profile/profile-actions";
 import { useAuthSelector } from "@/core/states/auth";
 import { type User } from "@/core/types/entities.types";
 import { formatPhone, toFormData } from "@/core/utils/helpers";

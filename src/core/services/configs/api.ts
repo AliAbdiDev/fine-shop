@@ -1,51 +1,60 @@
-import { createFetch } from 'ofetch';
+import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from "axios";
 
-import { transformKeys } from '@/core/utils/helpers';
+import { transformKeys } from "@/core/utils/helpers";
 
-import { contractToClient } from './fetcher/adapters';
-import { createApi } from './fetcher/fetcher';
-import { shouldTransform, isPlainData } from './fetcher/helper';
+import { contractToClient } from "./fetcher/adapters";
+import { createApi } from "./fetcher/fetcher";
+import { isPlainData, shouldTransform } from "./fetcher/helper";
 
-const clientConfig = createFetch({
-    fetch: (input: RequestInfo | URL, init?: RequestInit) =>
-        globalThis.fetch(input, init),
-}).create({
-    baseURL: process.env.NEXT_PUBLIC_API_BASE_URL + '/api',
-    retryDelay: 500,
-    timeout: 90_000,
-    retryStatusCodes: [408, 425, 500, 502, 503, 504],
+const baseURL = `${(process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "")}/api`;
 
-    onRequest({ options }) {
-        const idempotent =
-            !options.method || /^(GET|HEAD|OPTIONS)$/i.test(options.method);
-        if (options.retry === undefined) options.retry = idempotent ? 1 : false;
+export const axiosInstance = axios.create({
+  baseURL,
+  timeout: 90_000,
+  paramsSerializer: {
+    indexes: null,
+  },
+});
 
-        if (shouldTransform(options)) {
-            const body = options.body;
-            if (
-                isPlainData(body) ||
-                body instanceof FormData ||
-                body instanceof URLSearchParams
-            ) {
-                options.body = transformKeys(body, 'snake');
-            }
+axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (shouldTransform(config)) {
+    if (
+      isPlainData(config.data) ||
+      config.data instanceof FormData ||
+      config.data instanceof URLSearchParams
+    ) {
+      config.data = transformKeys(config.data, "snake");
+    }
 
-            if (isPlainData(options.query)) {
-                options.query = transformKeys(options.query, 'snake');
-            }
-        }
+    if (isPlainData(config.params)) {
+      config.params = transformKeys(config.params, "snake");
+    }
+  }
 
-        if (options.next) options.next = { revalidate: 60, ...options.next };
-    },
+  // Let the runtime generate the multipart boundary when sending FormData.
+  if (config.data instanceof FormData && config.headers) {
+    const headers = AxiosHeaders.from(config.headers);
+    headers.delete("Content-Type");
+    config.headers = headers;
+  }
 
-    onResponse({ response, options }) {
-        if (response.ok && shouldTransform(options) && isPlainData(response._data)) {
-            response._data = transformKeys(response._data, 'camel');
-        }
-    },
+  return config;
+});
+
+axiosInstance.interceptors.response.use((response) => {
+  if (
+    response.status >= 200 &&
+    response.status < 300 &&
+    shouldTransform(response.config) &&
+    isPlainData(response.data)
+  ) {
+    response.data = transformKeys(response.data, "camel");
+  }
+
+  return response;
 });
 
 export const api = createApi({
-    client: clientConfig,
-    defaultAdapter: contractToClient,
+  client: axiosInstance,
+  defaultAdapter: contractToClient,
 });

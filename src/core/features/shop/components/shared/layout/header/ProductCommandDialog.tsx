@@ -26,14 +26,14 @@ import {
 import { ROUTES } from "@/core/constants/misc";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
-import { useInfiniteProducts } from "@/core/services/client/products";
-import { type Product } from "@/core/types/entities.types";
+import { useInfiniteProducts } from "@/core/services/domains/products/products-queries";
+import { type ProductListItem } from "@/core/types/entities.types";
 import { cn } from "@/core/utils/helpers";
 
 export interface ProductCommandDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  onSelect?: (product: Product) => void;
+  onSelect?: (product: ProductListItem) => void;
   trigger?: React.ReactNode;
 
   /** تعداد آیتم در هر صفحه (default: 20) */
@@ -50,8 +50,8 @@ function ProductCommandItem({
   product,
   onSelect,
 }: {
-  product: Product;
-  onSelect: (product: Product) => void;
+  product: ProductListItem;
+  onSelect: (product: ProductListItem) => void;
 }) {
   const isDisabled = !product.isAvailable || product.stock <= 0;
 
@@ -82,7 +82,7 @@ function ProductCommand({
   debounceMs,
   onOpen,
 }: {
-  onSelect: (product: Product) => void;
+  onSelect: (product: ProductListItem) => void;
   pageSize: number;
   debounceMs: number;
   onOpen: (v: boolean) => void;

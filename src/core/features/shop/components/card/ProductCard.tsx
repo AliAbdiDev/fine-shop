@@ -4,28 +4,33 @@ import { VerticalCard } from "@/core/components/custom/verticalCard";
 import { Badge } from "@/core/components/ui/badge";
 import { Skeleton } from "@/core/components/ui/skeleton";
 import { ROUTES } from "@/core/constants/misc";
-import { type Image, type Product } from "@/core/types/entities.types";
-import { toPersianNum } from "@/core/utils/helpers";
+import { type ProductListItem } from "@/core/types/entities.types";
+import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
+import { isFile, toPersianNum } from "@/core/utils/helpers";
 
 import { AddToCartButton } from "./AddToCartButton";
 
 interface ProductCardProps {
-  product: Product;
+  product: ProductListItem;
   priority?: boolean;
 }
 
 export function ProductCard({ product, priority }: ProductCardProps) {
-  const hasDiscount = product.discountedPrice !== null;
+  const hasBasePrice = product.basePrice != null && product.basePrice > 0;
+  const hasDiscount =
+    hasBasePrice &&
+    product.discountedPrice != null &&
+    product.discountedPrice > 0 &&
+    product.discountedPrice < product.basePrice!;
 
-  const discount = hasDiscount
-    ? Math.round(
-        ((product.basePrice - product.discountedPrice!) / product.basePrice) *
-          100,
-      )
-    : 0;
+  const discountResult = hasDiscount
+    ? safeCalculateDiscountPercent(product.basePrice!, product.discountedPrice!)
+    : null;
+  const discount = discountResult?.success ? discountResult.data : 0;
 
-  const price = product.discountedPrice ?? null;
-  const image = product.images?.[0] as Image;
+  const finalPrice = hasDiscount ? product.discountedPrice! : product.basePrice;
+  const firstImage = product.images?.[0];
+  const image = firstImage && !isFile(firstImage) ? firstImage : undefined;
 
   return (
     <div className="keen-slider__slide">
@@ -59,16 +64,24 @@ export function ProductCard({ product, priority }: ProductCardProps) {
                   {toPersianNum(product.basePrice)}
                 </span>
               )}
-              <span className="font-vazir-bold text-base">
-                {toPersianNum(price)}
-                <span className="text-muted-foreground mr-1 text-xs font-normal">
-                  تومان
+              {finalPrice != null ? (
+                <span className="font-vazir-bold text-base">
+                  {toPersianNum(finalPrice)}
+                  <span className="text-muted-foreground mr-1 text-xs font-normal">
+                    تومان
+                  </span>
                 </span>
-              </span>
+              ) : (
+                <span className="text-muted-foreground text-sm">ناموجود</span>
+              )}
             </div>
             <AddToCartButton
               product={product}
-              disabled={product.isAvailable === false}
+              disabled={
+                product.isAvailable === false ||
+                product.stock <= 0 ||
+                !hasBasePrice
+              }
               showToast
             />
           </div>

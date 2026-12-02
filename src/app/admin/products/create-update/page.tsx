@@ -19,16 +19,16 @@ import {
 } from "@/core/components/custom/layout/Page";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
 import { ProductFields } from "@/core/features/admin/products/ProductFields";
-import { useCategoriesInfiniteSelect } from "@/core/services/client/categories";
+import { useCategoriesInfiniteSelect } from "@/core/services/domains/categories/categories-queries";
 import {
   useCreateProduct,
   useEditProduct,
   useProduct,
-} from "@/core/services/client/products";
+} from "@/core/services/domains/products/products-queries";
 import { useBreadCrumbSelector } from "@/core/states/breadcrumb";
 import { useProductAttributeSelector } from "@/core/states/productAttribute";
 import { toFormData } from "@/core/utils/helpers";
-import { productSchema } from "@/core/validation-shema";
+import { editProductSchema, productSchema } from "@/core/validation-shema";
 
 const ModalAttribute = dynamic(
   () => import("@/core/features/admin/products/ModalAttribute"),
@@ -42,7 +42,10 @@ export default function ProductPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editMode = searchParams.get("edit") === "true";
-  const id = Number(searchParams.get("id"));
+  const rawId = searchParams.get("id");
+  const parsedId =
+    rawId !== null && rawId.trim() !== "" ? Number(rawId) : NaN;
+  const id = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 
   const setLabel = useBreadCrumbSelector.useSetLabel();
   const attributes = useProductAttributeSelector.useAtts();
@@ -57,11 +60,27 @@ export default function ProductPage() {
   const { isFetched: _r, ...categoriesSelect } = categories;
   const getProduct = useProduct({
     id,
-    enabled: editMode && categories.isFetched,
+    enabled: editMode && id !== null && categories.isFetched,
   });
 
   const title = editMode ? "ویرایش محصول" : "ایجاد محصول";
   const productData = getProduct.data?.data;
+  const firstVariant = productData?.variants?.[0];
+
+  const defaultValues: ProductFormValues | undefined = productData
+    ? {
+        name: productData.title,
+        basePrice: firstVariant?.basePrice ?? 0,
+        discountedPrice: firstVariant?.discountedPrice ?? undefined,
+        stock: firstVariant?.stock ?? productData.stock,
+        category: productData.category,
+        categoryLabel: productData.categoryLabel,
+        description: productData.description,
+        images: productData.images,
+        isAvailable: productData.isAvailable,
+        attributeList: productData.attributeList,
+      }
+    : undefined;
 
   async function handleSubmit(values: ProductFormValues) {
     const formData = toFormData(
@@ -85,7 +104,7 @@ export default function ProductPage() {
   );
 
   return (
-    <Page isLoading={getProduct.isPending && editMode}>
+    <Page isLoading={editMode && id !== null && getProduct.isPending}>
       <PageHeader forwardBack>
         <PageHeading>
           <PageTitle>{title}</PageTitle>
@@ -98,9 +117,10 @@ export default function ProductPage() {
 
       <PageContent>
         <Form
-          schema={productSchema}
+          key={editMode ? `edit-${productData?.id ?? "loading"}` : "create"}
+          schema={editMode ? editProductSchema : productSchema}
           onSubmit={handleSubmit}
-          defaultValues={productData}
+          defaultValues={defaultValues}
         >
           <ProductFields categoriesSelect={categoriesSelect} />
 

@@ -31,7 +31,7 @@ import { Input } from "@/core/components/ui/input";
 import { TableContentTemp } from "@/core/components/ui/table";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
-import { useActivateUser, useUsers } from "@/core/services/client/users";
+import { useActivateUser, useUsers } from "@/core/services/domains/users/users-queries";
 import { type User } from "@/core/types/entities.types";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 import { formatAnyDate } from "@/core/utils/jalali";

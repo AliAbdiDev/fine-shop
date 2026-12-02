@@ -18,46 +18,33 @@ import { Input } from "@/core/components/ui/input";
 import { Label } from "@/core/components/ui/label";
 import { ScrollArea } from "@/core/components/ui/scroll-area";
 import { useDebouncedCallback } from "@/core/hooks/useDebounce";
-import { type EntityId } from "@/core/types/entities.types";
-import { cn, toPersianNum } from "@/core/utils/helpers";
-
 import {
-  mapColorsToSwatchOptions,
-  type RawColorAttribute,
-} from "./colorPalette";
+  cn,
+  digitsArToEn,
+  digitsFaToEn,
+  toPersianNum,
+} from "@/core/utils/helpers";
+
+import { mapColorsToSwatchOptions } from "./colorPalette";
 import { type ArrayFilterKey } from "./filterSearchParams";
-import { useFilters } from "./useFilters";
+import {
+  type ColorOption,
+  type FilterOption,
+  useFilters,
+} from "./useExploreFilters";
 
-/* ─────────────────────────────────────────────
-   Types & Helpers
-   ───────────────────────────────────────────── */
-
-export interface FilterOption {
-  id: EntityId;
-  name: string;
-  slug: string;
-  count?: number;
-}
-
-export type ColorOption = RawColorAttribute;
 export interface FilterSidebarProps {
   colors?: ColorOption[];
   materials?: FilterOption[];
   sizes?: FilterOption[];
   maxPrice: number;
   className?: string;
+  isMobile?: boolean;
 }
 
 function normalizeDigits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/\D/g, "");
+  return digitsArToEn(digitsFaToEn(value)).replace(/\D/g, "");
 }
-
-/* ─────────────────────────────────────────────
-   Section wrapper
-   ───────────────────────────────────────────── */
 
 function FilterSection({
   value,
@@ -80,10 +67,6 @@ function FilterSection({
     </AccordionItem>
   );
 }
-
-/* ─────────────────────────────────────────────
-   Checkbox list
-   ───────────────────────────────────────────── */
 
 function CheckboxList({
   paramKey,
@@ -182,9 +165,6 @@ function CheckboxList({
   );
 }
 
-/* ─────────────────────────────────────────────
-   Price
-   ───────────────────────────────────────────── */
 function PriceFilter({ maxPrice }: { maxPrice: number }) {
   const { filters, setPriceRange } = useFilters();
 
@@ -271,9 +251,6 @@ function PriceFilter({ maxPrice }: { maxPrice: number }) {
     </div>
   );
 }
-/* ─────────────────────────────────────────────
-   Color
-   ───────────────────────────────────────────── */
 
 function ColorFilter({ colors }: { colors: ColorOption[] }) {
   const { filters, toggleArray } = useFilters();
@@ -291,11 +268,13 @@ function ColorFilter({ colors }: { colors: ColorOption[] }) {
   );
 }
 
-/* ─────────────────────────────────────────────
-   Header
-   ───────────────────────────────────────────── */
-
-function FilterHeader({ className }: { className?: string }) {
+function FilterHeader({
+  className,
+  isMobile,
+}: {
+  className?: string;
+  isMobile?: boolean;
+}) {
   const { activeCount, clearFilters } = useFilters();
 
   return (
@@ -303,8 +282,9 @@ function FilterHeader({ className }: { className?: string }) {
       className={cn("mb-2 flex items-center justify-between gap-2", className)}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <h2 className="font-vazir-bold truncate text-sm">فیلترها</h2>
-
+        {!isMobile && (
+          <h2 className="font-vazir-bold truncate text-sm">فیلترها</h2>
+        )}
         {activeCount > 0 && (
           <Badge
             variant="secondary"
@@ -331,19 +311,16 @@ function FilterHeader({ className }: { className?: string }) {
   );
 }
 
-/* ─────────────────────────────────────────────
-   Content
-   ───────────────────────────────────────────── */
-
 function FilterContent({
   colors,
   materials,
   sizes,
   maxPrice,
+  isMobile,
 }: Omit<FilterSidebarProps, "className">) {
   return (
     <>
-      <FilterHeader className="pb-2" />
+      <FilterHeader isMobile={isMobile} className="pb-2" />
 
       <Accordion multiple className="border-none" defaultValue={["price"]}>
         <FilterSection value="price" title="قیمت">
@@ -371,10 +348,6 @@ function FilterContent({
     </>
   );
 }
-
-/* ─────────────────────────────────────────────
-   Exports
-   ───────────────────────────────────────────── */
 
 export function FilterSidebar(props: FilterSidebarProps) {
   return (
@@ -421,7 +394,7 @@ export function MobileFilterTrigger({
 export function MobileFilterPanel(props: FilterSidebarProps) {
   return (
     <div className="w-full px-4 pb-6">
-      <FilterContent {...props} />
+      <FilterContent {...props} isMobile />
     </div>
   );
 }

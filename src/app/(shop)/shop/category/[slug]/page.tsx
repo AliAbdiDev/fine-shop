@@ -7,12 +7,12 @@ import { notFound } from "next/navigation";
 import { type SearchParams } from "nuqs/server";
 
 import { BRAND_NAME } from "@/core/constants/misc";
-import { ExploreCatalog } from "@/core/features/shop/components/shop-explore/ExploreCatalog";
+import { ExploreCatalog } from "@/core/features/shop/components/shop-explore";
 import {
   hasAnyQueryParam,
   loadFilterSearchParams,
 } from "@/core/features/shop/components/shop-explore/filterSearchParams";
-import { getAllCategories } from "@/core/services/server/categorie";
+import { getAllCategories } from "@/core/services/domains/categories/categories-cache";
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>;
