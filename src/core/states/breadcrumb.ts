@@ -1,4 +1,5 @@
 // stores/breadcrumb-store.ts
+import { isString } from "@sindresorhus/is";
 import { createSelectorHooks } from "auto-zustand-selectors-hook";
 import { create } from "zustand";
 
@@ -7,14 +8,14 @@ import { type Route, ROUTES, type Routekeys } from "@/core/constants/misc";
 export const ROUTE_LABELS: Partial<Record<Routekeys, string>> = {
     PRODUCTS: "محصولات",
     USERS: "کاربران",
-    PANEL_PROFILE: 'پروفایل'
+    PANEL_PROFILE: 'پروفایل',
 };
 
 const buildInitialLabels = (): Record<string, string> => {
     const result: Record<string, string> = {};
     (Object.entries(ROUTES) as [Routekeys, string][]).forEach(([key, path]) => {
         const label = ROUTE_LABELS[key];
-        if (label && typeof path === "string") result[path] = label;
+        if (label && isString(path)) result[path] = label;
     });
     return result;
 };

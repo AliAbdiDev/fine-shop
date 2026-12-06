@@ -27,7 +27,7 @@ import { removeAvatar, updateProfile } from "@/core/services/domains/profile/pro
 import { useAuthSelector } from "@/core/states/auth";
 import { type User } from "@/core/types/entities.types";
 import { formatPhone, toFormData } from "@/core/utils/helpers";
-import { userSchema } from "@/core/validation-shema";
+import { userSchema } from "@/core/validation-schema/user";
 
 /** Resolve backend avatar value (URL string or image object) into a URL string. */
 export function resolveAvatarUrl(avatar: unknown): string | undefined {

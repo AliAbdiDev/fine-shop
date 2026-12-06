@@ -9,7 +9,7 @@ export function fetchUsers(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.get<undefined, Users>("/account/users/", {
+  return api.get<Users>("/account/users/", {
     ...options,
     params,
     token,
@@ -21,9 +21,9 @@ export function activateUser(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.patch<void, void, { isActive: boolean }>(
+  return api.patch<void>(
     `/account/users/${payload.id}/`,
-    payload,
+    { isActive: payload.isActive },
     { ...options, token },
   );
 }

@@ -14,12 +14,15 @@ interface ImageUploadProps extends UseImageUploadProps {
   className?: string;
   isDisabled?: boolean;
   onRemove?: () => void;
+  /** When provided, delegates removal to caller (e.g. confirmation dialog). */
+  onRemoveRequest?: () => void;
 }
 
 export const ImageUpload: React.FC<ImageUploadProps> = ({
   className,
   isDisabled,
   onRemove,
+  onRemoveRequest,
   ...hookProps
 }) => {
   const accept = "image/*";
@@ -72,15 +75,15 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
           {error && !isLoading && (
             <div className="bg-destructive/90 text-destructive-foreground absolute inset-0 flex flex-col items-center justify-center p-2 text-center backdrop-blur-sm">
-              <span className="line-clamp-3 text-[10px] leading-tight">
+              <span className="line-clamp-4 text-xs leading-snug">
                 {error}
               </span>
               <button
                 type="button"
                 onClick={handlers.handleRetry}
-                className="bg-background/20 hover:bg-background/40 mt-1.5 flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px]"
+                className="bg-background/20 hover:bg-background/40 mt-1.5 flex items-center gap-1 rounded px-2 py-1 text-xs"
               >
-                <RefreshCw size={10} />
+                <RefreshCw size={12} />
                 تلاش مجدد
               </button>
             </div>
@@ -91,6 +94,10 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                if (onRemoveRequest) {
+                  onRemoveRequest();
+                  return;
+                }
                 handlers.handleRemove();
                 onRemove?.();
               }}

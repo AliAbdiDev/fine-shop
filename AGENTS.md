@@ -32,14 +32,15 @@ fine-shop/
 │   │   └── layout.tsx          # Root layout with QueryProvider
 │   ├── core/                   # Shared architectural core
 │   │   ├── components/         # UI primitives (`ui/`) & business widgets (`custom/`)
-│   │   ├── constants/          # App constants (`misc.ts`, `status-messages.ts`)
+│   │   ├── constants/          # App constants (`misc.ts`)
 │   │   ├── features/           # Feature-specific components (`admin/`, `shop/`, `signin/`)
 │   │   ├── hooks/              # Reusable React hooks (`useDebounce`, `usePaginationQuery`, etc.)
 │   │   ├── mocks/              # MSW handlers, schema, and server sync scripts
 │   │   ├── services/           # Network & data access layer (domain co-located)
 │   │   │   ├── configs/        # `api.ts`, ofetch fetcher, QueryClient setup
 │   │   │   ├── domains/        # Vertical domain modules (`products/`, `categories/`, `auth/`, `profile/`, `users/`)
-│   │   │   └── shared/         # Cross-domain primitives (`keys.ts`, `cache-tags.ts`, `revalidate-actions.ts`, `cookies.ts`)
+│   │   │   ├── shared/         # Cross-domain primitives (`keys.ts`, `cache-tags.ts`, `revalidate-actions.ts`, `cookies.ts`)
+│   │   │   └── error-messages.ts # Backend/internal error codes and messages
 │   │   ├── states/             # Zustand stores (`auth.tsx`, `breadcrumb.ts`, etc.)
 │   │   ├── types/              # Domain entities (`entities.types.ts`) & shared types
 │   │   ├── utils/              # Pure utilities (`helpers.ts`, `jalali.ts`, cookies, proxy modules)

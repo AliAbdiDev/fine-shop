@@ -2,13 +2,13 @@ import { isNullOrUndefined, isPlainObject, isString } from "@sindresorhus/is";
 import { toast } from "sonner";
 
 import { APP_MODE } from "@/core/constants/misc";
+import { type ApiError } from "@/core/services/configs/fetcher/types/client.types";
 import {
   ERROR_MESSAGES,
   type ErrorMessagesKeys,
   GENERIC_ERROR,
   GENERIC_SUCCESS,
-} from "@/core/constants/status-messages";
-import { type ApiError } from "@/core/services/configs/fetcher/types/client.types";
+} from "@/core/services/error-messages";
 
 type ApiErrorLike = Partial<ApiError> & { apiError?: ApiError };
 

@@ -1,4 +1,4 @@
-import { type AppErrorCode } from '@/core/constants/status-messages';
+import { type AppErrorCode } from '@/core/services/error-messages';
 
 export interface PaginationMeta {
     current: number | null;
@@ -17,11 +17,13 @@ export interface ApiSuccess<T> {
     meta?: PaginationMeta;
 }
 
+export type ApiErrorDetails = Record<string, string[]> | null;
+
 export interface ApiError {
     code: AppErrorCode | null;
     status: number;
     message: string | null;
-    details: { name: string[] } | null;
+    details: ApiErrorDetails;
     raw: unknown;
     isCanceled?: boolean;
 }

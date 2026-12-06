@@ -17,7 +17,7 @@ import {
 import { Input } from "@/core/components/ui/input";
 import { actionSendLoginEmail } from "@/core/services/domains/auth/auth-actions";
 // اضافه شد
-import { emailShema } from "@/core/validation-shema";
+import { emailShema } from "@/core/validation-schema/misc";
 
 const signinSchema = z.object({ email: emailShema });
 

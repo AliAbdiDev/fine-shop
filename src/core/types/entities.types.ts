@@ -13,15 +13,15 @@ export type ImagesWithFile = Array<ImageWithFile>;
 export type User = {
     id?: EntityId;
     email: string;
-    firstName: string;
-    lastName: string;
-    phoneNumber: string;
-    avatar?: string | File;
+    firstName: string | null;
+    lastName: string | null;
+    phoneNumber: string | null;
+    avatar?: string | File | null;
     isActive?: boolean;
     isSuperuser?: boolean;
-    lastLogin?: number;
-    createdAt?: number;
-    updatedAt?: number;
+    lastLogin?: string | number | null;
+    createdAt?: string | number;
+    updatedAt?: string | number
 };
 export type Users = Array<User>;
 
@@ -45,6 +45,14 @@ export type ProductVariant = {
     stock: number;
     basePrice: number;
     discountedPrice: number;
+    attributes: Record<string, string>;
+};
+
+export type ProductVariantPayload = {
+    id?: EntityId;
+    stock: number;
+    base_price: string;
+    discounted_price: string;
     attributes: Record<string, string>;
 };
 

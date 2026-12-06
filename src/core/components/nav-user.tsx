@@ -48,7 +48,10 @@ export function NavUser() {
           >
             <Avatar>
               {isString(user?.avatar) && (
-                <AvatarImage src={user?.avatar} alt={user?.firstName} />
+                <AvatarImage
+                  src={user?.avatar}
+                  alt={user?.firstName ?? undefined}
+                />
               )}
               <AvatarFallback>{user?.firstName?.slice(0, 2)}</AvatarFallback>
             </Avatar>
@@ -71,7 +74,10 @@ export function NavUser() {
                 <div className="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
                   <Avatar>
                     {isString(user?.avatar) && (
-                      <AvatarImage src={user?.avatar} alt={user?.firstName} />
+                      <AvatarImage
+                        src={user?.avatar}
+                        alt={user?.firstName ?? undefined}
+                      />
                     )}
                     <AvatarFallback>
                       {user?.firstName?.slice(0, 2)}

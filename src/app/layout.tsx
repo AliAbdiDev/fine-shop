@@ -2,8 +2,8 @@ import localFont from "next/font/local";
 
 import "./globals.css";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { Toaster } from "sonner";
 
+import { AppToaster } from "@/core/components/custom/AppToaster";
 import { TooltipProvider } from "@/core/components/ui/tooltip";
 import { MswProvider } from "@/core/mocks/configs/MswProvider";
 import QueryProvider from "@/core/services/configs/query/QueryProvider";
@@ -80,13 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
             <QueryProvider>
               <NuqsAdapter>{children}</NuqsAdapter>
-              <Toaster
-                richColors
-                position="bottom-center"
-                closeButton
-                dir="rtl"
-                swipeDirections={["bottom", "left", "right", "top"]}
-              />
+              <AppToaster />
             </QueryProvider>
           </MswProvider>
         </TooltipProvider>

@@ -1,24 +1,31 @@
 "use client";
 
-import { isNullOrUndefined, isNumericString } from "@sindresorhus/is";
+import { useState } from "react";
 
+import { AlertModal } from "@/core/components/custom/AlertModal";
 import { InfiniteSelectField } from "@/core/components/custom/InfiniteSelectField";
 import { FormGrid } from "@/core/components/custom/layout/FormGrid";
 import {
   FormField,
   FormFieldError,
   FormWatch,
-  normalizeNumerals,
-  useFormApi,
 } from "@/core/components/custom/SmartForm";
 import { ImageUpload } from "@/core/components/custom/UploadFields";
+import { Badge } from "@/core/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/core/components/ui/card";
 import { Input } from "@/core/components/ui/input";
+import { Switch } from "@/core/components/ui/switch";
 import { Textarea } from "@/core/components/ui/textarea";
 import { type CategoriesSelectResult } from "@/core/services/domains/categories/categories-types";
 import { useRemoveImageProduct } from "@/core/services/domains/products/products-queries";
-import { type ImagesWithFile } from "@/core/types/entities.types";
+import { type EntityId, type ImagesWithFile } from "@/core/types/entities.types";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
-import { type productSchema } from "@/core/validation-shema";
 
 const MAX_IMAGES = 10;
 
@@ -27,185 +34,189 @@ export function ProductFields({
 }: {
   categoriesSelect: CategoriesSelectResult;
 }) {
-  const form = useFormApi<typeof productSchema>();
   const removeImage = useRemoveImageProduct();
+  const [deleteTarget, setDeleteTarget] = useState<{
+    index: number;
+    id: EntityId;
+    onRemoveLocal: () => void;
+  } | null>(null);
 
   return (
-    <>
-      <FormGrid>
-        <FormField name="name" label="نام محصول">
-          {({ field }) => <Input {...field} placeholder="مثلاً گوشی هوشمند" />}
-        </FormField>
+    <Card>
+      <CardHeader>
+        <CardTitle>اطلاعات پایه و تصاویر</CardTitle>
+        <CardDescription>
+          نام، دسته‌بندی، وضعیت موجودی، توضیحات و تصاویر محصول را وارد کنید.
+        </CardDescription>
+      </CardHeader>
 
-        <FormField
-          name="basePrice"
-          normalize={normalizeNumerals}
-          label={
-            <span>
-              قیمت :{" "}
-              <FormWatch name="basePrice">
-                {(value) => <>{toPersianNum(value)} تومان</>}
-              </FormWatch>
-            </span>
-          }
-        >
-          {({ field }) => (
-            <Input
-              type="number"
-              step={1000}
-              inputMode="numeric"
-              {...field}
-              min={0}
-              placeholder="۰"
-            />
-          )}
-        </FormField>
-
-        <FormField
-          name="discountedPrice"
-          normalize={normalizeNumerals}
-          label={
-            <span>
-              قیمت با تخفیف :{" "}
-              <FormWatch name="discountedPrice">
-                {(value) => <>{toPersianNum(value ?? 0)} تومان</>}
-              </FormWatch>
-            </span>
-          }
-        >
-          {({ field }) => (
-            <Input
-              step={1000}
-              type="number"
-              inputMode="numeric"
-              {...field}
-              min={0}
-              placeholder="۰"
-            />
-          )}
-        </FormField>
-
-        <FormField
-          name="stock"
-          normalize={normalizeNumerals}
-          emptyValue=""
-          label="تعداد موجودی"
-        >
-          {({ field }) => {
-            if (
-              !isNullOrUndefined(field.value) &&
-              isNumericString(field.value)
-            ) {
-              form.setValue("isAvailable", +field.value > 0, {
-                shouldDirty: true,
-                shouldValidate: true,
-              });
-            }
-
-            return (
+      <CardContent className="flex flex-col gap-6">
+        <FormGrid>
+          <FormField name="name" label="نام محصول">
+            {({ field }) => (
               <Input
-                type="number"
-                inputMode="numeric"
                 {...field}
-                min={0}
-                placeholder="۰"
+                placeholder="مثلاً گوشی هوشمند"
+                className="min-h-11 sm:min-h-9"
               />
-            );
-          }}
-        </FormField>
+            )}
+          </FormField>
 
-        <FormField name="category" label="دسته‌بندی">
-          {({ field }) => {
-            return (
-              <FormWatch name="categoryLabel">
-                {(categoryLabel) => (
-                  <InfiniteSelectField
-                    {...categoriesSelect}
-                    id={field.id}
-                    value={field.value}
-                    selectedLabel={
-                      typeof categoryLabel === "string"
-                        ? categoryLabel
-                        : undefined
-                    }
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                  />
-                )}
-              </FormWatch>
-            );
-          }}
-        </FormField>
-
-        <FormField name="description" label="توضیحات">
-          {({ field }) => (
-            <Textarea
-              {...field}
-              className="max-h-80"
-              value={field.value ?? ""}
-              rows={4}
-              placeholder="توضیحات محصول..."
-            />
-          )}
-        </FormField>
-      </FormGrid>
-
-      {/* ---------- images ---------- */}
-      <FormField className="pt-3" name="images" label="آپلود تصویر">
-        {({ field }) => {
-          const currentImages =
-            (field.value as unknown as ImagesWithFile) ?? [];
-
-          const reachedMax = currentImages.length >= MAX_IMAGES;
-          const slotCount = reachedMax ? MAX_IMAGES : currentImages.length + 1;
-
-          return (
-            <>
-              <div className="flex max-w-100 items-center justify-start gap-5 overflow-x-auto">
-                {Array.from({ length: slotCount }).map((_, i) => {
-                  const id = !isFile(currentImages[i])
-                    ? currentImages[i]?.id
-                    : null;
-
-                  return (
-                    <ImageUpload
-                      key={i}
-                      value={currentImages[i] ?? null}
-                      className="shrink-0"
-                      onRemove={() => {
-                        if (id) removeImage.mutate(id);
-                      }}
-                      onChange={(v) => {
-                        if (isFile(v)) {
-                          const next = [...currentImages];
-                          next[i] = v;
-                          field.onChange(next);
-                        } else if (v === null) {
-                          field.onChange(
-                            currentImages.filter((_, index) => i !== index),
-                          );
-                        }
-                      }}
+          <FormField name="category" label="دسته‌بندی">
+            {({ field }) => {
+              return (
+                <FormWatch name="categoryLabel">
+                  {(categoryLabel) => (
+                    <InfiniteSelectField
+                      {...categoriesSelect}
+                      id={field.id}
+                      value={field.value}
+                      selectedLabel={
+                        typeof categoryLabel === "string"
+                          ? categoryLabel
+                          : undefined
+                      }
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
                     />
-                  );
-                })}
-              </div>
+                  )}
+                </FormWatch>
+              );
+            }}
+          </FormField>
 
-              <span className="text-muted-foreground text-xs">
-                {toPersianNum(currentImages.length)} از{" "}
-                {toPersianNum(MAX_IMAGES)}
-              </span>
+          <FormField
+            name="isAvailable"
+            label="محصول موجود است"
+            description="با تغییر این وضعیت، موجود بودن محصول در فروشگاه مشخص می‌شود."
+            orientation="horizontal"
+            className="border-border bg-muted/30 items-center rounded-2xl border p-3.5"
+          >
+            {({ field }) => (
+              <Switch
+                id={field.id}
+                checked={Boolean(field.value)}
+                onCheckedChange={field.onChange}
+                onBlur={field.onBlur}
+                aria-invalid={field["aria-invalid"]}
+                aria-describedby={field["aria-describedby"]}
+              />
+            )}
+          </FormField>
 
-              {reachedMax && (
-                <FormFieldError>
-                  به حداکثر تعداد تصویر ({toPersianNum(MAX_IMAGES)} عدد)
-                  رسیده‌اید.
-                </FormFieldError>
-              )}
-            </>
-          );
+          <FormField
+            name="description"
+            label="توضیحات"
+            className="xs:col-span-2 lg:col-span-3"
+          >
+            {({ field }) => (
+              <Textarea
+                {...field}
+                className="max-h-80"
+                value={field.value ?? ""}
+                rows={4}
+                placeholder="توضیحات محصول..."
+              />
+            )}
+          </FormField>
+        </FormGrid>
+
+        {/* Product images */}
+        <FormField name="images" label="آپلود تصویر">
+          {({ field }) => {
+            const currentImages =
+              (field.value as unknown as ImagesWithFile) ?? [];
+
+            const reachedMax = currentImages.length >= MAX_IMAGES;
+            const slotCount = reachedMax
+              ? MAX_IMAGES
+              : currentImages.length + 1;
+
+            return (
+              <>
+                <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
+                  {Array.from({ length: slotCount }).map((_, i) => {
+                    const currentItem = currentImages[i];
+                    const id = !isFile(currentItem) ? currentItem?.id : null;
+                    const removeAtIndex = () => {
+                      field.onChange(
+                        currentImages.filter((_, index) => i !== index),
+                      );
+                    };
+
+                    return (
+                      <div key={i} className="relative w-fit">
+                        <ImageUpload
+                          value={currentItem ?? null}
+                          className="shrink-0"
+                          onRemoveRequest={
+                            id
+                              ? () =>
+                                  setDeleteTarget({
+                                    index: i,
+                                    id,
+                                    onRemoveLocal: removeAtIndex,
+                                  })
+                              : undefined
+                          }
+                          onChange={(v) => {
+                            if (isFile(v)) {
+                              const next = [...currentImages];
+                              next[i] = v;
+                              field.onChange(next);
+                            } else if (v === null) {
+                              removeAtIndex();
+                            }
+                          }}
+                        />
+
+                        {i === 0 && Boolean(currentItem) && (
+                          <Badge
+                            variant="secondary"
+                            className="pointer-events-none absolute right-2 bottom-2 shadow-xs"
+                          >
+                            تصویر اصلی
+                          </Badge>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <span className="text-muted-foreground text-xs">
+                  {toPersianNum(currentImages.length)} از{" "}
+                  {toPersianNum(MAX_IMAGES)}
+                </span>
+
+                {reachedMax && (
+                  <FormFieldError>
+                    به حداکثر تعداد تصویر ({toPersianNum(MAX_IMAGES)} عدد)
+                    رسیده‌اید.
+                  </FormFieldError>
+                )}
+              </>
+            );
+          }}
+        </FormField>
+      </CardContent>
+
+      <AlertModal
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
         }}
-      </FormField>
-    </>
+        title="حذف تصویر محصول"
+        description="آیا از حذف این تصویر ثبت‌شده مطمئن هستید؟"
+        confirmText="حذف کن"
+        cancelText="انصراف"
+        confirmVariant="destructive"
+        loading={removeImage.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          await removeImage.mutateAsync(deleteTarget.id);
+          deleteTarget.onRemoveLocal();
+        }}
+      />
+    </Card>
   );
 }

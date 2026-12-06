@@ -18,17 +18,10 @@ import {
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
 import { cn } from "@/core/utils/helpers";
 
-export type DrawerDialogProps = {
-  trigger?: React.ReactNode;
-  title?: string;
-  description?: React.ReactNode;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-  showClose?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  onClose?: () => void;
-};
+import { OverlayActionButtons } from "./OverlayActionButtons";
+import { type BaseOverlayDialogProps } from "./types";
+
+export type DrawerDialogProps = BaseOverlayDialogProps;
 
 const DRAWER_HASH = "#drawer";
 
@@ -45,6 +38,12 @@ export const DrawerDialog = ({
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
   onClose,
+  confirmText,
+  cancelText,
+  confirmVariant,
+  confirmLoading,
+  onConfirm,
+  onCancel,
 }: DrawerDialogProps) => {
   const [internalOpen, setInternalOpen] = React.useState(false);
 
@@ -108,6 +107,20 @@ export const DrawerDialog = ({
   }, [open]);
 
   const hasHeader = Boolean(title || description);
+  const resolvedFooter =
+    footer ??
+    (onConfirm ? (
+      <OverlayActionButtons
+        confirmText={confirmText}
+        cancelText={cancelText}
+        confirmVariant={confirmVariant}
+        confirmLoading={confirmLoading}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+        onRequestClose={() => handleOpenChange(false)}
+        layout="stack"
+      />
+    ) : null);
 
   return (
     <Drawer open={open} onOpenChange={handleOpenChange} showSwipeHandle>
@@ -122,7 +135,7 @@ export const DrawerDialog = ({
         {hasHeader ? (
           <DrawerHeader
             className={cn(
-              "border-border border-b px-4 pt-2 pb-4 text-start group-data-[swipe-axis=y]/drawer-popup:text-start",
+              "px-4 pt-2 pb-4 text-start group-data-[swipe-axis=y]/drawer-popup:text-start",
               showClose && "pe-12",
             )}
           >
@@ -150,9 +163,9 @@ export const DrawerDialog = ({
           {children}
         </div>
 
-        {footer && (
+        {resolvedFooter && (
           <DrawerFooter className="border-border border-t px-4 pt-4 pb-4">
-            {footer}
+            {resolvedFooter}
           </DrawerFooter>
         )}
 
@@ -162,7 +175,7 @@ export const DrawerDialog = ({
               <Button
                 variant="ghost"
                 className="bg-secondary absolute end-4 top-4 z-10"
-                size="icon-sm"
+                size="icon-lg"
               />
             }
           >

@@ -1,10 +1,10 @@
-import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 
 import { transformKeys } from "@/core/utils/helpers";
 
 import { contractToClient } from "./fetcher/adapters";
 import { createApi } from "./fetcher/fetcher";
-import { isPlainData, shouldTransform } from "./fetcher/helper";
+import { isPlainData, readToken, shouldTransform } from "./fetcher/helper";
 
 const baseURL = `${(process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "")}/api`;
 
@@ -17,6 +17,11 @@ export const axiosInstance = axios.create({
 });
 
 axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const token = readToken(config);
+  if (token) {
+    config.headers.set("Authorization", `Bearer ${token}`);
+  }
+
   if (shouldTransform(config)) {
     if (
       isPlainData(config.data) ||
@@ -32,27 +37,49 @@ axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   }
 
   // Let the runtime generate the multipart boundary when sending FormData.
-  if (config.data instanceof FormData && config.headers) {
-    const headers = AxiosHeaders.from(config.headers);
-    headers.delete("Content-Type");
-    config.headers = headers;
+  if (config.data instanceof FormData) {
+    config.headers.delete("Content-Type");
   }
 
   return config;
 });
 
-axiosInstance.interceptors.response.use((response) => {
-  if (
-    response.status >= 200 &&
-    response.status < 300 &&
-    shouldTransform(response.config) &&
-    isPlainData(response.data)
-  ) {
-    response.data = transformKeys(response.data, "camel");
-  }
+axiosInstance.interceptors.response.use(
+  (response) => {
+    if (
+      response.status >= 200 &&
+      response.status < 300 &&
+      shouldTransform(response.config) &&
+      isPlainData(response.data)
+    ) {
+      response.data = transformKeys(response.data, "camel");
+    }
 
-  return response;
-});
+    if (process.env.NODE_ENV === "development") {
+      console.warn("[api:success]", {
+        method: response.config.method?.toUpperCase(),
+        url: response.config.url,
+        status: response.status,
+        data: response.data,
+      });
+    }
+
+    return response;
+  },
+  (error) => {
+    if (process.env.NODE_ENV === "development" && !axios.isCancel(error)) {
+      const axiosError = axios.isAxiosError(error) ? error : null;
+      console.error("[api:error]", {
+        method: axiosError?.config?.method?.toUpperCase(),
+        url: axiosError?.config?.url,
+        status: axiosError?.response?.status ?? 0,
+        data: axiosError?.response?.data ?? error,
+      });
+    }
+
+    return Promise.reject(error);
+  },
+);
 
 export const api = createApi({
   client: axiosInstance,

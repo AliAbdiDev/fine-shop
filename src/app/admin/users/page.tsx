@@ -29,11 +29,15 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { Input } from "@/core/components/ui/input";
 import { TableContentTemp } from "@/core/components/ui/table";
+import { BREAKPOINTS } from "@/core/constants/misc";
+import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
+import { MobileUsersView } from "@/core/features/admin/users/MobileUsersView";
+import { useIsMobile } from "@/core/hooks/use-mobile";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
 import { useActivateUser, useUsers } from "@/core/services/domains/users/users-queries";
 import { type User } from "@/core/types/entities.types";
-import { isFile, toPersianNum } from "@/core/utils/helpers";
+import { formatPhone, isFile, toPersianNum } from "@/core/utils/helpers";
 import { formatAnyDate } from "@/core/utils/jalali";
 
 const AlertModal = dynamic(
@@ -45,7 +49,7 @@ const helper = columnHelper<User>();
 type ActivateMutation = ReturnType<typeof useActivateUser>;
 
 function UserAvatar({ user }: { user: User }) {
-  const fullName = `${user.firstName} ${user.lastName}`.trim();
+  const fullName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
   if (isFile(user.avatar) || isNullOrUndefined(user?.avatar)) {
     return (
       <div className="bg-muted text-muted-foreground flex h-10 w-10 items-center justify-center rounded-full">
@@ -57,9 +61,9 @@ function UserAvatar({ user }: { user: User }) {
   return (
     <Avatar>
       {isString(user?.avatar) && (
-        <AvatarImage src={user?.avatar} alt={fullName} />
+        <AvatarImage src={user?.avatar} alt={fullName || user.email} />
       )}
-      <AvatarFallback> {fullName?.slice(0, 2)}</AvatarFallback>
+      <AvatarFallback>{(fullName || user.email).slice(0, 2)}</AvatarFallback>
     </Avatar>
   );
 }
@@ -151,8 +155,8 @@ export const getColumns = () => [
   helper.accessor("phoneNumber", {
     header: "شماره تماس",
     cell: (info) => {
-      const value = info.getValue();
-      return value ? toPersianNum("0" + value, false) : <TableContentTemp />;
+      const value = formatPhone(info.getValue());
+      return value ? toPersianNum(value, false) : <TableContentTemp />;
     },
   }),
 
@@ -202,7 +206,7 @@ export const getColumns = () => [
   }),
 ];
 
-export default function UsersPage() {
+function DesktopUsersView() {
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounce(searchInput, 300);
 
@@ -257,4 +261,18 @@ export default function UsersPage() {
       </PageContent>
     </Page>
   );
+}
+
+export default function UsersPage() {
+  const isMobile = useIsMobile(BREAKPOINTS.md);
+
+  if (isMobile === undefined) {
+    return <PanelLoadingSkeleton />;
+  }
+
+  if (isMobile) {
+    return <MobileUsersView />;
+  }
+
+  return <DesktopUsersView />;
 }

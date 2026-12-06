@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Menu, ShoppingBag, User2 } from "lucide-react";
 
 import { Badge } from "@/core/components/ui/badge";
-import { Button } from "@/core/components/ui/button";
+import { Button, ButtonLink } from "@/core/components/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -19,6 +19,7 @@ import { ROUTES } from "@/core/constants/misc";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 import { useAuthSelector } from "@/core/states/auth";
 import { useCart } from "@/core/states/cart";
+import { type User } from "@/core/types/entities.types";
 import { toPersianNum } from "@/core/utils/helpers";
 
 /* ─────────────────────────────────────────────
@@ -27,9 +28,11 @@ import { toPersianNum } from "@/core/utils/helpers";
 function useAuthState() {
   const token = useAuthSelector.useToken();
   const tokenIsHydrated = useAuthSelector.useTokenIsHydrated();
+  const userInfo = useAuthSelector.useUserInfo();
   return {
     isLoading: !tokenIsHydrated,
     isSignedIn: tokenIsHydrated && Boolean(token),
+    userInfo,
   };
 }
 
@@ -50,27 +53,35 @@ function CartBadge() {
   );
 }
 
+const routeDetection = ({
+  isSignedIn,
+  isSuperuser,
+}: Pick<User, "isSuperuser"> & { isSignedIn: boolean }) => {
+  if (!isSignedIn) return ROUTES.SIGNIN;
+  if (!isSuperuser) {
+    return ROUTES.PROFILE;
+  } else {
+    return ROUTES.PROFILE_INFO;
+  }
+};
 /* ─────────────────────────────────────────────
    Desktop: inline actions
    ───────────────────────────────────────────── */
 function DesktopActions({ showText }: { showText: boolean }) {
-  const { isLoading, isSignedIn } = useAuthState();
+  const { isLoading, isSignedIn, userInfo } = useAuthState();
 
   return (
     <div className="mr-auto flex items-center gap-1 md:gap-3">
-      <Button
+      <ButtonLink
         variant="ghost"
         size={isSignedIn ? "icon" : "default"}
         aria-label={isSignedIn ? "حساب کاربری" : "ورود / ثبت‌نام"}
-        render={
-          <Link
-            href={(isSignedIn ? ROUTES.PROFILE : ROUTES.SIGNIN) as Route}
-            prefetch
-          />
-        }
+        href={routeDetection({
+          isSuperuser: userInfo?.isSuperuser,
+          isSignedIn,
+        })}
         loading={isLoading}
         loadingType="skeleton"
-        nativeButton={false}
       >
         {isSignedIn ? (
           <User2 className="h-5 w-5" aria-hidden />
@@ -82,7 +93,7 @@ function DesktopActions({ showText }: { showText: boolean }) {
             )}
           </>
         )}
-      </Button>
+      </ButtonLink>
 
       <Button
         variant="ghost"

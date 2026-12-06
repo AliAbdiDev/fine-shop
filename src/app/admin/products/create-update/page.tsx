@@ -2,14 +2,12 @@
 
 import { useEffect } from "react";
 
-import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { type z } from "zod";
 
 import {
   Page,
-  PageActions,
   PageContent,
   PageDescription,
   PageFooter,
@@ -18,7 +16,9 @@ import {
   PageTitle,
 } from "@/core/components/custom/layout/Page";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
+import { ProductAttributesSection } from "@/core/features/admin/products/ProductAttributesSection";
 import { ProductFields } from "@/core/features/admin/products/ProductFields";
+import { ProductVariantsSection } from "@/core/features/admin/products/ProductVariantsSection";
 import { useCategoriesInfiniteSelect } from "@/core/services/domains/categories/categories-queries";
 import {
   useCreateProduct,
@@ -26,17 +26,41 @@ import {
   useProduct,
 } from "@/core/services/domains/products/products-queries";
 import { useBreadCrumbSelector } from "@/core/states/breadcrumb";
-import { useProductAttributeSelector } from "@/core/states/productAttribute";
+import {
+  type ProductAttributes,
+  type ProductVariantPayload,
+} from "@/core/types/entities.types";
 import { toFormData } from "@/core/utils/helpers";
-import { editProductSchema, productSchema } from "@/core/validation-shema";
+import {
+  editProductSchema,
+  productSchema,
+} from "@/core/validation-schema/product";
 
-const ModalAttribute = dynamic(
-  () => import("@/core/features/admin/products/ModalAttribute"),
-  {
-    ssr: false,
-  },
-);
 type ProductFormValues = z.infer<typeof productSchema>;
+
+function parseJsonIfString<T>(value: unknown, fallback: T): T {
+  if (typeof value === "string") {
+    try {
+      return (JSON.parse(value) as T) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  return (value as T) ?? fallback;
+}
+
+const CREATE_DEFAULT_VALUES: Partial<ProductFormValues> = {
+  isAvailable: true,
+  attributeList: [],
+  variants: [
+    {
+      stock: 0,
+      basePrice: 0,
+      discountedPrice: undefined,
+      attributes: {},
+    },
+  ],
+};
 
 export default function ProductPage() {
   const router = useRouter();
@@ -48,7 +72,6 @@ export default function ProductPage() {
   const id = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 
   const setLabel = useBreadCrumbSelector.useSetLabel();
-  const attributes = useProductAttributeSelector.useAtts();
 
   const create = useCreateProduct();
   const edit = useEditProduct({ id });
@@ -65,31 +88,75 @@ export default function ProductPage() {
 
   const title = editMode ? "ویرایش محصول" : "ایجاد محصول";
   const productData = getProduct.data?.data;
-  const firstVariant = productData?.variants?.[0];
 
-  const defaultValues: ProductFormValues | undefined = productData
+  const defaultValues: Partial<ProductFormValues> = productData
     ? {
         name: productData.title,
-        basePrice: firstVariant?.basePrice ?? 0,
-        discountedPrice: firstVariant?.discountedPrice ?? undefined,
-        stock: firstVariant?.stock ?? productData.stock,
         category: productData.category,
         categoryLabel: productData.categoryLabel,
         description: productData.description,
         images: productData.images,
         isAvailable: productData.isAvailable,
-        attributeList: productData.attributeList,
+        attributeList: parseJsonIfString<ProductAttributes>(
+          productData.attributeList,
+          [],
+        ),
+        variants: productData.variants?.length
+          ? productData.variants.map((variant) => {
+              const basePrice = Number(variant.basePrice ?? 0);
+              const discountedPrice = Number(variant.discountedPrice ?? 0);
+              return {
+                id: variant.id,
+                stock: Number(variant.stock ?? 0),
+                basePrice: Number.isFinite(basePrice) ? basePrice : 0,
+                discountedPrice:
+                  Number.isFinite(discountedPrice) && discountedPrice > 0
+                    ? discountedPrice
+                    : undefined,
+                attributes: parseJsonIfString<Record<string, string>>(
+                  variant.attributes,
+                  {},
+                ),
+              };
+            })
+          : [
+              {
+                stock: productData.stock ?? 0,
+                basePrice: 0,
+                discountedPrice: undefined,
+                attributes: {},
+              },
+            ],
       }
-    : undefined;
+    : CREATE_DEFAULT_VALUES;
 
   async function handleSubmit(values: ProductFormValues) {
-    const formData = toFormData(
-      { ...values, attributeList: attributes } as ProductFormValues,
-      {
-        fileKeys: ["images"],
-        jsonKeys: ["attributeList"],
-      },
+    const attributes = values.attributeList ?? [];
+    const variantPayloads: ProductVariantPayload[] = values.variants.map(
+      (variant) => ({
+        ...(variant.id !== undefined ? { id: variant.id } : {}),
+        stock: Number(variant.stock),
+        base_price: String(variant.basePrice),
+        discounted_price: String(variant.discountedPrice ?? 0),
+        attributes: attributes.length > 0 ? variant.attributes : {},
+      }),
     );
+
+    const payload = {
+      name: values.name,
+      category: values.category,
+      categoryLabel: values.categoryLabel,
+      description: values.description,
+      images: values.images,
+      isAvailable: values.isAvailable,
+      attributeList: attributes,
+      variants: variantPayloads,
+    };
+
+    const formData = toFormData(payload, {
+      fileKeys: ["images"],
+      jsonKeys: ["attributeList", "variants"],
+    });
 
     (editMode ? edit : create).mutate(formData, {
       onSuccess: () => {
@@ -108,24 +175,31 @@ export default function ProductPage() {
       <PageHeader forwardBack>
         <PageHeading>
           <PageTitle>{title}</PageTitle>
-          <PageDescription>اطلاعات محصول را وارد کنید.</PageDescription>
+          <PageDescription>
+            اطلاعات پایه، ویژگی‌ها و ترکیب‌های محصول را وارد کنید.
+          </PageDescription>
         </PageHeading>
-        <PageActions>
-          <ModalAttribute initAttributes={productData?.attributeList} />
-        </PageActions>
       </PageHeader>
 
       <PageContent>
         <Form
           key={editMode ? `edit-${productData?.id ?? "loading"}` : "create"}
           schema={editMode ? editProductSchema : productSchema}
+          warnOnUnsavedChanges
           onSubmit={handleSubmit}
           defaultValues={defaultValues}
         >
-          <ProductFields categoriesSelect={categoriesSelect} />
+          <div className="flex flex-col gap-6">
+            <ProductFields categoriesSelect={categoriesSelect} />
+            <ProductAttributesSection />
+            <ProductVariantsSection />
+          </div>
 
-          <PageFooter>
-            <FormSubmit loading={create.isPending || edit.isPending}>
+          <PageFooter className="pt-6 pb-4">
+            <FormSubmit
+              loading={create.isPending || edit.isPending}
+              className="min-h-11 w-full sm:min-h-10 sm:w-auto"
+            >
               ذخیره محصول
             </FormSubmit>
           </PageFooter>

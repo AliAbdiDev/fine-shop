@@ -11,7 +11,7 @@ export function fetchCategoriesPage(
   params: ListParams,
   options?: RequestOptions,
 ) {
-  return api.get<undefined, Categorys>("/product/category/", {
+  return api.get<Categorys>("/product/category/", {
     ...options,
     params,
   });

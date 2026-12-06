@@ -238,6 +238,49 @@ function findPaletteEntry(
   return undefined;
 }
 
+const COLOR_ATTR_KEYS = new Set(["color", "colors", "colour", "colours", "رنگ", "رنگها"]);
+
+/**
+ * Checks whether an attribute key or label represents a color attribute.
+ */
+export function isColorAttribute(
+  key?: string | null,
+  label?: string | null,
+): boolean {
+  for (const candidate of [key, label]) {
+    if (!candidate) continue;
+    const normalized = candidate
+      .trim()
+      .toLowerCase()
+      .replace(/[\s\u200c_-]+/g, "");
+    if (COLOR_ATTR_KEYS.has(normalized)) return true;
+  }
+  return false;
+}
+
+/**
+ * Resolves a CSS background and border hint for a color option name or value.
+ */
+export function resolveColorSwatch(
+  rawName: string,
+  rawSlug = "",
+): { background: string; needsBorder?: boolean } | null {
+  const entry = findPaletteEntry(rawName, rawSlug);
+  if (entry) {
+    const background =
+      rawSlug === "multicolor" || entry.label === "چندرنگ"
+        ? `conic-gradient(${entry.shades.join(", ")})`
+        : entry.shades[2];
+    return { background, needsBorder: entry.needsBorder };
+  }
+
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(rawSlug.trim())) {
+    return { background: rawSlug.trim(), needsBorder: true };
+  }
+
+  return null;
+}
+
 export function mapColorsToSwatchOptions(
   colors: RawColorAttribute[],
 ): ColorSelectOption[] {

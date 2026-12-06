@@ -13,17 +13,11 @@ import {
 } from "@/core/components/ui/dialog";
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
 
-export type ModalDialogProps = {
-  trigger?: React.ReactNode;
-  title?: string;
-  description?: React.ReactNode;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
+import { OverlayActionButtons } from "./OverlayActionButtons";
+import { type BaseOverlayDialogProps } from "./types";
+
+export type ModalDialogProps = BaseOverlayDialogProps & {
   size?: "sm" | "md" | "lg" | "xl" | "2xl";
-  showClose?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  onClose?: () => void;
 };
 
 const sizeClasses: Record<NonNullable<ModalDialogProps["size"]>, string> = {
@@ -45,6 +39,12 @@ export const ModalDialog = ({
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
   onClose,
+  confirmText,
+  cancelText,
+  confirmVariant,
+  confirmLoading,
+  onConfirm,
+  onCancel,
 }: ModalDialogProps) => {
   const [internalOpen, setInternalOpen] = React.useState(false);
 
@@ -86,6 +86,21 @@ export const ModalDialog = ({
     previousOpenRef.current = open;
   }, [open, onClose]);
 
+  const resolvedFooter =
+    footer ??
+    (onConfirm ? (
+      <OverlayActionButtons
+        confirmText={confirmText}
+        cancelText={cancelText}
+        confirmVariant={confirmVariant}
+        confirmLoading={confirmLoading}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+        onRequestClose={() => handleOpenChange(false)}
+        layout="inline"
+      />
+    ) : null);
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger render={trigger as React.ReactElement} />}
@@ -104,9 +119,9 @@ export const ModalDialog = ({
 
         <div className="py-2">{children}</div>
 
-        {footer && (
+        {resolvedFooter && (
           <DialogFooter className="border-border border-t pt-4">
-            {footer}
+            {resolvedFooter}
           </DialogFooter>
         )}
       </DialogContent>

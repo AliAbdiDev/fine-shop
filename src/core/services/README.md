@@ -20,6 +20,8 @@ src/core/services/
     ├── auth/
     ├── profile/
     └── users/
+    
+└── error-messages.ts         # کدهای خطای قرارداد بک‌اند و پیام‌های خطا
 ```
 
 ---

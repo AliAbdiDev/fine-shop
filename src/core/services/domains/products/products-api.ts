@@ -25,7 +25,7 @@ export function fetchProductsBySort(
   pageSize = 6,
   options?: RequestOptions,
 ) {
-  return api.get<undefined, ProductList>("/product/", {
+  return api.get<ProductList>("/product/", {
     ...options,
     params: { sort, pageSize },
   });
@@ -44,7 +44,7 @@ export function createProduct(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.post<void, ProductDetail, FormData>("/product/", payload, {
+  return api.post<ProductDetail>("/product/", payload, {
     timeout: 120_000,
     ...options,
     token,
@@ -57,15 +57,11 @@ export function updateProduct(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.patch<ProductDetail, ProductDetail, FormData>(
-    `/product/${id}/`,
-    payload,
-    {
-      timeout: 30_000,
-      ...options,
-      token,
-    },
-  );
+  return api.patch<ProductDetail>(`/product/${id}/`, payload, {
+    timeout: 30_000,
+    ...options,
+    token,
+  });
 }
 
 export function deleteProduct(
@@ -73,7 +69,7 @@ export function deleteProduct(
   token?: string | null,
   options?: DeleteRequestOptions,
 ) {
-  return api.delete<ProductDetail, ProductDetail>(`/product/${id}/`, {
+  return api.delete<ProductDetail>(`/product/${id}/`, {
     ...options,
     token,
   });
@@ -84,7 +80,7 @@ export function deleteProductImage(
   token?: string | null,
   options?: DeleteRequestOptions,
 ) {
-  return api.delete<ProductDetail, ProductDetail>(`/product/image/${id}/`, {
+  return api.delete<ProductDetail>(`/product/image/${id}/`, {
     ...options,
     token,
   });

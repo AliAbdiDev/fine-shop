@@ -44,7 +44,10 @@ import {
 import { Input } from "@/core/components/ui/input";
 import { Textarea } from "@/core/components/ui/textarea";
 import { cn, formatPhone } from "@/core/utils/helpers";
-import { addressSchema, type AddressTypeSchema } from "@/core/validation-shema";
+import {
+  addressSchema,
+  type AddressTypeSchema,
+} from "@/core/validation-schema/address";
 
 /**
  * Address entity interface representing buyer delivery locations.

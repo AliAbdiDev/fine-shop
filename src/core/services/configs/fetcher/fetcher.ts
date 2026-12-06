@@ -1,15 +1,10 @@
-import axios, { AxiosHeaders, type AxiosInstance } from "axios";
-
-import {
-  type BackendErrorCode,
-  ERROR_MESSAGES,
-} from "@/core/constants/status-messages";
+import axios, { type AxiosInstance } from "axios";
 
 import {
   type AdapterOutput,
   type DefaultAdapter,
-  type ResponseAdapter,
   contractToClient,
+  errorToClient,
 } from "./adapters";
 import {
   type DeleteRequestOptions,
@@ -17,43 +12,18 @@ import {
   type RequestBody,
   type RequestOptions,
 } from "./fetcher.types";
-import { isPlainData } from "./helper";
 import {
-  type ApiError,
   type ApiFailure,
   type ApiResult,
   type ApiSuccess,
 } from "./types/client.types";
-import { type ErrorEnvelope } from "./types/contract.types";
 
-const isErrorEnvelope = (v: unknown): v is ErrorEnvelope =>
-  isPlainData(v) &&
-  !Array.isArray(v) &&
-  "error" in v &&
-  isPlainData(v.error);
-
-const isBackendCode = (v: unknown): v is BackendErrorCode =>
-  typeof v === "string" && v in ERROR_MESSAGES;
-
-function toError(status: number, body: unknown, raw: unknown): ApiError {
-  const envelope = isErrorEnvelope(body) ? body.error : null;
-
-  return {
-    code: isBackendCode(envelope?.code) ? envelope.code : null,
-    message: envelope?.message ?? null,
-    status,
-    details: envelope?.details ?? null,
-    raw: body ?? String(raw),
-  };
+export interface AdapterOptions<TResponse> {
+  /** Optional adapter converting the raw backend payload to the client response shape. */
+  adapter?(raw: unknown): AdapterOutput<TResponse>;
 }
 
-export interface AdapterOptions<TContract, TClient> {
-  adapter?: ResponseAdapter<TContract, TClient>;
-}
-
-export interface AuthOptions {
-  token?: string | null;
-}
+type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export function createApi({
   client,
@@ -62,66 +32,36 @@ export function createApi({
   client: AxiosInstance;
   defaultAdapter?: DefaultAdapter;
 }) {
-  /**
-   * @typeParam TContract - Shape of the raw response coming from the backend.
-   * @typeParam TClient   - Shape the frontend consumes after the adapter runs.
-   * @typeParam TBody     - Shape of the request body.
-   */
-  async function request<
-    TContract,
-    TClient = TContract,
-    TBody extends RequestBody = RequestBody,
-  >(
+  /** @typeParam TResponse - Client-facing response data type returned in `ApiSuccess<TResponse>`. */
+  async function request<TResponse = unknown>(
     url: string,
-    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
-    options: FetcherOptions<TBody> &
-      AdapterOptions<TContract, TClient> &
-      AuthOptions = {},
-  ): Promise<ApiResult<TClient>> {
-    const { adapter, token, data, ...axiosConfig } = options;
-
-    if (token) {
-      if (axiosConfig.headers instanceof AxiosHeaders) {
-        const headers = AxiosHeaders.from(axiosConfig.headers);
-        headers.set("Authorization", `Bearer ${token}`);
-        axiosConfig.headers = headers;
-      } else {
-        axiosConfig.headers = {
-          ...axiosConfig.headers,
-          Authorization: `Bearer ${token}`,
-        };
-      }
-    }
+    method: HttpMethod,
+    options: FetcherOptions & AdapterOptions<TResponse> = {},
+  ): Promise<ApiResult<TResponse>> {
+    const { adapter, data, ...axiosConfig } = options;
 
     try {
-      const response = await client.request<TContract>({
+      const response = await client.request({
         ...axiosConfig,
         url,
         method,
         ...(data !== undefined ? { data } : {}),
       });
 
-      const rawData = (
-        response.status === 204 ? null : (response.data ?? null)
-      ) as TContract;
+      const rawData: unknown =
+        response.status === 204 ? null : (response.data ?? null);
 
-      const adapted: AdapterOutput<TClient> = adapter
+      const adapted: AdapterOutput<TResponse> = adapter
         ? adapter(rawData)
-        : (defaultAdapter(rawData, axiosConfig.params) as AdapterOutput<TClient>);
+        : (defaultAdapter(rawData, axiosConfig.params) as AdapterOutput<TResponse>);
 
-      const res: ApiSuccess<TClient> = {
+      return {
         ok: true,
         status: response.status,
         statusText: response.statusText,
         data: adapted.data,
         ...(adapted.meta ? { meta: adapted.meta } : {}),
-      };
-
-      if (process.env.NODE_ENV === "development") {
-        console.warn("[api:success]", res);
-      }
-
-      return res;
+      } satisfies ApiSuccess<TResponse>;
     } catch (error) {
       if (axios.isCancel(error)) {
         return {
@@ -143,84 +83,37 @@ export function createApi({
       const status = axiosError?.response?.status ?? 0;
       const statusText = axiosError?.response?.statusText ?? "";
 
-      const res: ApiFailure = {
+      return {
         ok: false,
         status,
         statusText,
-        error: toError(status, axiosError?.response?.data, error),
-      };
-
-      if (process.env.NODE_ENV === "development") {
-        console.error("[api:error]", { ...res, raw: res.error.raw });
-      }
-
-      return res;
+        error: errorToClient(status, axiosError?.response?.data, error),
+      } satisfies ApiFailure;
     }
   }
 
-  type GetOptions<TContract, TClient> = RequestOptions &
-    AdapterOptions<TContract, TClient> &
-    AuthOptions;
-
-  type BodyOptions<
-    TContract,
-    TClient,
-    TBody extends RequestBody,
-  > = Omit<FetcherOptions<TBody>, "data"> &
-    AdapterOptions<TContract, TClient> &
-    AuthOptions;
-
-  type DeleteOptions<
-    TContract,
-    TClient,
-    TBody extends RequestBody,
-  > = DeleteRequestOptions<TBody> &
-    AdapterOptions<TContract, TClient> &
-    AuthOptions;
+  const withBody =
+    (method: "POST" | "PUT" | "PATCH") =>
+    <TResponse = unknown>(
+      url: string,
+      data?: RequestBody,
+      options?: RequestOptions & AdapterOptions<TResponse>,
+    ) =>
+      request<TResponse>(url, method, { ...options, data });
 
   return {
-    get: <TContract, TClient = TContract>(
+    get: <TResponse = unknown>(
       url: string,
-      options?: GetOptions<TContract, TClient>,
-    ) => request<TContract, TClient>(url, "GET", options),
+      options?: RequestOptions & AdapterOptions<TResponse>,
+    ) => request<TResponse>(url, "GET", options),
 
-    post: <
-      TContract,
-      TClient = TContract,
-      TBody extends RequestBody = RequestBody,
-    >(
-      url: string,
-      data?: TBody,
-      options?: BodyOptions<TContract, TClient, TBody>,
-    ) => request<TContract, TClient, TBody>(url, "POST", { ...options, data }),
+    post: withBody("POST"),
+    put: withBody("PUT"),
+    patch: withBody("PATCH"),
 
-    put: <
-      TContract,
-      TClient = TContract,
-      TBody extends RequestBody = RequestBody,
-    >(
+    delete: <TResponse = unknown>(
       url: string,
-      data?: TBody,
-      options?: BodyOptions<TContract, TClient, TBody>,
-    ) => request<TContract, TClient, TBody>(url, "PUT", { ...options, data }),
-
-    patch: <
-      TContract,
-      TClient = TContract,
-      TBody extends RequestBody = RequestBody,
-    >(
-      url: string,
-      data?: TBody,
-      options?: BodyOptions<TContract, TClient, TBody>,
-    ) => request<TContract, TClient, TBody>(url, "PATCH", { ...options, data }),
-
-    delete: <
-      TContract,
-      TClient = TContract,
-      TBody extends RequestBody = RequestBody,
-    >(
-      url: string,
-      options?: DeleteOptions<TContract, TClient, TBody>,
-    ) => request<TContract, TClient, TBody>(url, "DELETE", options),
+      options?: DeleteRequestOptions & AdapterOptions<TResponse>,
+    ) => request<TResponse>(url, "DELETE", options),
   };
 }

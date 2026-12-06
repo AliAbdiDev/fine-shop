@@ -1,7 +1,7 @@
-import { PageSkeleton } from "@/core/components/custom/layout/Page";
+import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
 
 function Loading() {
-  return <PageSkeleton />;
+  return <PanelLoadingSkeleton />;
 }
 
 export default Loading;
