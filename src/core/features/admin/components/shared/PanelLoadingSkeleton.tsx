@@ -1,5 +1,5 @@
 import { PageSkeleton } from "@/core/components/custom/layout/Page";
-import { MobileListSkeleton } from "@/core/features/admin/mobile/MobileListSkeleton";
+import { MobileListSkeleton } from "@/core/features/admin/components/mobile/MobileListSkeleton";
 
 type PanelLoadingSkeletonProps = {
   mobileCount?: number;

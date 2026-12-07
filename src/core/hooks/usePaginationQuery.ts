@@ -56,10 +56,20 @@ export function usePaginationQuery(options: UsePaginationQueryOptions = {}) {
         [router, pathname, searchParams, defaultPage, defaultSize],
     );
 
+    const prevResetDepsRef = React.useRef<React.DependencyList>(resetDeps);
+
     React.useEffect(() => {
         if (resetDeps.length === 0) return;
+
+        const hasChanged =
+            prevResetDepsRef.current.length !== resetDeps.length ||
+            resetDeps.some((dep, index) => !Object.is(dep, prevResetDepsRef.current[index]));
+        prevResetDepsRef.current = resetDeps;
+
+        if (!hasChanged) return;
+
         const params = new URLSearchParams(searchParams.toString());
-        if (params.get('page') !== String(defaultPage)) {
+        if (params.has('page') && params.get('page') !== String(defaultPage)) {
             setPagination({ page: defaultPage });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

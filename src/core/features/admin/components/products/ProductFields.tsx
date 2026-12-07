@@ -27,7 +27,7 @@ import { useRemoveImageProduct } from "@/core/services/domains/products/products
 import { type EntityId, type ImagesWithFile } from "@/core/types/entities.types";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 
-const MAX_IMAGES = 10;
+const MAX_IMAGES = 8;
 
 export function ProductFields({
   categoriesSelect,
@@ -76,6 +76,8 @@ export function ProductFields({
                           ? categoryLabel
                           : undefined
                       }
+                      aria-invalid={field["aria-invalid"]}
+                      aria-describedby={field["aria-describedby"]}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
                     />
@@ -147,6 +149,7 @@ export function ProductFields({
                     return (
                       <div key={i} className="relative w-fit">
                         <ImageUpload
+                          id={i === 0 ? field.id : undefined}
                           value={currentItem ?? null}
                           className="shrink-0"
                           onRemoveRequest={

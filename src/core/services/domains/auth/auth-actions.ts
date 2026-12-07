@@ -57,6 +57,9 @@ export async function actionSendLoginOtpAction({
       value: user,
       options: cookieOptions,
     });
+  } else if (res.data?.token) {
+    // Clear any stale profile cookie so an earlier session cannot leak privileges.
+    await deleteCookie("user-profile");
   }
 
   if (res.data?.token) {
@@ -79,7 +82,7 @@ export const actionLogout = async () => {
   if (isNullOrUndefined(token)) return;
   const res = await api.post("/account/logout/", undefined, { token });
 
-  if (res.ok) {
+  if (res.ok || res.status === 401) {
     await deleteCookie("token");
     await deleteCookie("user-profile");
 

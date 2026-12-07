@@ -114,9 +114,11 @@ function PageHeader({
       </div>
       {forwardBack && (
         <Button
+          type="button"
           size={"icon-lg"}
           variant={"outline"}
-          className={"mb-6 size-10"}
+          aria-label="بازگشت"
+          className={"mb-6 min-h-11 min-w-11 sm:size-10"}
           onClick={() => {
             router.back();
           }}

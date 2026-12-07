@@ -174,7 +174,7 @@ export const DrawerDialog = ({
             render={
               <Button
                 variant="ghost"
-                className="bg-secondary absolute end-4 top-4 z-10"
+                className="bg-secondary absolute inset-e-4 top-4 z-10"
                 size="icon-lg"
               />
             }

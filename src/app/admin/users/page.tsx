@@ -16,6 +16,7 @@ import {
   PageHeading,
   PageTitle,
 } from "@/core/components/custom/layout/Page";
+import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
 import {
   columnHelper,
   DataTable,
@@ -29,10 +30,8 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { Input } from "@/core/components/ui/input";
 import { TableContentTemp } from "@/core/components/ui/table";
-import { BREAKPOINTS } from "@/core/constants/misc";
-import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
-import { MobileUsersView } from "@/core/features/admin/users/MobileUsersView";
-import { useIsMobile } from "@/core/hooks/use-mobile";
+import { PanelLoadingSkeleton } from "@/core/features/admin/components/shared/PanelLoadingSkeleton";
+import { MobileUsersView } from "@/core/features/admin/components/users/MobileUsersView";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
 import { useActivateUser, useUsers } from "@/core/services/domains/users/users-queries";
@@ -264,15 +263,11 @@ function DesktopUsersView() {
 }
 
 export default function UsersPage() {
-  const isMobile = useIsMobile(BREAKPOINTS.md);
-
-  if (isMobile === undefined) {
-    return <PanelLoadingSkeleton />;
-  }
-
-  if (isMobile) {
-    return <MobileUsersView />;
-  }
-
-  return <DesktopUsersView />;
+  return (
+    <ResponsiveSwitch
+      mobile={<MobileUsersView />}
+      desktop={<DesktopUsersView />}
+      fallback={<PanelLoadingSkeleton />}
+    />
+  );
 }

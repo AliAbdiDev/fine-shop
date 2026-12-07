@@ -14,7 +14,7 @@ import { ImageUpload } from "@/core/components/custom/UploadFields";
 import { Card, CardContent } from "@/core/components/ui/card";
 import { Field, FieldLabel } from "@/core/components/ui/field";
 import { Input } from "@/core/components/ui/input";
-import { MobileListSkeleton } from "@/core/features/admin/mobile/MobileListSkeleton";
+import { MobileListSkeleton } from "@/core/features/admin/components/mobile/MobileListSkeleton";
 import {
   removeAvatar,
   updateProfile,

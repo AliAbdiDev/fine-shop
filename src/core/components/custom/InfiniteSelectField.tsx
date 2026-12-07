@@ -86,7 +86,15 @@ export function InfiniteSelectField<TValue extends SelectValueType = string>({
   }, [options, stringifiedValue, value, selectedLabel]);
 
   const handleValueChange = React.useCallback(
-    (val: unknown) => {
+    (
+      val: unknown,
+      eventDetails?: { reason?: string; cancel?: () => void },
+    ) => {
+      if (val === null && eventDetails?.reason === "none") {
+        eventDetails.cancel?.();
+        return;
+      }
+
       let converted: TValue;
       if (val === null || val === undefined || val === "") {
         converted = "" as TValue;

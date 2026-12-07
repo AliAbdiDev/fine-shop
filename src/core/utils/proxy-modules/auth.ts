@@ -19,13 +19,17 @@ const ROUTE_RULES: readonly RouteRule[] = [
         allowedRoles: [ROLES.ADMIN],
     },
     {
-        routes: ['/temp'],
+        routes: [ROUTES.PROFILE],
         allowedRoles: [ROLES.BUYER],
     },
 ]
 
 function isMatch(pathname: string, routes: readonly string[]) {
-    return routes.some(route => pathname === route || pathname.startsWith(route + '/'))
+    return routes.some(route =>
+        route === '/'
+            ? pathname === '/'
+            : pathname === route || pathname.startsWith(`${route}/`),
+    )
 }
 
 function getUserRole(req: NextRequest): Role {

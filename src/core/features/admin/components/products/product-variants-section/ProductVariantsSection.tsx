@@ -1,0 +1,96 @@
+"use client";
+
+import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
+import { Alert, AlertDescription } from "@/core/components/ui/alert";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/core/components/ui/card";
+import { useProductVariantsSection } from "@/core/features/admin/hooks/useProductVariantsSection";
+
+import { DesktopVariantsTable } from "./DesktopVariantsTable";
+import { MobileVariantsList } from "./MobileVariantsList";
+
+/**
+ * Product variants & pricing section with live Zustand validation.
+ */
+export function ProductVariantsSection() {
+  const {
+    control,
+    fields,
+    attributeList,
+    watchedVariants,
+    rowErrors,
+    variantsRootMessage,
+    showDraftRow,
+    draftVariant,
+    draftErrors,
+    setDraftField,
+    setDraftAttributes,
+    onFieldTouch,
+    handleAddVariant,
+    handleRemoveVariant,
+  } = useProductVariantsSection();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>ترکیب‌ها و قیمت‌گذاری محصول (الزامی)</CardTitle>
+        <CardDescription>
+          تعداد موجودی، قیمت پایه و قیمت با تخفیف را برای هر ترکیب ثبت کنید.
+          {attributeList.length > 0
+            ? " با توجه به تعریف ویژگی‌ها، انتخاب تگ ویژگی برای هر ردیف الزامی است."
+            : " در صورت نداشتن ویژگی، مقادیر محصول به‌عنوان یک ترکیب ساده ثبت می‌شود."}
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent className="flex flex-col gap-4">
+        {variantsRootMessage && (
+          <Alert variant="destructive">
+            <AlertDescription>{variantsRootMessage}</AlertDescription>
+          </Alert>
+        )}
+
+        <ResponsiveSwitch
+          mobile={
+            <MobileVariantsList
+              control={control}
+              fields={fields}
+              watchedVariants={watchedVariants}
+              rowErrors={rowErrors}
+              attributeList={attributeList}
+              showDraftRow={showDraftRow}
+              draftVariant={draftVariant}
+              draftErrors={draftErrors}
+              onDraftFieldChange={setDraftField}
+              onDraftAttributesChange={setDraftAttributes}
+              onFieldTouch={onFieldTouch}
+              onAdd={handleAddVariant}
+              onRemove={handleRemoveVariant}
+            />
+          }
+          desktop={
+            <DesktopVariantsTable
+              control={control}
+              fields={fields}
+              watchedVariants={watchedVariants}
+              rowErrors={rowErrors}
+              attributeList={attributeList}
+              showDraftRow={showDraftRow}
+              draftVariant={draftVariant}
+              draftErrors={draftErrors}
+              onDraftFieldChange={setDraftField}
+              onDraftAttributesChange={setDraftAttributes}
+              onFieldTouch={onFieldTouch}
+              onAdd={handleAddVariant}
+              onRemove={handleRemoveVariant}
+            />
+          }
+        />
+      </CardContent>
+    </Card>
+  );
+}

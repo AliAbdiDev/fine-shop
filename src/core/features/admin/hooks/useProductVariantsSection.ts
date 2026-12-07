@@ -1,0 +1,254 @@
+"use client";
+
+import * as React from "react";
+
+import { useFieldArray, useWatch } from "react-hook-form";
+
+import { notify } from "@/core/components/custom/notify";
+import { useFormApi } from "@/core/components/custom/SmartForm";
+import {
+  buildVariantFromDraft,
+  DUPLICATE_VARIANT_ERROR,
+  getVariantSignature,
+  hasDraftVariantInput,
+  type VariantRowErrors,
+} from "@/core/features/admin/states/variant-utils";
+import {
+  useVariantsValidationSelector,
+  useVariantsValidationStore,
+} from "@/core/features/admin/states/variants-validation-store";
+import { type productSchema } from "@/core/validation-schema/product";
+
+/**
+ * Encapsulates draft input state, committed field-array rows, live Zustand validation,
+ * and row actions for `ProductVariantsSection`.
+ */
+export function useProductVariantsSection() {
+  const form = useFormApi<typeof productSchema>();
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "variants",
+  });
+
+  const rawAttributeList = useWatch({
+    control: form.control,
+    name: "attributeList",
+  });
+  const attributeList = React.useMemo(
+    () => rawAttributeList ?? [],
+    [rawAttributeList],
+  );
+
+  const rawWatchedVariants = useWatch({
+    control: form.control,
+    name: "variants",
+  });
+  const watchedVariants = React.useMemo(
+    () => rawWatchedVariants ?? [],
+    [rawWatchedVariants],
+  );
+
+  const rootError = useVariantsValidationSelector.useRootError();
+  const rowErrors = useVariantsValidationSelector.useRowErrors();
+  const showAllErrors = useVariantsValidationSelector.useShowAllErrors();
+  const touchedRows = useVariantsValidationSelector.useTouchedRows();
+  const draftVariant = useVariantsValidationSelector.useDraftVariant();
+  const draftErrors = useVariantsValidationSelector.useDraftErrors();
+  const showDraftErrors = useVariantsValidationSelector.useShowDraftErrors();
+  const validate = useVariantsValidationSelector.useValidate();
+  const validateDraft = useVariantsValidationSelector.useValidateDraft();
+  const setDraftField = useVariantsValidationSelector.useSetDraftField();
+  const setDraftAttributes =
+    useVariantsValidationSelector.useSetDraftAttributes();
+  const markFieldTouched = useVariantsValidationSelector.useMarkFieldTouched();
+  const markAllErrorsVisible =
+    useVariantsValidationSelector.useMarkAllErrorsVisible();
+  const clearShowAllErrors =
+    useVariantsValidationSelector.useClearShowAllErrors();
+  const markDraftErrorsVisible =
+    useVariantsValidationSelector.useMarkDraftErrorsVisible();
+  const resetDraft = useVariantsValidationSelector.useResetDraft();
+  const shiftTouchedOnRemove =
+    useVariantsValidationSelector.useShiftTouchedOnRemove();
+  const reset = useVariantsValidationSelector.useReset();
+
+  React.useEffect(() => {
+    if (rawWatchedVariants === undefined) return;
+    validate(watchedVariants, attributeList);
+    validateDraft(watchedVariants, attributeList);
+  }, [
+    rawWatchedVariants,
+    watchedVariants,
+    attributeList,
+    draftVariant,
+    validate,
+    validateDraft,
+  ]);
+
+  React.useEffect(() => {
+    return () => reset();
+  }, [reset]);
+
+  React.useEffect(() => {
+    const currentDraftAttrs =
+      useVariantsValidationStore.getState().draftVariant.attributes ?? {};
+    const entries = Object.entries(currentDraftAttrs);
+    if (entries.length === 0) return;
+
+    const allowedValues = new Map(
+      attributeList.map((att) => [
+        att.key,
+        new Set(att.values.map((v) => v.value)),
+      ]),
+    );
+    const cleaned = Object.fromEntries(
+      entries.filter(([key, val]) => Boolean(allowedValues.get(key)?.has(val))),
+    );
+
+    if (
+      getVariantSignature(currentDraftAttrs) !== getVariantSignature(cleaned) ||
+      Object.keys(currentDraftAttrs).length !== Object.keys(cleaned).length
+    ) {
+      setDraftAttributes(cleaned);
+    }
+  }, [attributeList, setDraftAttributes]);
+
+  const hasDraftInput = React.useMemo(
+    () => hasDraftVariantInput(draftVariant, attributeList),
+    [draftVariant, attributeList],
+  );
+
+  React.useEffect(() => {
+    if (
+      !hasDraftInput ||
+      form.formState.isDirty ||
+      form.formState.isSubmitting
+    ) {
+      return;
+    }
+
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue =
+        "تغییرات ذخیره‌نشده دارید. از این صفحه خارج می‌شوید؟";
+      return event.returnValue;
+    };
+
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [hasDraftInput, form.formState.isDirty, form.formState.isSubmitting]);
+
+  const showDraftRow = attributeList.length > 0 || fields.length === 0;
+
+  const visibleDraftErrors = React.useMemo(
+    () => (showDraftErrors ? draftErrors : {}),
+    [showDraftErrors, draftErrors],
+  );
+
+  const visibleRowErrors = React.useMemo(() => {
+    const visible: Record<number, VariantRowErrors> = {};
+
+    for (const [idxStr, errors] of Object.entries(rowErrors)) {
+      const idx = Number(idxStr);
+      const touched = touchedRows[idx];
+      const next: VariantRowErrors = {};
+
+      if (
+        errors.attributes &&
+        (errors.attributes === DUPLICATE_VARIANT_ERROR || showAllErrors)
+      ) {
+        next.attributes = errors.attributes;
+      }
+
+      if (errors.stock && (showAllErrors || touched?.stock)) {
+        next.stock = errors.stock;
+      }
+
+      if (errors.basePrice && showAllErrors) {
+        next.basePrice = errors.basePrice;
+      }
+
+      if (
+        errors.discountedPrice &&
+        (showAllErrors || touched?.discountedPrice)
+      ) {
+        next.discountedPrice = errors.discountedPrice;
+      }
+
+      if (Object.keys(next).length > 0) {
+        visible[idx] = next;
+      }
+    }
+
+    return visible;
+  }, [rowErrors, showAllErrors, touchedRows]);
+
+  const handleFieldTouch = (
+    rowIndex: number,
+    field: keyof VariantRowErrors,
+  ) => {
+    // Attribute-required and base-price errors only appear on add (+) or submit, never on blur.
+    if (field === "attributes" || field === "basePrice") return;
+    markFieldTouched(rowIndex, field);
+  };
+
+  const handleAddVariant = () => {
+    const latestVariants = form.getValues("variants") ?? [];
+    const latestAttributes = form.getValues("attributeList") ?? [];
+
+    if (latestAttributes.length === 0 && latestVariants.length >= 1) {
+      notify.error("برای محصول بدون ویژگی فقط یک ترکیب ساده مجاز است.");
+      return;
+    }
+
+    const isDraftValid = validateDraft(latestVariants, latestAttributes);
+    if (!isDraftValid) {
+      markDraftErrorsVisible();
+      notify.error("لطفاً فیلدهای الزامی ترکیب جدید را تکمیل کنید.");
+      return;
+    }
+
+    const areCommittedRowsValid = validate(latestVariants, latestAttributes);
+    if (latestVariants.length > 0 && !areCommittedRowsValid) {
+      markAllErrorsVisible();
+      notify.error("ابتدا خطاهای ردیف‌های فعلی را برطرف کنید.");
+      return;
+    }
+
+    const currentDraft = useVariantsValidationStore.getState().draftVariant;
+    append(buildVariantFromDraft(currentDraft, latestAttributes));
+
+    resetDraft();
+    clearShowAllErrors();
+  };
+
+  const handleRemoveVariant = (index: number) => {
+    if (fields.length <= 1) {
+      clearShowAllErrors();
+    }
+    remove(index);
+    shiftTouchedOnRemove(index);
+  };
+
+  return {
+    control: form.control,
+    fields,
+    attributeList,
+    watchedVariants,
+    rowErrors: visibleRowErrors,
+    variantsRootMessage:
+      watchedVariants.length > 0 &&
+      (showAllErrors ||
+        (attributeList.length === 0 && watchedVariants.length > 1))
+        ? rootError
+        : undefined,
+    showDraftRow,
+    draftVariant,
+    draftErrors: visibleDraftErrors,
+    setDraftField,
+    setDraftAttributes,
+    onFieldTouch: handleFieldTouch,
+    handleAddVariant,
+    handleRemoveVariant,
+  };
+}

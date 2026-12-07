@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -15,34 +15,29 @@ import {
   PageHeading,
   PageTitle,
 } from "@/core/components/custom/layout/Page";
+import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
 import { DataTable } from "@/core/components/custom/table/DataTable";
 import { Button } from "@/core/components/ui/button";
-import { BREAKPOINTS } from "@/core/constants/misc";
-import { getProductCols } from "@/core/features/admin/products/column";
-import { MobileProductsView } from "@/core/features/admin/products/MobileProductsView";
-import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
-import { SearchInput } from "@/core/features/admin/shared/SearchInput";
-import { useIsMobile } from "@/core/hooks/use-mobile";
-import { useDebounce } from "@/core/hooks/useDebounce";
-import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
-import { useProducts, useRemoveProduct } from "@/core/services/domains/products/products-queries";
+import { ROUTES } from "@/core/constants/misc";
+import { getProductCols } from "@/core/features/admin/components/products/column";
+import { MobileProductsView } from "@/core/features/admin/components/products/MobileProductsView";
+import { PanelLoadingSkeleton } from "@/core/features/admin/components/shared/PanelLoadingSkeleton";
+import { SearchInput } from "@/core/features/admin/components/shared/SearchInput";
+import { useAdminProductsList } from "@/core/features/admin/hooks/useAdminProductsList";
 
 function DesktopProductsView() {
   const router = useRouter();
-  const remove = useRemoveProduct();
-
-  const [searchInput, setSearchInput] = useState("");
-  const search = useDebounce(searchInput.trim(), 300);
-
-  const { page, size, setPagination } = usePaginationQuery({
-    resetDeps: [search],
-  });
-
-  const { data, isPending } = useProducts({
+  const {
+    products,
+    meta,
+    searchInput,
+    setSearchInput,
     page,
-    pageSize: size,
-    search: search || undefined,
-  });
+    size,
+    setPagination,
+    isLoading,
+    remove,
+  } = useAdminProductsList();
 
   const columns = useMemo(() => getProductCols(remove), [remove]);
 
@@ -64,7 +59,7 @@ function DesktopProductsView() {
           />
           <Button
             onClick={() => {
-              router.push("/admin/products/create-update");
+              router.push(ROUTES.PRODUCTS_CREATE_UPDATE);
             }}
           >
             <PackagePlusIcon /> ایجاد محصول
@@ -75,10 +70,10 @@ function DesktopProductsView() {
       <PageContent>
         <DataTable
           columns={columns}
-          data={data?.data}
-          pageCount={data?.meta?.totalPages}
-          rowCount={data?.meta?.rowCount}
-          isLoading={isPending || remove.isPending}
+          data={products}
+          pageCount={meta?.totalPages}
+          rowCount={meta?.rowCount}
+          isLoading={isLoading}
           pagination={{ page, size }}
           onPaginationChange={setPagination}
         />
@@ -88,15 +83,11 @@ function DesktopProductsView() {
 }
 
 export default function ProductsPage() {
-  const isMobile = useIsMobile(BREAKPOINTS.md);
-
-  if (isMobile === undefined) {
-    return <PanelLoadingSkeleton />;
-  }
-
-  if (isMobile) {
-    return <MobileProductsView />;
-  }
-
-  return <DesktopProductsView />;
+  return (
+    <ResponsiveSwitch
+      mobile={<MobileProductsView />}
+      desktop={<DesktopProductsView />}
+      fallback={<PanelLoadingSkeleton />}
+    />
+  );
 }

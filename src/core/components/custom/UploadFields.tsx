@@ -11,6 +11,7 @@ import {
 import { cn } from "@/core/utils/helpers";
 
 interface ImageUploadProps extends UseImageUploadProps {
+  id?: string;
   className?: string;
   isDisabled?: boolean;
   onRemove?: () => void;
@@ -19,6 +20,7 @@ interface ImageUploadProps extends UseImageUploadProps {
 }
 
 export const ImageUpload: React.FC<ImageUploadProps> = ({
+  id,
   className,
   isDisabled,
   onRemove,
@@ -129,11 +131,13 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       )}
 
       <input
+        id={id}
         type="file"
         ref={inputRef}
         accept={accept}
+        aria-label="آپلود تصویر"
         onChange={handlers.handleFileChange}
-        className="hidden"
+        className="sr-only"
         disabled={isDisabled}
       />
     </div>

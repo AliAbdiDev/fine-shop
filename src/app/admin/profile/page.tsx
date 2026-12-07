@@ -1,21 +1,20 @@
 "use client";
 
-import { PageFooter } from "@/core/components/custom/layout/Page";
 import {
   Page,
   PageContent,
+  PageDescription,
+  PageFooter,
   PageHeader,
   PageHeading,
   PageTitle,
-  PageDescription,
 } from "@/core/components/custom/layout/Page";
+import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
 import { notify } from "@/core/components/custom/notify";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
-import { BREAKPOINTS } from "@/core/constants/misc";
-import { MobileProfileView } from "@/core/features/admin/profile/MobileProfileView";
-import { ProfileFields } from "@/core/features/admin/profile/ProfileFields";
-import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
-import { useIsMobile } from "@/core/hooks/use-mobile";
+import { MobileProfileView } from "@/core/features/admin/components/profile/MobileProfileView";
+import { ProfileFields } from "@/core/features/admin/components/profile/ProfileFields";
+import { PanelLoadingSkeleton } from "@/core/features/admin/components/shared/PanelLoadingSkeleton";
 import { updateProfile } from "@/core/services/domains/profile/profile-actions";
 import { useAuthSelector } from "@/core/states/auth";
 import { formatPhone, toFormData } from "@/core/utils/helpers";
@@ -73,15 +72,11 @@ function DesktopProfileView() {
 }
 
 export default function ProfilePage() {
-  const isMobile = useIsMobile(BREAKPOINTS.md);
-
-  if (isMobile === undefined) {
-    return <PanelLoadingSkeleton mobileCount={2} />;
-  }
-
-  if (isMobile) {
-    return <MobileProfileView />;
-  }
-
-  return <DesktopProfileView />;
+  return (
+    <ResponsiveSwitch
+      mobile={<MobileProfileView />}
+      desktop={<DesktopProfileView />}
+      fallback={<PanelLoadingSkeleton mobileCount={2} />}
+    />
+  );
 }

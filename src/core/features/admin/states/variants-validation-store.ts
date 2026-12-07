@@ -1,0 +1,147 @@
+import { createSelectorHooks } from "auto-zustand-selectors-hook";
+import { create } from "zustand";
+
+import {
+  type AttributeDefinition,
+  EMPTY_DRAFT_VARIANT,
+  type ProductFormValues,
+  validateDraftVariant,
+  type VariantItemInput,
+  type VariantRowErrors,
+  validateVariants,
+} from "./variant-utils";
+
+type TouchedVariantRows = Record<
+  number,
+  Partial<Record<keyof VariantRowErrors, boolean>>
+>;
+
+type VariantsValidationStore = {
+  rootError: string | undefined;
+  rowErrors: Record<number, VariantRowErrors>;
+  isValid: boolean;
+  showAllErrors: boolean;
+  touchedRows: TouchedVariantRows;
+  draftVariant: VariantItemInput;
+  draftErrors: VariantRowErrors;
+  showDraftErrors: boolean;
+  validate: (
+    variants: ProductFormValues["variants"],
+    attributeList: AttributeDefinition[],
+  ) => boolean;
+  validateDraft: (
+    committedVariants: ProductFormValues["variants"],
+    attributeList: AttributeDefinition[],
+  ) => boolean;
+  setDraftField: (
+    field: "stock" | "basePrice" | "discountedPrice",
+    value: string,
+  ) => void;
+  setDraftAttributes: (attributes: Record<string, string>) => void;
+  markFieldTouched: (rowIndex: number, field: keyof VariantRowErrors) => void;
+  markAllErrorsVisible: () => void;
+  clearShowAllErrors: () => void;
+  markDraftErrorsVisible: () => void;
+  resetDraft: () => void;
+  shiftTouchedOnRemove: (removedIndex: number) => void;
+  reset: () => void;
+};
+
+export const useVariantsValidationStore = create<VariantsValidationStore>(
+  (set, get) => ({
+    rootError: undefined,
+    rowErrors: {},
+    isValid: true,
+    showAllErrors: false,
+    touchedRows: {},
+    draftVariant: EMPTY_DRAFT_VARIANT,
+    draftErrors: {},
+    showDraftErrors: false,
+
+    validate: (variants, attributeList) => {
+      const result = validateVariants(variants, attributeList);
+      set(result);
+      return result.isValid;
+    },
+
+    validateDraft: (committedVariants, attributeList) => {
+      const result = validateDraftVariant(
+        get().draftVariant,
+        committedVariants,
+        attributeList,
+      );
+      set({ draftErrors: result.errors });
+      return result.isValid;
+    },
+
+    setDraftField: (field, value) =>
+      set((state) => ({
+        draftVariant: {
+          ...state.draftVariant,
+          [field]: value,
+        },
+      })),
+
+    setDraftAttributes: (attributes) =>
+      set((state) => ({
+        draftVariant: {
+          ...state.draftVariant,
+          attributes,
+        },
+      })),
+
+    markFieldTouched: (rowIndex, field) =>
+      set((state) => ({
+        touchedRows: {
+          ...state.touchedRows,
+          [rowIndex]: {
+            ...state.touchedRows[rowIndex],
+            [field]: true,
+          },
+        },
+      })),
+
+    markAllErrorsVisible: () => set({ showAllErrors: true }),
+
+    clearShowAllErrors: () => set({ showAllErrors: false }),
+
+    markDraftErrorsVisible: () => set({ showDraftErrors: true }),
+
+    resetDraft: () =>
+      set({
+        draftVariant: EMPTY_DRAFT_VARIANT,
+        draftErrors: {},
+        showDraftErrors: false,
+      }),
+
+    shiftTouchedOnRemove: (removedIndex) =>
+      set((state) => {
+        const next: TouchedVariantRows = {};
+        for (const [idxStr, row] of Object.entries(state.touchedRows)) {
+          const idx = Number(idxStr);
+          if (idx < removedIndex) {
+            next[idx] = row;
+          } else if (idx > removedIndex) {
+            next[idx - 1] = row;
+          }
+        }
+        return { touchedRows: next };
+      }),
+
+    reset: () =>
+      set({
+        rootError: undefined,
+        rowErrors: {},
+        isValid: true,
+        showAllErrors: false,
+        touchedRows: {},
+        draftVariant: EMPTY_DRAFT_VARIANT,
+        draftErrors: {},
+        showDraftErrors: false,
+      }),
+  }),
+);
+
+export const useVariantsValidationSelector = createSelectorHooks(
+  useVariantsValidationStore,
+);

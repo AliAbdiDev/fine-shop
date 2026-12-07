@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { type Route } from "next";
 
 import { useRouter } from "next/navigation";
@@ -18,15 +16,10 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button, ButtonLink } from "@/core/components/ui/button";
 import { Card, CardContent } from "@/core/components/ui/card";
 import { ROUTES } from "@/core/constants/misc";
-import { MobileListSkeleton } from "@/core/features/admin/mobile/MobileListSkeleton";
-import { MobilePagination } from "@/core/features/admin/mobile/MobilePagination";
-import { SearchInput } from "@/core/features/admin/shared/SearchInput";
-import { useDebounce } from "@/core/hooks/useDebounce";
-import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
-import {
-  useProducts,
-  useRemoveProduct,
-} from "@/core/services/domains/products/products-queries";
+import { MobileListSkeleton } from "@/core/features/admin/components/mobile/MobileListSkeleton";
+import { MobilePagination } from "@/core/features/admin/components/mobile/MobilePagination";
+import { SearchInput } from "@/core/features/admin/components/shared/SearchInput";
+import { useAdminProductsList } from "@/core/features/admin/hooks/useAdminProductsList";
 import { type ProductListItem } from "@/core/types/entities.types";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 import { toPersianNum } from "@/core/utils/helpers";
@@ -129,26 +122,20 @@ function MobileProductCard({
  */
 export function MobileProductsView() {
   const router = useRouter();
-  const remove = useRemoveProduct();
-
-  const [searchInput, setSearchInput] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState<ProductListItem | null>(
-    null,
-  );
-  const search = useDebounce(searchInput.trim(), 300);
-
-  const { page, size, setPagination } = usePaginationQuery({
-    defaultSize: 3,
-    resetDeps: [search],
-  });
-
-  const { data, isPending } = useProducts({
+  const {
+    products,
+    meta,
+    searchInput,
+    search,
+    setSearchInput,
     page,
-    pageSize: size,
-    search: search || undefined,
-  });
-
-  const products = data?.data ?? [];
+    setPagination,
+    isPending,
+    isRemoving,
+    deleteTarget,
+    setDeleteTarget,
+    confirmDelete,
+  } = useAdminProductsList({ defaultPageSize: 3 });
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -219,7 +206,7 @@ export function MobileProductsView() {
             <MobileProductCard
               key={product.id}
               product={product}
-              isDeleting={remove.isPending}
+              isDeleting={isRemoving}
               onDeleteRequest={setDeleteTarget}
             />
           ))}
@@ -228,8 +215,8 @@ export function MobileProductsView() {
 
       <MobilePagination
         page={page}
-        pageCount={data?.meta?.totalPages}
-        rowCount={data?.meta?.rowCount}
+        pageCount={meta?.totalPages}
+        rowCount={meta?.rowCount}
         onPageChange={(nextPage) => setPagination({ page: nextPage })}
       />
 
@@ -248,15 +235,12 @@ export function MobileProductsView() {
             </>
           ) : undefined
         }
-        showClose={!remove.isPending}
+        showClose={!isRemoving}
         confirmText="حذف کن"
         cancelText="انصراف"
         confirmVariant="destructive"
-        confirmLoading={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget?.id) return;
-          await remove.mutateAsync(deleteTarget.id);
-        }}
+        confirmLoading={isRemoving}
+        onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
     </div>

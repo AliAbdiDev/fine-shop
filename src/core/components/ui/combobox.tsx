@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
+import { useVirtualizer } from "@tanstack/react-virtual"
 import { cn } from "cn"
 
 import { Button } from "@/core/components/ui/button"
@@ -221,7 +222,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "flex min-h-8 flex-wrap items-center gap-1 rounded-2xl border border-transparent bg-input/50 bg-clip-padding px-2.5 py-1 text-sm transition-[color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
+        "flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1.5 rounded-2xl border border-transparent bg-input/50 bg-clip-padding px-2.5 py-1.5 text-sm transition-[color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         className
       )}
       {...props}
@@ -233,23 +234,50 @@ function ComboboxChip({
   className,
   children,
   showRemove = true,
+  onRemove,
+  onClick,
+  onPointerDown,
+  onMouseDown,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean
+  onRemove?: () => void
 }) {
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-2xl bg-input px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0.5 dark:bg-input/60",
+        "flex min-h-8 w-fit items-center justify-center gap-1.5 rounded-2xl bg-input px-2.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-1 md:h-[calc(--spacing(5.25))] md:min-h-0 md:gap-1 md:px-1.5 md:has-data-[slot=combobox-chip-remove]:pe-0.5 dark:bg-input/60",
+        onRemove && "cursor-pointer",
         className
       )}
+      onPointerDown={(e) => {
+        onPointerDown?.(e)
+        if (onRemove) e.stopPropagation()
+      }}
+      onMouseDown={(e) => {
+        onMouseDown?.(e)
+        if (onRemove) e.stopPropagation()
+      }}
+      onClick={(e) => {
+        onClick?.(e)
+        if (!onRemove || e.defaultPrevented) return
+        e.stopPropagation()
+        if (
+          (e.target as HTMLElement).closest(
+            '[data-slot="combobox-chip-remove"]'
+          )
+        ) {
+          return
+        }
+        onRemove()
+      }}
       {...props}
     >
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
+          render={<Button variant="ghost" size="icon-xs" aria-label="حذف مورد" />}
           className="-ms-0.5 size-4.5 opacity-50 hover:opacity-100 aria-disabled:pointer-events-none"
           data-slot="combobox-chip-remove"
         >
@@ -277,11 +305,83 @@ function useComboboxAnchor() {
   return React.useRef<HTMLDivElement | null>(null)
 }
 
+function VirtualizedComboboxList<T>({
+  getItemKey,
+  renderItem,
+  estimateSize = 36,
+  overscan = 6,
+  maxHeight = 240,
+  className,
+}: {
+  getItemKey: (item: T) => React.Key
+  renderItem: (item: T) => React.ReactNode
+  estimateSize?: number
+  overscan?: number
+  maxHeight?: number
+  className?: string
+}) {
+  const filteredItems = ComboboxPrimitive.useFilteredItems<T>()
+  const [scrollElement, setScrollElement] =
+    React.useState<HTMLDivElement | null>(null)
+
+  const virtualizer = useVirtualizer({
+    count: filteredItems.length,
+    getScrollElement: () => scrollElement,
+    estimateSize: () => estimateSize,
+    overscan,
+  })
+
+  return (
+    <ComboboxPrimitive.List
+      ref={setScrollElement}
+      data-slot="combobox-list"
+      style={{ maxHeight }}
+      className={cn(
+        "no-scrollbar scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
+        className
+      )}
+    >
+      {filteredItems.length > 0 && (
+        <div
+          role="presentation"
+          style={{
+            height: virtualizer.getTotalSize(),
+            width: "100%",
+            position: "relative",
+          }}
+        >
+          {virtualizer.getVirtualItems().map((virtualItem) => {
+            const item = filteredItems[virtualItem.index]
+            if (!item) return null
+
+            return (
+              <div
+                key={getItemKey(item)}
+                role="presentation"
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "100%",
+                  transform: `translateY(${virtualItem.start}px)`,
+                }}
+              >
+                {renderItem(item)}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </ComboboxPrimitive.List>
+  )
+}
+
 export {
   Combobox,
   ComboboxInput,
   ComboboxContent,
   ComboboxList,
+  VirtualizedComboboxList,
   ComboboxItem,
   ComboboxGroup,
   ComboboxLabel,

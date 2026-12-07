@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { Loader2Icon } from "lucide-react";
 
 import { cn } from "@/core/utils/helpers";
@@ -55,6 +56,62 @@ export interface SelectFieldProps<T extends SelectValueType = string> {
   className?: string;
   triggerClassName?: string;
   contentClassName?: string;
+  virtualized?: boolean;
+}
+
+function VirtualizedSelectItems<T extends SelectValueType>({
+  items,
+  renderItem,
+}: {
+  items: SelectOption<T>[];
+  renderItem: (item: SelectOption<T>) => React.ReactNode;
+}) {
+  const [scrollElement, setScrollElement] =
+    React.useState<HTMLDivElement | null>(null);
+
+  const virtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => scrollElement,
+    estimateSize: () => 36,
+    overscan: 6,
+  });
+
+  return (
+    <div
+      ref={setScrollElement}
+      className="no-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1"
+    >
+      <div
+        role="presentation"
+        style={{
+          height: virtualizer.getTotalSize(),
+          width: "100%",
+          position: "relative",
+        }}
+      >
+        {virtualizer.getVirtualItems().map((virtualItem) => {
+          const item = items[virtualItem.index];
+          if (!item) return null;
+
+          return (
+            <div
+              key={String(item.value)}
+              role="presentation"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                transform: `translateY(${virtualItem.start}px)`,
+              }}
+            >
+              {renderItem(item)}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function isGroupedOptions<T extends SelectValueType>(
@@ -82,6 +139,7 @@ export function SelectField<T extends SelectValueType = string>({
   className,
   triggerClassName,
   contentClassName,
+  virtualized = false,
 }: SelectFieldProps<T>) {
   const isDisabled = disabled || isLoading;
 
@@ -89,7 +147,16 @@ export function SelectField<T extends SelectValueType = string>({
   const stringifiedDefaultValue =
     defaultValue !== undefined ? String(defaultValue) : undefined;
 
-  const handleValueChange = (val: unknown) => {
+  const handleValueChange = (
+    val: unknown,
+    eventDetails?: { reason?: string; cancel?: () => void },
+  ) => {
+    // Ignore Base UI's automatic reset when virtualized items unmount from CompositeList.
+    if (val === null && eventDetails?.reason === "none") {
+      eventDetails.cancel?.();
+      return;
+    }
+
     let convertedValue: T;
     if (val === null) {
       convertedValue = val as unknown as T;
@@ -164,7 +231,9 @@ export function SelectField<T extends SelectValueType = string>({
                 const selectedOption = flatOptions.find(
                   (opt) => String(opt.value) === selectedValue,
                 );
-                return selectedOption ? selectedOption.label : selectedValue;
+                return selectedOption
+                  ? selectedOption.label
+                  : selectedValue || placeholder;
               }}
             </SelectValue>{" "}
           </div>
@@ -185,6 +254,8 @@ export function SelectField<T extends SelectValueType = string>({
                 </SelectGroup>
               </React.Fragment>
             ))
+          ) : virtualized ? (
+            <VirtualizedSelectItems items={options} renderItem={renderItem} />
           ) : (
             options.map(renderItem)
           )}

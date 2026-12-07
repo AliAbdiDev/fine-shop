@@ -1,0 +1,181 @@
+"use client";
+
+import { Controller } from "react-hook-form";
+
+import { NumericField } from "@/core/components/custom/NumericField";
+import { Field, FieldError, FieldLabel } from "@/core/components/ui/field";
+import { toPersianNum } from "@/core/utils/helpers";
+
+import { type VariantsListProps } from "./types";
+import { VariantAttributesTagInput } from "./VariantAttributesTagInput";
+import { VariantDiscountBadge } from "./VariantDiscountBadge";
+import { VariantRowActionButton } from "./VariantRowActionButton";
+
+/**
+ * Mobile card layout for product variants editing with a leading draft input card.
+ */
+export function MobileVariantsList({
+  control,
+  fields,
+  watchedVariants,
+  rowErrors,
+  attributeList,
+  showDraftRow,
+  draftVariant,
+  draftErrors,
+  onDraftFieldChange,
+  onDraftAttributesChange,
+  onFieldTouch,
+  onAdd,
+  onRemove,
+}: VariantsListProps) {
+  return (
+    <div className="flex flex-col gap-3">
+      {showDraftRow && (
+        <div className="border-border bg-muted/30 flex flex-col gap-4 rounded-2xl border border-dashed p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-vazir-bold text-foreground text-sm">
+              افزودن ترکیب جدید
+            </span>
+            <VariantRowActionButton
+              action="add"
+              onAdd={onAdd}
+              onRemove={() => undefined}
+              className="size-11"
+              iconClassName="size-4"
+            />
+          </div>
+
+          <Field>
+            <FieldLabel htmlFor="mobile-draft-variant-attributes">
+              ویژگی‌های ترکیب
+            </FieldLabel>
+            <VariantAttributesTagInput
+              id="mobile-draft-variant-attributes"
+              attributeList={attributeList}
+              value={draftVariant.attributes ?? {}}
+              onChange={onDraftAttributesChange}
+              invalid={Boolean(draftErrors.attributes)}
+            />
+            {draftErrors.attributes && (
+              <FieldError>{String(draftErrors.attributes)}</FieldError>
+            )}
+          </Field>
+
+          <NumericField
+            value={draftVariant.stock}
+            onValueChange={(next) => onDraftFieldChange("stock", next)}
+            id="mobile-draft-variant-stock"
+            label="تعداد موجودی"
+            error={draftErrors.stock}
+            inputClassName="min-h-11"
+          />
+
+          <NumericField
+            value={draftVariant.basePrice}
+            onValueChange={(next) => onDraftFieldChange("basePrice", next)}
+            id="mobile-draft-variant-basePrice"
+            label="قیمت پایه (تومان)"
+            error={draftErrors.basePrice}
+            inputClassName="min-h-11"
+          />
+
+          <NumericField
+            value={draftVariant.discountedPrice}
+            onValueChange={(next) =>
+              onDraftFieldChange("discountedPrice", next)
+            }
+            id="mobile-draft-variant-discountedPrice"
+            label="قیمت با تخفیف (تومان)"
+            error={draftErrors.discountedPrice}
+            inputClassName="min-h-11"
+          >
+            <VariantDiscountBadge
+              basePrice={draftVariant.basePrice}
+              discountedPrice={draftVariant.discountedPrice}
+            />
+          </NumericField>
+        </div>
+      )}
+
+      {fields.map((fieldItem, index) => {
+        const rowError = rowErrors[index];
+        const rowValues = watchedVariants[index];
+        const attrsError = rowError?.attributes;
+        const attrsInputId = `mobile-variant-attributes-${index}`;
+
+        return (
+          <div
+            key={fieldItem.id}
+            className="border-border bg-muted/20 flex flex-col gap-4 rounded-2xl border p-3.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-vazir-bold text-foreground text-sm">
+                ترکیب {toPersianNum(index + 1)}
+              </span>
+              <VariantRowActionButton
+                action="remove"
+                onAdd={onAdd}
+                onRemove={() => onRemove(index)}
+                className="size-11"
+                iconClassName="size-4"
+              />
+            </div>
+
+            <Field>
+              <FieldLabel htmlFor={attrsInputId}>ویژگی‌های ترکیب</FieldLabel>
+              <Controller
+                control={control}
+                name={`variants.${index}.attributes`}
+                render={({ field }) => (
+                  <VariantAttributesTagInput
+                    id={attrsInputId}
+                    attributeList={attributeList}
+                    value={field.value ?? {}}
+                    onChange={field.onChange}
+                    invalid={Boolean(attrsError)}
+                  />
+                )}
+              />
+              {attrsError && <FieldError>{String(attrsError)}</FieldError>}
+            </Field>
+
+            <NumericField
+              control={control}
+              name={`variants.${index}.stock`}
+              id={`mobile-variant-stock-${index}`}
+              label="تعداد موجودی"
+              error={rowError?.stock}
+              inputClassName="min-h-11"
+              onBlurField={() => onFieldTouch(index, "stock")}
+            />
+
+            <NumericField
+              control={control}
+              name={`variants.${index}.basePrice`}
+              id={`mobile-variant-basePrice-${index}`}
+              label="قیمت پایه (تومان)"
+              error={rowError?.basePrice}
+              inputClassName="min-h-11"
+            />
+
+            <NumericField
+              control={control}
+              name={`variants.${index}.discountedPrice`}
+              id={`mobile-variant-discountedPrice-${index}`}
+              label="قیمت با تخفیف (تومان)"
+              error={rowError?.discountedPrice}
+              inputClassName="min-h-11"
+              onBlurField={() => onFieldTouch(index, "discountedPrice")}
+            >
+              <VariantDiscountBadge
+                basePrice={rowValues?.basePrice}
+                discountedPrice={rowValues?.discountedPrice}
+              />
+            </NumericField>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

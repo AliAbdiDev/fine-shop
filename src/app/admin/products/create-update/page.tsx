@@ -15,10 +15,16 @@ import {
   PageHeading,
   PageTitle,
 } from "@/core/components/custom/layout/Page";
+import { notify } from "@/core/components/custom/notify";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
-import { ProductAttributesSection } from "@/core/features/admin/products/ProductAttributesSection";
-import { ProductFields } from "@/core/features/admin/products/ProductFields";
-import { ProductVariantsSection } from "@/core/features/admin/products/ProductVariantsSection";
+import { ProductAttributesSection } from "@/core/features/admin/components/products/product-attributes-section/ProductAttributesSection";
+import { ProductVariantsSection } from "@/core/features/admin/components/products/product-variants-section/ProductVariantsSection";
+import { ProductFields } from "@/core/features/admin/components/products/ProductFields";
+import {
+  buildVariantFromDraft,
+  hasDraftVariantInput,
+} from "@/core/features/admin/states/variant-utils";
+import { useVariantsValidationStore } from "@/core/features/admin/states/variants-validation-store";
 import { useCategoriesInfiniteSelect } from "@/core/services/domains/categories/categories-queries";
 import {
   useCreateProduct,
@@ -52,14 +58,7 @@ function parseJsonIfString<T>(value: unknown, fallback: T): T {
 const CREATE_DEFAULT_VALUES: Partial<ProductFormValues> = {
   isAvailable: true,
   attributeList: [],
-  variants: [
-    {
-      stock: 0,
-      basePrice: 0,
-      discountedPrice: undefined,
-      attributes: {},
-    },
-  ],
+  variants: [],
 };
 
 export default function ProductPage() {
@@ -67,8 +66,7 @@ export default function ProductPage() {
   const searchParams = useSearchParams();
   const editMode = searchParams.get("edit") === "true";
   const rawId = searchParams.get("id");
-  const parsedId =
-    rawId !== null && rawId.trim() !== "" ? Number(rawId) : NaN;
+  const parsedId = rawId !== null && rawId.trim() !== "" ? Number(rawId) : NaN;
   const id = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 
   const setLabel = useBreadCrumbSelector.useSetLabel();
@@ -121,8 +119,8 @@ export default function ProductPage() {
             })
           : [
               {
-                stock: productData.stock ?? 0,
-                basePrice: 0,
+                stock: productData.stock ?? "",
+                basePrice: "",
                 discountedPrice: undefined,
                 attributes: {},
               },
@@ -132,14 +130,67 @@ export default function ProductPage() {
 
   async function handleSubmit(values: ProductFormValues) {
     const attributes = values.attributeList ?? [];
-    const variantPayloads: ProductVariantPayload[] = values.variants.map(
-      (variant) => ({
-        ...(variant.id !== undefined ? { id: variant.id } : {}),
-        stock: Number(variant.stock),
-        base_price: String(variant.basePrice),
-        discounted_price: String(variant.discountedPrice ?? 0),
-        attributes: attributes.length > 0 ? variant.attributes : {},
-      }),
+    const store = useVariantsValidationStore.getState();
+    let submittedVariants = values.variants ?? [];
+
+    if (submittedVariants.length === 0) {
+      const isDraftValid = store.validateDraft([], attributes);
+      if (!isDraftValid) {
+        store.markDraftErrorsVisible();
+        notify.error("لطفاً خطاهای بخش ترکیب‌ها و قیمت‌گذاری را برطرف کنید.");
+        return;
+      }
+
+      submittedVariants = [
+        buildVariantFromDraft(store.draftVariant, attributes),
+      ];
+    } else if (hasDraftVariantInput(store.draftVariant, attributes)) {
+      const isDraftValid = store.validateDraft(submittedVariants, attributes);
+      if (!isDraftValid) {
+        store.markDraftErrorsVisible();
+        notify.error(
+          "ترکیب موجود در ردیف ورود ناقص است؛ ابتدا آن را اصلاح و با دکمه افزودن ثبت کنید.",
+        );
+        return;
+      }
+
+      notify.error(
+        "ترکیب موجود در ردیف ورود هنوز با دکمه افزودن (+) به لیست اضافه نشده است.",
+      );
+      return;
+    }
+
+    const isVariantsValid = store.validate(submittedVariants, attributes);
+
+    if (!isVariantsValid) {
+      store.markAllErrorsVisible();
+      notify.error("لطفاً خطاهای بخش ترکیب‌ها و قیمت‌گذاری را برطرف کنید.");
+      return;
+    }
+
+    const allowedKeys = new Set(attributes.map((att) => att.key));
+    const variantPayloads: ProductVariantPayload[] = submittedVariants.map(
+      (variant) => {
+        const discountNum = Number(variant.discountedPrice);
+        const cleanAttributes =
+          attributes.length > 0
+            ? Object.fromEntries(
+                Object.entries(variant.attributes ?? {}).filter(
+                  ([key, val]) => val !== "" && allowedKeys.has(key),
+                ),
+              )
+            : {};
+
+        return {
+          ...(variant.id !== undefined ? { id: variant.id } : {}),
+          stock: Number(variant.stock ?? 0),
+          base_price: String(Number(variant.basePrice ?? 0)),
+          discounted_price: String(
+            Number.isFinite(discountNum) && discountNum > 0 ? discountNum : 0,
+          ),
+          attributes: cleanAttributes,
+        };
+      },
     );
 
     const payload = {
