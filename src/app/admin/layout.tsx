@@ -10,8 +10,8 @@ import { SidebarInset, SidebarProvider } from "@/core/components/ui/sidebar";
 import {
   MobileAdminHeader,
   MobileAdminNav,
-} from "@/core/features/admin/components/mobile/MobileAdminShell";
-import { dataPanel } from "@/core/features/admin/sidebarData";
+} from "@/core/features/admin/shared/mobile/MobileAdminShell";
+import { dataPanel } from "@/core/features/admin/shared/sidebarData";
 import { useBreadCrumbSelector } from "@/core/states/breadcrumb";
 
 export default function Layout({ children }: LayoutProps<"/admin">) {

@@ -4,7 +4,7 @@ import {
   CardDescription,
   CardHeader,
 } from "@/core/components/ui/card";
-import { SigninForm } from "@/core/features/signin/components/SigninForm";
+import { SigninForm } from "@/core/features/signin/SigninForm";
 
 export default function SigninPage() {
   return (

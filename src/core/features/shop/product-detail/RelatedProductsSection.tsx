@@ -9,7 +9,7 @@ import { ROUTES } from "@/core/constants/misc";
 import { useProducts } from "@/core/services/domains/products/products-queries";
 import { type EntityId } from "@/core/types/entities.types";
 
-import { ProductCard, ProductCardSkeletons } from "../card/ProductCard";
+import { ProductCard, ProductCardSkeletons } from "../shared/card/ProductCard";
 
 export type RelatedProductsSectionProps = {
   currentProductId?: EntityId;

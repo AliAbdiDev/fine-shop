@@ -19,9 +19,9 @@ import {
 import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { Card, CardContent } from "@/core/components/ui/card";
-import { MobileListSkeleton } from "@/core/features/admin/components/mobile/MobileListSkeleton";
-import { MobilePagination } from "@/core/features/admin/components/mobile/MobilePagination";
-import { SearchInput } from "@/core/features/admin/components/shared/SearchInput";
+import { MobileListSkeleton } from "@/core/features/admin/shared/mobile/MobileListSkeleton";
+import { MobilePagination } from "@/core/features/admin/shared/mobile/MobilePagination";
+import { SearchInput } from "@/core/features/admin/shared/SearchInput";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
 import {

@@ -1,4 +1,4 @@
-import { ProductCardSkeletons } from "../../card/ProductCard";
+import { ProductCardSkeletons } from "../card/ProductCard";
 
 export function SliderSkeleton() {
   return (

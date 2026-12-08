@@ -19,11 +19,11 @@ import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwit
 import { DataTable } from "@/core/components/custom/table/DataTable";
 import { Button } from "@/core/components/ui/button";
 import { ROUTES } from "@/core/constants/misc";
-import { getProductCols } from "@/core/features/admin/components/products/column";
-import { MobileProductsView } from "@/core/features/admin/components/products/MobileProductsView";
-import { PanelLoadingSkeleton } from "@/core/features/admin/components/shared/PanelLoadingSkeleton";
-import { SearchInput } from "@/core/features/admin/components/shared/SearchInput";
-import { useAdminProductsList } from "@/core/features/admin/hooks/useAdminProductsList";
+import { getProductCols } from "@/core/features/admin/products/column";
+import { MobileProductsView } from "@/core/features/admin/products/MobileProductsView";
+import { useAdminProductsList } from "@/core/features/admin/products/useAdminProductsList";
+import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
+import { SearchInput } from "@/core/features/admin/shared/SearchInput";
 
 function DesktopProductsView() {
   const router = useRouter();

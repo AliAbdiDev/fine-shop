@@ -1,4 +1,4 @@
-import { PanelLoadingSkeleton } from "@/core/features/admin/components/shared/PanelLoadingSkeleton";
+import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
 
 function Loading() {
   return <PanelLoadingSkeleton />;

@@ -5,7 +5,7 @@ import {
   type ProductFormValues,
   type VariantItemInput,
   type VariantRowErrors,
-} from "@/core/features/admin/states/variant-utils";
+} from "@/core/features/admin/products/product-variants-section/variant-utils";
 
 export type {
   AttributeDefinition,

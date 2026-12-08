@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/core/components/ui/card";
-import { useProductAttributesSection } from "@/core/features/admin/hooks/useProductAttributesSection";
+import { useProductAttributesSection } from "@/core/features/admin/products/product-attributes-section/useProductAttributesSection";
 
 import { AttributeSelectorBar } from "./AttributeSelectorBar";
 import { SelectedAttributesList } from "./SelectedAttributesList";

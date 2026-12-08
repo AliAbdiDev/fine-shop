@@ -11,7 +11,7 @@ import {
   CardDescription,
   CardHeader,
 } from "@/core/components/ui/card";
-import { OtpForm } from "@/core/features/signin/components/OtpForm";
+import { OtpForm } from "@/core/features/signin/OtpForm";
 
 export default function VerifyPage({
   searchParams,

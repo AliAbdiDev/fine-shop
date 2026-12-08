@@ -1,4 +1,4 @@
-import { ProductCard } from "@/core/features/shop/components/card/ProductCard";
+import { ProductCard } from "@/core/features/shop/shared/card/ProductCard";
 import {
   productsAsc,
   productsPopular,

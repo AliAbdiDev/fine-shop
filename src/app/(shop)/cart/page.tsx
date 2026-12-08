@@ -3,9 +3,9 @@
 import { ShoppingBag } from "lucide-react";
 
 import { Skeleton } from "@/core/components/ui/skeleton";
-import { CartEmptyState } from "@/core/features/shop/components/cart/CartEmptyState";
-import { CartItemList } from "@/core/features/shop/components/cart/CartItemList";
-import { CartSummary } from "@/core/features/shop/components/cart/CartSummary";
+import { CartEmptyState } from "@/core/features/shop/cart/CartEmptyState";
+import { CartItemList } from "@/core/features/shop/cart/CartItemList";
+import { CartSummary } from "@/core/features/shop/cart/CartSummary";
 import { useCart } from "@/core/states/cart";
 
 function CartSkeleton() {

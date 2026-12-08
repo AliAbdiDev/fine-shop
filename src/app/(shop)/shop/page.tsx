@@ -4,11 +4,11 @@ import { type Metadata } from "next";
 
 import { type SearchParams } from "nuqs/server";
 
-import { ExploreCatalog } from "@/core/features/shop/components/shop-explore";
+import { ExploreCatalog } from "@/core/features/shop/shop-explore";
 import {
   hasAnyQueryParam,
   loadFilterSearchParams,
-} from "@/core/features/shop/components/shop-explore/filterSearchParams";
+} from "@/core/features/shop/shop-explore/filterSearchParams";
 
 interface ShopPageProps {
   searchParams: Promise<SearchParams>;

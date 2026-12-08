@@ -28,7 +28,7 @@ import { ROUTES } from "@/core/constants/misc";
 import {
   ProductCard,
   ProductCardSkeletons,
-} from "@/core/features/shop/components/card/ProductCard";
+} from "@/core/features/shop/shared/card/ProductCard";
 import { useCategories } from "@/core/services/domains/categories/categories-queries";
 import { useInfiniteProducts } from "@/core/services/domains/products/products-queries";
 import { type ProductListItem } from "@/core/types/entities.types";

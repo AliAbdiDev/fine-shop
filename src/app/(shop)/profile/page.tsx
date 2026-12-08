@@ -28,7 +28,7 @@ import {
   ProfileInfoTab,
   ProfileOrdersTab,
   resolveAvatarUrl,
-} from "@/core/features/shop/components/profile";
+} from "@/core/features/shop/profile";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 import { useAuthSelector } from "@/core/states/auth";
 import { type User } from "@/core/types/entities.types";

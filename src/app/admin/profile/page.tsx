@@ -12,9 +12,9 @@ import {
 import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
 import { notify } from "@/core/components/custom/notify";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
-import { MobileProfileView } from "@/core/features/admin/components/profile/MobileProfileView";
-import { ProfileFields } from "@/core/features/admin/components/profile/ProfileFields";
-import { PanelLoadingSkeleton } from "@/core/features/admin/components/shared/PanelLoadingSkeleton";
+import { MobileProfileView } from "@/core/features/admin/profile/MobileProfileView";
+import { ProfileFields } from "@/core/features/admin/profile/ProfileFields";
+import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
 import { updateProfile } from "@/core/services/domains/profile/profile-actions";
 import { useAuthSelector } from "@/core/states/auth";
 import { formatPhone, toFormData } from "@/core/utils/helpers";

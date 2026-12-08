@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/core/components/ui/card";
-import { useProductVariantsSection } from "@/core/features/admin/hooks/useProductVariantsSection";
+import { useProductVariantsSection } from "@/core/features/admin/products/product-variants-section/useProductVariantsSection";
 
 import { DesktopVariantsTable } from "./DesktopVariantsTable";
 import { MobileVariantsList } from "./MobileVariantsList";

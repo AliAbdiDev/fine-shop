@@ -88,11 +88,12 @@ To prevent backend response changes from breaking UI components, this codebase e
 - Route paths must reference `ROUTES` in `src/core/constants/misc.ts` rather than hardcoded string literals.
 - Request intercepting and role-based redirects are managed centrally in `src/proxy.ts` (NextProxy) and `src/core/utils/proxy-modules/auth.ts`.
 
-### E. Feature Module Colocation (Flat-First, Threshold-Based)
-- Keep feature-specific UI, hooks, constants, and types colocated inside their feature directory (e.g., `src/core/features/shop/components/product-detail/`, `profile/`, `shop-explore/`) without creating premature `hooks/`, `utils/`, or `types/` subfolders.
-- Keep local types, small helpers, and single-consumer sub-components in the consuming file until real size (~250+ lines) or multi-consumer reuse justifies extraction.
-- Extract separate `.ts` files only for cohesive feature hooks (`useProductDetail.ts`, `useExploreFilters.ts`), large static data (`orders-data.ts`, `colorPalette.ts`), or shared client/server URL schemas (`filterSearchParams.ts`).
-- Expose client feature entrypoints via `index.ts` and keep `nuqs/server` or server-only exports separate so pages never pull client hooks into server metadata or server code into client bundles.
+### E. Fractal Feature Architecture & Colocation
+- **Fractal Slice Structure (`<feature>/<slice>/` + `shared/`)**: Features (`shop/`, `admin/`, `signin/`) are organized by domain slices rather than top-level technical folders (`components/`, `hooks/`, `states/`). Small single-purpose features (`signin/`) stay flat. Multi-slice features (`shop/`, `admin/`) contain domain slices (`shop-explore/`, `product-detail/`, `products/`, `users/`, etc.) plus an optional `shared/` folder for cross-slice reuse.
+- **Colocation & LCA Hoisting Rule**: Keep UI, hooks (`use*.ts`), stores, utils (`*-utils.ts`), constants (`*Palette.ts`), and schemas (`*SearchParams.ts`) colocated inside their consuming slice. Only hoist a module to `<feature>/shared/` when two or more sibling slices need it, or to `src/core/` when multiple features need it.
+- **Threshold-Based Extraction**: Keep local types, small helpers, and single-consumer sub-components in the consuming file until real size (~250+ lines) or multi-consumer reuse justifies extraction.
+- **Boundary Enforcement (`eslint.config.mjs`)**: Features cannot import from other features; sibling slices within a feature cannot cross-import each other; `<feature>/shared/` cannot import from sibling slices; `*-utils.ts`, `*SearchParams.ts`, `*Palette.ts`, `*-data.ts`, and `use*.ts` must remain pure.
+- **Server/Client Entrypoints**: Expose client feature entrypoints via `index.ts` and keep `nuqs/server` or server-only exports separate so pages never pull client hooks into server metadata or server code into client bundles.
 
 ---
 

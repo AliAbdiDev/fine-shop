@@ -1,7 +1,7 @@
 import {
   ProfileOrdersTab,
   ProfileSubpageShell,
-} from "@/core/features/shop/components/profile";
+} from "@/core/features/shop/profile";
 
 export default function ProfileOrdersPage() {
   return (

@@ -1,4 +1,4 @@
-import { type AttributeListItem } from "@/core/features/admin/hooks/attribute-utils";
+import { type AttributeListItem } from "@/core/features/admin/products/product-attributes-section/attribute-utils";
 import {
   type ProductAttribute,
   type ProductAttributeValue,

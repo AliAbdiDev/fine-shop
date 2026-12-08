@@ -142,16 +142,165 @@ const config = [
                 "Pure domain type modules (*-types.ts) must stay runtime-agnostic.",
             },
 
-            // ====================  Features (Core) ====================
+            // ====================  Features (Fractal Boundaries) ====================
+            {
+              target: "./src/core/features/shop/**",
+              from: [
+                "./src/core/features/admin/**",
+                "./src/core/features/signin/**",
+              ],
+              message:
+                "Feature 'shop' cannot import from other features ('admin' or 'signin').",
+            },
+            {
+              target: "./src/core/features/admin/**",
+              from: [
+                "./src/core/features/shop/**",
+                "./src/core/features/signin/**",
+              ],
+              message:
+                "Feature 'admin' cannot import from other features ('shop' or 'signin').",
+            },
+            {
+              target: "./src/core/features/signin/**",
+              from: [
+                "./src/core/features/shop/**",
+                "./src/core/features/admin/**",
+              ],
+              message:
+                "Feature 'signin' cannot import from other features ('shop' or 'admin').",
+            },
+
+            // Shop sub-features: shared cannot depend on slices, slices cannot cross-import
+            {
+              target: "./src/core/features/shop/shared/**",
+              from: [
+                "./src/core/features/shop/shop-explore/**",
+                "./src/core/features/shop/product-detail/**",
+                "./src/core/features/shop/profile/**",
+                "./src/core/features/shop/cart/**",
+                "./src/core/features/shop/landing/**",
+              ],
+              message:
+                "Shop shared modules cannot import from shop sub-feature slices.",
+            },
+            {
+              target: "./src/core/features/shop/shop-explore/**",
+              from: [
+                "./src/core/features/shop/product-detail/**",
+                "./src/core/features/shop/profile/**",
+                "./src/core/features/shop/cart/**",
+                "./src/core/features/shop/landing/**",
+              ],
+              message:
+                "Shop slices cannot cross-import each other; use shop/shared or core.",
+            },
+            {
+              target: "./src/core/features/shop/product-detail/**",
+              from: [
+                "./src/core/features/shop/shop-explore/**",
+                "./src/core/features/shop/profile/**",
+                "./src/core/features/shop/cart/**",
+                "./src/core/features/shop/landing/**",
+              ],
+              message:
+                "Shop slices cannot cross-import each other; use shop/shared or core.",
+            },
+            {
+              target: "./src/core/features/shop/profile/**",
+              from: [
+                "./src/core/features/shop/shop-explore/**",
+                "./src/core/features/shop/product-detail/**",
+                "./src/core/features/shop/cart/**",
+                "./src/core/features/shop/landing/**",
+              ],
+              message:
+                "Shop slices cannot cross-import each other; use shop/shared or core.",
+            },
+            {
+              target: "./src/core/features/shop/cart/**",
+              from: [
+                "./src/core/features/shop/shop-explore/**",
+                "./src/core/features/shop/product-detail/**",
+                "./src/core/features/shop/profile/**",
+                "./src/core/features/shop/landing/**",
+              ],
+              message:
+                "Shop slices cannot cross-import each other; use shop/shared or core.",
+            },
+            {
+              target: "./src/core/features/shop/landing/**",
+              from: [
+                "./src/core/features/shop/shop-explore/**",
+                "./src/core/features/shop/product-detail/**",
+                "./src/core/features/shop/profile/**",
+                "./src/core/features/shop/cart/**",
+              ],
+              message:
+                "Shop slices cannot cross-import each other; use shop/shared or core.",
+            },
+
+            // Admin sub-features: shared cannot depend on slices, slices cannot cross-import
+            {
+              target: "./src/core/features/admin/shared/**",
+              from: [
+                "./src/core/features/admin/products/**",
+                "./src/core/features/admin/users/**",
+                "./src/core/features/admin/profile/**",
+              ],
+              message:
+                "Admin shared modules cannot import from admin sub-feature slices.",
+            },
+            {
+              target: "./src/core/features/admin/products/**",
+              from: [
+                "./src/core/features/admin/users/**",
+                "./src/core/features/admin/profile/**",
+              ],
+              message:
+                "Admin slices cannot cross-import each other; use admin/shared or core.",
+            },
+            {
+              target: "./src/core/features/admin/users/**",
+              from: [
+                "./src/core/features/admin/products/**",
+                "./src/core/features/admin/profile/**",
+              ],
+              message:
+                "Admin slices cannot cross-import each other; use admin/shared or core.",
+            },
+            {
+              target: "./src/core/features/admin/profile/**",
+              from: [
+                "./src/core/features/admin/products/**",
+                "./src/core/features/admin/users/**",
+              ],
+              message:
+                "Admin slices cannot cross-import each other; use admin/shared or core.",
+            },
+
+            // ====================  Features (Purity & Entrypoints) ====================
             {
               target: "./src/core/features/**/utils/**",
               from: [
                 "./src/core/features/**/*.tsx",
                 "./src/core/features/**/use*.ts",
                 "./src/core/features/**/state/**",
+                "./src/core/features/**/*store*.ts",
               ],
               message:
                 "Feature utils must be pure (cannot import from UI components, hooks, or state).",
+            },
+            {
+              target: "./src/core/features/**/*-utils.ts",
+              from: [
+                "./src/core/features/**/*.tsx",
+                "./src/core/features/**/use*.ts",
+                "./src/core/features/**/state/**",
+                "./src/core/features/**/*store*.ts",
+              ],
+              message:
+                "Feature *-utils.ts modules must be pure (cannot import from UI components, hooks, or state).",
             },
             {
               target: "./src/core/features/**/*SearchParams.ts",
@@ -192,10 +341,10 @@ const config = [
             {
               target: "./src/app/**",
               from: [
-                "./src/core/features/shop/components/shop-explore/ExploreCatalog.tsx",
-                "./src/core/features/shop/components/shop-explore/FilterPanel.tsx",
-                "./src/core/features/shop/components/shop-explore/useExploreFilters.ts",
-                "./src/core/features/shop/components/shop-explore/colorPalette.ts",
+                "./src/core/features/shop/shop-explore/ExploreCatalog.tsx",
+                "./src/core/features/shop/shop-explore/FilterPanel.tsx",
+                "./src/core/features/shop/shop-explore/useExploreFilters.ts",
+                "./src/core/features/shop/shop-explore/colorPalette.ts",
               ],
               message:
                 "Import shop-explore UI via its index entrypoint (use filterSearchParams only for server metadata).",

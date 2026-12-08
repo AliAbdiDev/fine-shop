@@ -12,11 +12,11 @@ import {
   getVariantSignature,
   hasDraftVariantInput,
   type VariantRowErrors,
-} from "@/core/features/admin/states/variant-utils";
+} from "@/core/features/admin/products/product-variants-section/variant-utils";
 import {
   useVariantsValidationSelector,
   useVariantsValidationStore,
-} from "@/core/features/admin/states/variants-validation-store";
+} from "@/core/features/admin/products/product-variants-section/variants-validation-store";
 import { type productSchema } from "@/core/validation-schema/product";
 
 /**

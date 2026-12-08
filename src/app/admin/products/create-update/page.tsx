@@ -17,14 +17,14 @@ import {
 } from "@/core/components/custom/layout/Page";
 import { notify } from "@/core/components/custom/notify";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
-import { ProductAttributesSection } from "@/core/features/admin/components/products/product-attributes-section/ProductAttributesSection";
-import { ProductVariantsSection } from "@/core/features/admin/components/products/product-variants-section/ProductVariantsSection";
-import { ProductFields } from "@/core/features/admin/components/products/ProductFields";
+import { ProductAttributesSection } from "@/core/features/admin/products/product-attributes-section/ProductAttributesSection";
+import { ProductVariantsSection } from "@/core/features/admin/products/product-variants-section/ProductVariantsSection";
 import {
   buildVariantFromDraft,
   hasDraftVariantInput,
-} from "@/core/features/admin/states/variant-utils";
-import { useVariantsValidationStore } from "@/core/features/admin/states/variants-validation-store";
+} from "@/core/features/admin/products/product-variants-section/variant-utils";
+import { useVariantsValidationStore } from "@/core/features/admin/products/product-variants-section/variants-validation-store";
+import { ProductFields } from "@/core/features/admin/products/ProductFields";
 import { useCategoriesInfiniteSelect } from "@/core/services/domains/categories/categories-queries";
 import {
   useCreateProduct,
