@@ -17,7 +17,7 @@ import {
   useVariantsValidationSelector,
   useVariantsValidationStore,
 } from "@/core/features/admin/products/product-variants-section/variants-validation-store";
-import { type productSchema } from "@/core/validation-schema/product";
+import { type productSchema } from "@/core/features/shop/shared/product-schema";
 
 /**
  * Encapsulates draft input state, committed field-array rows, live Zustand validation,
@@ -39,6 +39,9 @@ export function useProductVariantsSection() {
     [rawAttributeList],
   );
 
+  const rawColorList = useWatch({ control: form.control, name: "colorList" });
+  const colorList = React.useMemo(() => rawColorList ?? [], [rawColorList]);
+
   const rawWatchedVariants = useWatch({
     control: form.control,
     name: "variants",
@@ -58,6 +61,7 @@ export function useProductVariantsSection() {
   const validate = useVariantsValidationSelector.useValidate();
   const validateDraft = useVariantsValidationSelector.useValidateDraft();
   const setDraftField = useVariantsValidationSelector.useSetDraftField();
+  const setDraftColor = useVariantsValidationSelector.useSetDraftColor();
   const setDraftAttributes =
     useVariantsValidationSelector.useSetDraftAttributes();
   const markFieldTouched = useVariantsValidationSelector.useMarkFieldTouched();
@@ -74,12 +78,13 @@ export function useProductVariantsSection() {
 
   React.useEffect(() => {
     if (rawWatchedVariants === undefined) return;
-    validate(watchedVariants, attributeList);
-    validateDraft(watchedVariants, attributeList);
+    validate(watchedVariants, attributeList, colorList);
+    validateDraft(watchedVariants, attributeList, colorList);
   }, [
     rawWatchedVariants,
     watchedVariants,
     attributeList,
+    colorList,
     draftVariant,
     validate,
     validateDraft,
@@ -113,6 +118,19 @@ export function useProductVariantsSection() {
     }
   }, [attributeList, setDraftAttributes]);
 
+  React.useEffect(() => {
+    const currentDraftColor =
+      useVariantsValidationStore.getState().draftVariant.color;
+    if (currentDraftColor === undefined || currentDraftColor === null) return;
+
+    const stillValid = colorList.some(
+      (c) => c.id !== undefined && c.id === currentDraftColor,
+    );
+    if (!stillValid) {
+      setDraftColor(undefined);
+    }
+  }, [colorList, setDraftColor]);
+
   const hasDraftInput = React.useMemo(
     () => hasDraftVariantInput(draftVariant, attributeList),
     [draftVariant, attributeList],
@@ -138,7 +156,8 @@ export function useProductVariantsSection() {
     return () => window.removeEventListener("beforeunload", handler);
   }, [hasDraftInput, form.formState.isDirty, form.formState.isSubmitting]);
 
-  const showDraftRow = attributeList.length > 0 || fields.length === 0;
+  const showDraftRow =
+    attributeList.length > 0 || colorList.length > 0 || fields.length === 0;
 
   const visibleDraftErrors = React.useMemo(
     () => (showDraftErrors ? draftErrors : {}),
@@ -152,6 +171,13 @@ export function useProductVariantsSection() {
       const idx = Number(idxStr);
       const touched = touchedRows[idx];
       const next: VariantRowErrors = {};
+
+      if (
+        errors.color &&
+        (errors.color === DUPLICATE_VARIANT_ERROR || showAllErrors)
+      ) {
+        next.color = errors.color;
+      }
 
       if (
         errors.attributes &&
@@ -187,28 +213,43 @@ export function useProductVariantsSection() {
     rowIndex: number,
     field: keyof VariantRowErrors,
   ) => {
-    // Attribute-required and base-price errors only appear on add (+) or submit, never on blur.
-    if (field === "attributes" || field === "basePrice") return;
+    // Required-field errors only appear on add (+) or submit, never on blur.
+    if (field === "attributes" || field === "basePrice" || field === "color") {
+      return;
+    }
     markFieldTouched(rowIndex, field);
   };
 
   const handleAddVariant = () => {
     const latestVariants = form.getValues("variants") ?? [];
     const latestAttributes = form.getValues("attributeList") ?? [];
+    const latestColors = form.getValues("colorList") ?? [];
 
-    if (latestAttributes.length === 0 && latestVariants.length >= 1) {
-      notify.error("برای محصول بدون ویژگی فقط یک ترکیب ساده مجاز است.");
+    if (
+      latestAttributes.length === 0 &&
+      latestColors.length === 0 &&
+      latestVariants.length >= 1
+    ) {
+      notify.error("برای محصول بدون ویژگی و رنگ فقط یک ترکیب ساده مجاز است.");
       return;
     }
 
-    const isDraftValid = validateDraft(latestVariants, latestAttributes);
+    const isDraftValid = validateDraft(
+      latestVariants,
+      latestAttributes,
+      latestColors,
+    );
     if (!isDraftValid) {
       markDraftErrorsVisible();
       notify.error("لطفاً فیلدهای الزامی ترکیب جدید را تکمیل کنید.");
       return;
     }
 
-    const areCommittedRowsValid = validate(latestVariants, latestAttributes);
+    const areCommittedRowsValid = validate(
+      latestVariants,
+      latestAttributes,
+      latestColors,
+    );
     if (latestVariants.length > 0 && !areCommittedRowsValid) {
       markAllErrorsVisible();
       notify.error("ابتدا خطاهای ردیف‌های فعلی را برطرف کنید.");
@@ -234,18 +275,22 @@ export function useProductVariantsSection() {
     control: form.control,
     fields,
     attributeList,
+    colorList,
     watchedVariants,
     rowErrors: visibleRowErrors,
     variantsRootMessage:
       watchedVariants.length > 0 &&
-      (showAllErrors ||
-        (attributeList.length === 0 && watchedVariants.length > 1))
+        (showAllErrors ||
+          (attributeList.length === 0 &&
+            colorList.length === 0 &&
+            watchedVariants.length > 1))
         ? rootError
         : undefined,
     showDraftRow,
     draftVariant,
     draftErrors: visibleDraftErrors,
     setDraftField,
+    setDraftColor,
     setDraftAttributes,
     onFieldTouch: handleFieldTouch,
     handleAddVariant,

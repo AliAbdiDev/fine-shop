@@ -36,7 +36,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
     <div className="keen-slider__slide">
       <VerticalCard
         image={image?.url || ""}
-        imageAlt={image?.alt ?? product.name ?? ""}
+        imageAlt={image?.alt ?? product.title ?? ""}
         href={`${ROUTES.SHOP}/${product.id}` as Route}
         aspect="square"
         className="h-full"
@@ -53,7 +53,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
           ) : null
         }
         // badge={category}
-        title={product.name}
+        title={product.title}
         headerClassName="p-3.5 pb-1"
         footerClassName="p-3.5 pt-0"
         footer={

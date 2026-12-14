@@ -6,6 +6,7 @@ import {
   type VariantItemInput,
   type VariantRowErrors,
 } from "@/core/features/admin/products/product-variants-section/variant-utils";
+import { type ProductColor } from "@/core/types/entities.types";
 
 export type {
   AttributeDefinition,
@@ -42,6 +43,7 @@ export type VariantsListProps = {
   watchedVariants: ProductFormValues["variants"];
   rowErrors: Record<number, VariantRowErrors>;
   attributeList: AttributeDefinition[];
+  colorList: ProductColor[];
   showDraftRow: boolean;
   draftVariant: VariantItemInput;
   draftErrors: VariantRowErrors;
@@ -49,6 +51,7 @@ export type VariantsListProps = {
     field: "stock" | "basePrice" | "discountedPrice",
     value: string,
   ) => void;
+  onDraftColorChange: (color: number | undefined) => void;
   onDraftAttributesChange: (attributes: Record<string, string>) => void;
   onFieldTouch: (rowIndex: number, field: keyof VariantRowErrors) => void;
   onAdd: () => void;

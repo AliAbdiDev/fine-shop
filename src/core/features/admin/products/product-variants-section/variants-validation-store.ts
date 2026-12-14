@@ -1,6 +1,8 @@
 import { createSelectorHooks } from "auto-zustand-selectors-hook";
 import { create } from "zustand";
 
+import { type EntityId, type ProductColor } from "@/core/types/entities.types";
+
 import {
   type AttributeDefinition,
   EMPTY_DRAFT_VARIANT,
@@ -28,15 +30,18 @@ type VariantsValidationStore = {
   validate: (
     variants: ProductFormValues["variants"],
     attributeList: AttributeDefinition[],
+    colorList: ProductColor[],
   ) => boolean;
   validateDraft: (
     committedVariants: ProductFormValues["variants"],
     attributeList: AttributeDefinition[],
+    colorList: ProductColor[],
   ) => boolean;
   setDraftField: (
     field: "stock" | "basePrice" | "discountedPrice",
     value: string,
   ) => void;
+  setDraftColor: (color: EntityId | undefined) => void;
   setDraftAttributes: (attributes: Record<string, string>) => void;
   markFieldTouched: (rowIndex: number, field: keyof VariantRowErrors) => void;
   markAllErrorsVisible: () => void;
@@ -58,17 +63,18 @@ export const useVariantsValidationStore = create<VariantsValidationStore>(
     draftErrors: {},
     showDraftErrors: false,
 
-    validate: (variants, attributeList) => {
-      const result = validateVariants(variants, attributeList);
+    validate: (variants, attributeList, colorList) => {
+      const result = validateVariants(variants, attributeList, colorList);
       set(result);
       return result.isValid;
     },
 
-    validateDraft: (committedVariants, attributeList) => {
+    validateDraft: (committedVariants, attributeList, colorList) => {
       const result = validateDraftVariant(
         get().draftVariant,
         committedVariants,
         attributeList,
+        colorList,
       );
       set({ draftErrors: result.errors });
       return result.isValid;
@@ -79,6 +85,14 @@ export const useVariantsValidationStore = create<VariantsValidationStore>(
         draftVariant: {
           ...state.draftVariant,
           [field]: value,
+        },
+      })),
+
+    setDraftColor: (color) =>
+      set((state) => ({
+        draftVariant: {
+          ...state.draftVariant,
+          color,
         },
       })),
 

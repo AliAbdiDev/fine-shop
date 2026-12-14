@@ -80,7 +80,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
             <QueryProvider>
               <NuqsAdapter>{children}</NuqsAdapter>
-              <AppToaster />
+              <Suspense fallback={null}>
+                <AppToaster />
+              </Suspense>
             </QueryProvider>
           </MswProvider>
         </TooltipProvider>

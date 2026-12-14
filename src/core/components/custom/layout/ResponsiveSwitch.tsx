@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { isUndefined } from "@sindresorhus/is";
+
 import { BREAKPOINTS } from "@/core/constants/misc";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 
@@ -24,9 +26,7 @@ export function ResponsiveSwitch({
 }: ResponsiveSwitchProps) {
   const isMobile = useIsMobile(breakpoint);
 
-  if (isMobile === undefined) {
-    return <>{fallback}</>;
-  }
+  if (isUndefined(isMobile)) return <>{fallback}</>;
 
   return <>{isMobile ? mobile : desktop}</>;
 }

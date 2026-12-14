@@ -30,7 +30,7 @@ export function useCategoriesInfiniteSelect(
 
   return {
     isFetched: query.isFetched,
-    options: query.data?.map((c) => ({ label: c.name, value: c.slug })) ?? [],
+    options: query.data?.map((c) => ({ label: c.name, value: String(c.id) })) ?? [],
     isLoading: query.isLoading,
     isFetchingNextPage: query.isFetchingNextPage,
     hasNextPage: query.hasNextPage,

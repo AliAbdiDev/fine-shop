@@ -43,7 +43,7 @@ export function AddToCartButton({
       addItem({
         id: String(product.id),
         productId: product.id,
-        name: product.name,
+        name: product.title,
         image: imageUrl,
         basePrice: product.basePrice,
         discountedPrice: product.discountedPrice ?? undefined,

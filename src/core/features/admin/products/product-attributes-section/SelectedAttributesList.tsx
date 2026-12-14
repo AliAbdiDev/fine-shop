@@ -1,8 +1,9 @@
 "use client";
 
-import { Trash2Icon } from "lucide-react";
+import { Trash2Icon, XIcon } from "lucide-react";
 
 import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
+import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import {
   Table,
@@ -12,13 +13,51 @@ import {
   TableHeader,
   TableRow,
 } from "@/core/components/ui/table";
+import {
+  type ProductAttributes,
+  type ProductAttributeValue,
+} from "@/core/types/entities.types";
+import { cn } from "@/core/utils/helpers";
 
-import { AttributeValueBadges } from "./AttributeValueBadges";
-import { type SelectedAttributesListProps } from "./types";
+type ValueBadgesProps = {
+  values: ProductAttributeValue[];
+  onRemove: (value: string) => void;
+  compact?: boolean;
+};
 
-/**
- * Displays selected product attributes as cards on mobile and a table on desktop.
- */
+function ValueBadges({ values, onRemove, compact = false }: ValueBadgesProps) {
+  return (
+    <div className={cn("flex flex-wrap", compact ? "gap-1.5" : "gap-2")}>
+      {values.map((val) => (
+        <Badge
+          key={val.value}
+          variant="secondary"
+          className={cn("gap-1.5", compact ? "pe-1" : "h-8 px-2.5 pe-1.5")}
+        >
+          <span>{val.label}</span>
+          <button
+            type="button"
+            aria-label={`حذف مقدار ${val.label}`}
+            onClick={() => onRemove(val.value)}
+            className={cn(
+              "text-muted-foreground hover:text-foreground rounded-full transition-colors",
+              compact ? "p-0.5" : "p-1",
+            )}
+          >
+            <XIcon className={compact ? "size-3" : "size-3.5"} />
+          </button>
+        </Badge>
+      ))}
+    </div>
+  );
+}
+
+type SelectedAttributesListProps = {
+  attributes: ProductAttributes;
+  onRemoveAttribute: (key: string) => void;
+  onRemoveValue: (attrKey: string, value: string) => void;
+};
+
 export function SelectedAttributesList({
   attributes,
   onRemoveAttribute,
@@ -39,11 +78,9 @@ export function SelectedAttributesList({
             </span>
           </div>
 
-          <AttributeValueBadges
-            attrKey={att.key}
-            attrLabel={att.label}
+          <ValueBadges
             values={att.values}
-            onRemoveValue={onRemoveValue}
+            onRemove={(value) => onRemoveValue(att.key, value)}
           />
 
           <Button
@@ -77,11 +114,9 @@ export function SelectedAttributesList({
                 {att.label || att.key}
               </TableCell>
               <TableCell className="whitespace-normal">
-                <AttributeValueBadges
-                  attrKey={att.key}
-                  attrLabel={att.label}
+                <ValueBadges
                   values={att.values}
-                  onRemoveValue={onRemoveValue}
+                  onRemove={(value) => onRemoveValue(att.key, value)}
                   compact
                 />
               </TableCell>

@@ -1,4 +1,6 @@
 // stores/breadcrumb-store.ts
+import { useEffect } from "react";
+
 import { isString } from "@sindresorhus/is";
 import { createSelectorHooks } from "auto-zustand-selectors-hook";
 import { create } from "zustand";
@@ -39,5 +41,14 @@ const useBreadcrumbStore = create<BreadcrumbStore>((set) => ({
 
 
 }));
+
+export function useBreadcrumbLabel({ title, route }: { title: string, route: Route }) {
+    const setLabel = useBreadCrumbSelector.useSetLabel();
+
+    useEffect(
+        () => setLabel(route, title),
+        [setLabel, title, route],
+    );
+}
 
 export const useBreadCrumbSelector = createSelectorHooks(useBreadcrumbStore)

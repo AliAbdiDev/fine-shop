@@ -44,11 +44,11 @@ function getUserRole(req: NextRequest): Role {
 export function authRedirect(req: NextRequest) {
     const { pathname } = req.nextUrl
     const matchedRule = ROUTE_RULES.find(rule => isMatch(pathname, rule.routes))
-
     // Unlisted routes are public and accessible to everyone.
     if (!matchedRule) return
 
     const userRole = getUserRole(req)
+
     if (matchedRule.allowedRoles.includes(userRole)) return
 
     const fallbackRoute = userRole === ROLES.GUEST ? ROUTES.SIGNIN : ROLE_HOME[userRole]

@@ -1,6 +1,5 @@
 "use client";
 
-import { resolveColorSwatch } from "@/core/utils/color-palette";
 import { cn } from "@/core/utils/helpers";
 
 export type ColorSwatchDotProps = {
@@ -9,15 +8,20 @@ export type ColorSwatchDotProps = {
   size?: "xs" | "sm";
 };
 
+export function resolveColorSwatch(
+  rawSlug = "",
+): { background: string; needsBorder?: boolean } | null {
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(rawSlug.trim())) {
+    return { background: rawSlug.trim(), needsBorder: true };
+  }
+  return null;
+}
+
 /**
  * Small circular color swatch indicator for color attributes.
  */
-export function ColorSwatchDot({
-  label,
-  value,
-  size = "sm",
-}: ColorSwatchDotProps) {
-  const swatch = resolveColorSwatch(label, value);
+export function ColorSwatchDot({ value, size = "sm" }: ColorSwatchDotProps) {
+  const swatch = resolveColorSwatch(value);
   if (!swatch) return null;
 
   return (

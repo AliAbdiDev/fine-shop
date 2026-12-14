@@ -1,7 +1,4 @@
-"use cache";
-
 import "server-only";
-
 import { cacheLife } from "next/cache";
 
 import { fetchProductsBySort } from "./products-api";
@@ -13,23 +10,27 @@ async function fetchCachedProductSlider(
   sort: ProductSort,
   tag: ProductCacheTag,
 ) {
-  try {
-    const res = await fetchProductsBySort(sort, 6);
+  "use cache";
 
-    if (res.ok && res.data) {
-      cacheTagWithTags(tag);
-      cacheLife("weeks");
-      return res;
-    }
+  const res = await fetchProductsBySort(sort, 6);
 
-    return { ok: false, data: [] } as const;
-  } catch {
-    return { ok: false, data: [] } as const;
+  if (!res.ok || !res.data) {
+    throw new Error("Failed to fetch product slider"); // This will trigger the catch block in the calling function
   }
+
+  cacheTagWithTags(tag);
+  cacheLife("weeks");
+  return res;
 }
 
-export const productsAsc = async () =>
-  fetchCachedProductSlider("price_asc", PRODUCT_CACHE_TAGS.priceAsc);
+export async function productsAsc() {
+  try {
+    return await fetchCachedProductSlider("price_asc", PRODUCT_CACHE_TAGS.priceAsc);
+  } catch { /* empty */ }
+}
 
-export const productsPopular = async () =>
-  fetchCachedProductSlider("popular", PRODUCT_CACHE_TAGS.popular);
+export async function productsPopular() {
+  try {
+    return await fetchCachedProductSlider("popular", PRODUCT_CACHE_TAGS.popular);
+  } catch { /* empty */ }
+}

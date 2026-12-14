@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { PlusIcon } from "lucide-react";
 
-import { ColorSwatchDot } from "@/core/components/custom/ColorSwatchDot";
 import { SelectField } from "@/core/components/custom/SelectField";
 import { Button } from "@/core/components/ui/button";
 import {
@@ -20,15 +19,24 @@ import {
   useComboboxAnchor,
 } from "@/core/components/ui/combobox";
 import { Field, FieldLabel } from "@/core/components/ui/field";
-import { type ProductAttributeValue } from "@/core/types/entities.types";
-import { isColorAttribute } from "@/core/utils/color-palette";
+import {
+  type ProductAttribute,
+  type ProductAttributeValue,
+} from "@/core/types/entities.types";
 import { cn } from "@/core/utils/helpers";
 
-import { type AttributeSelectorBarProps } from "./types";
+type AttributeSelectorBarProps = {
+  attributesData: ProductAttribute[];
+  isLoading: boolean;
+  selectedKey: string | null;
+  selectedValues: ProductAttributeValue[];
+  activeAttributeKeys: string[];
+  isMaxAttributesReached: boolean;
+  onSelectKey: (key: string) => void;
+  onSelectValues: (values: ProductAttributeValue[]) => void;
+  onAdd: () => void;
+};
 
-/**
- * Attribute key selector, multi-value combobox, and add button.
- */
 export function AttributeSelectorBar({
   attributesData,
   isLoading,
@@ -45,10 +53,6 @@ export function AttributeSelectorBar({
     (item) => item.key === selectedKey,
   );
   const foundValuesByKey = selectedAttrGroup?.values ?? [];
-  const isSelectedColor = isColorAttribute(
-    selectedKey,
-    selectedAttrGroup?.label,
-  );
   const isValuesDisabled = !selectedKey || isLoading;
 
   return (
@@ -74,7 +78,9 @@ export function AttributeSelectorBar({
       </Field>
 
       <Field>
-        <FieldLabel htmlFor="attribute-values-combobox">مقادیر ویژگی</FieldLabel>
+        <FieldLabel htmlFor="attribute-values-combobox">
+          مقادیر ویژگی
+        </FieldLabel>
         <Combobox
           multiple
           autoHighlight
@@ -112,13 +118,6 @@ export function AttributeSelectorBar({
                               )
                       }
                     >
-                      {isSelectedColor && (
-                        <ColorSwatchDot
-                          label={val.label}
-                          value={val.value}
-                          size="xs"
-                        />
-                      )}
                       <span>{val.label}</span>
                     </ComboboxChip>
                   ))}
@@ -143,9 +142,6 @@ export function AttributeSelectorBar({
               getItemKey={(item) => item.value}
               renderItem={(item) => (
                 <ComboboxItem value={item}>
-                  {isSelectedColor && (
-                    <ColorSwatchDot label={item.label} value={item.value} />
-                  )}
                   <span>{item.label}</span>
                 </ComboboxItem>
               )}

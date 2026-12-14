@@ -24,7 +24,10 @@ import { Switch } from "@/core/components/ui/switch";
 import { Textarea } from "@/core/components/ui/textarea";
 import { type CategoriesSelectResult } from "@/core/services/domains/categories/categories-types";
 import { useRemoveImageProduct } from "@/core/services/domains/products/products-queries";
-import { type EntityId, type ImagesWithFile } from "@/core/types/entities.types";
+import {
+  type EntityId,
+  type ImagesWithFile,
+} from "@/core/types/entities.types";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 
 const MAX_IMAGES = 8;
@@ -114,9 +117,9 @@ export function ProductFields({
             {({ field }) => (
               <Textarea
                 {...field}
-                className="max-h-80"
+                className="min-h-30"
                 value={field.value ?? ""}
-                rows={4}
+                rows={12}
                 placeholder="توضیحات محصول..."
               />
             )}

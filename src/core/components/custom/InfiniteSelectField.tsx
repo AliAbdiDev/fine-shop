@@ -85,6 +85,14 @@ export function InfiniteSelectField<TValue extends SelectValueType = string>({
     return options;
   }, [options, stringifiedValue, value, selectedLabel]);
 
+  const resolvedLabel = React.useMemo(() => {
+    if (!stringifiedValue) return "";
+    const match = effectiveOptions.find(
+      (o) => String(o.value) === stringifiedValue,
+    );
+    return match?.label ?? selectedLabel ?? stringifiedValue;
+  }, [effectiveOptions, stringifiedValue, selectedLabel]);
+
   const handleValueChange = React.useCallback(
     (
       val: unknown,
@@ -194,7 +202,9 @@ export function InfiniteSelectField<TValue extends SelectValueType = string>({
               <Loader2Icon className="text-muted-foreground size-4 shrink-0 animate-spin" />
             )}
 
-            <SelectValue placeholder="انتخاب کنید..." />
+            <SelectValue placeholder="انتخاب کنید...">
+              {(val) => (val ? resolvedLabel : "انتخاب کنید...")}
+            </SelectValue>
           </div>
         </SelectTrigger>
 

@@ -1,0 +1,71 @@
+"use client";
+
+import * as React from "react";
+
+import { useWatch } from "react-hook-form";
+
+import { useFormApi } from "@/core/components/custom/SmartForm";
+import { type productSchema } from "@/core/features/shop/shared/product-schema";
+import { useColors } from "@/core/services/domains/products/products-queries";
+import { type EntityId, type ProductColor } from "@/core/types/entities.types";
+
+type VariantWithColor = { color?: EntityId | null };
+
+function isColorUsedInVariants(
+    variants: VariantWithColor[],
+    colorId: EntityId,
+): boolean {
+    return variants.some((v) => v.color === colorId);
+}
+
+export function useProductColorsSection() {
+    const form = useFormApi<typeof productSchema>();
+    const { data, isPending } = useColors({ enabled: true });
+    const colorsData = data?.data ?? [];
+
+    const watchedColors = useWatch({ control: form.control, name: "colorList" });
+    const currentColors = React.useMemo(
+        () => watchedColors ?? [],
+        [watchedColors],
+    );
+
+    const watchedVariants = useWatch({ control: form.control, name: "variants" });
+    const variants = React.useMemo(
+        () => watchedVariants ?? [],
+        [watchedVariants],
+    );
+
+    const colorListError = form.formState.errors.colorList?.message;
+
+    const isColorLocked = React.useCallback(
+        (color: ProductColor) =>
+            color.id !== undefined && isColorUsedInVariants(variants, color.id),
+        [variants],
+    );
+
+    const handleColorsChange = React.useCallback(
+        (next: ProductColor[]) => {
+            const removed = currentColors.filter(
+                (c) => !next.some((n) => n.value === c.value),
+            );
+            for (const color of removed) {
+                if (isColorLocked(color)) return;
+            }
+
+            form.setValue("colorList", next, {
+                shouldDirty: true,
+                shouldValidate: true,
+            });
+        },
+        [currentColors, form, isColorLocked],
+    );
+
+    return {
+        colorsData,
+        isLoadingColors: isPending,
+        currentColors,
+        colorListError,
+        isColorLocked,
+        handleColorsChange,
+    };
+}

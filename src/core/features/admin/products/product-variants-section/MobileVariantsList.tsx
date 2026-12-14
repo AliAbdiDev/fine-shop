@@ -8,27 +8,29 @@ import { toPersianNum } from "@/core/utils/helpers";
 
 import { type VariantsListProps } from "./types";
 import { VariantAttributesTagInput } from "./VariantAttributesTagInput";
+import { VariantColorSelect } from "./VariantColorSelect";
 import { VariantDiscountBadge } from "./VariantDiscountBadge";
 import { VariantRowActionButton } from "./VariantRowActionButton";
 
-/**
- * Mobile card layout for product variants editing with a leading draft input card.
- */
 export function MobileVariantsList({
   control,
   fields,
   watchedVariants,
   rowErrors,
   attributeList,
+  colorList,
   showDraftRow,
   draftVariant,
   draftErrors,
   onDraftFieldChange,
+  onDraftColorChange,
   onDraftAttributesChange,
   onFieldTouch,
   onAdd,
   onRemove,
 }: VariantsListProps) {
+  const hasColors = colorList.length > 0;
+
   return (
     <div className="flex flex-col gap-3">
       {showDraftRow && (
@@ -61,6 +63,22 @@ export function MobileVariantsList({
               <FieldError>{String(draftErrors.attributes)}</FieldError>
             )}
           </Field>
+
+          {hasColors && (
+            <Field>
+              <FieldLabel htmlFor="mobile-draft-variant-color">رنگ</FieldLabel>
+              <VariantColorSelect
+                id="mobile-draft-variant-color"
+                colorList={colorList}
+                value={draftVariant.color}
+                onChange={onDraftColorChange}
+                invalid={Boolean(draftErrors.color)}
+              />
+              {draftErrors.color && (
+                <FieldError>{draftErrors.color}</FieldError>
+              )}
+            </Field>
+          )}
 
           <NumericField
             value={draftVariant.stock}
@@ -102,7 +120,9 @@ export function MobileVariantsList({
         const rowError = rowErrors[index];
         const rowValues = watchedVariants[index];
         const attrsError = rowError?.attributes;
+        const colorError = rowError?.color;
         const attrsInputId = `mobile-variant-attributes-${index}`;
+        const colorInputId = `mobile-variant-color-${index}`;
 
         return (
           <div
@@ -139,6 +159,26 @@ export function MobileVariantsList({
               />
               {attrsError && <FieldError>{String(attrsError)}</FieldError>}
             </Field>
+
+            {hasColors && (
+              <Field>
+                <FieldLabel htmlFor={colorInputId}>رنگ</FieldLabel>
+                <Controller
+                  control={control}
+                  name={`variants.${index}.color`}
+                  render={({ field }) => (
+                    <VariantColorSelect
+                      id={colorInputId}
+                      colorList={colorList}
+                      value={field.value}
+                      onChange={field.onChange}
+                      invalid={Boolean(colorError)}
+                    />
+                  )}
+                />
+                {colorError && <FieldError>{colorError}</FieldError>}
+              </Field>
+            )}
 
             <NumericField
               control={control}

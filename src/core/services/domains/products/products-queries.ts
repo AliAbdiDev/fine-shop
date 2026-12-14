@@ -17,11 +17,13 @@ import {
   deleteProductImage,
   fetchProductAttributes,
   fetchProductById,
+  fetchProductColors,
   fetchProducts,
   updateProduct,
 } from "./products-api";
 import {
   attributeKeys,
+  colorKeys,
   PRODUCT_CACHE_TAGS,
   productKeys,
 } from "./products-keys";
@@ -153,5 +155,14 @@ export const useRemoveProduct = () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
       revalidateProductSliders();
     },
+  });
+};
+
+export const useColors = ({ enabled = true }: { enabled?: boolean } = {}) => {
+  return useQuery({
+    queryKey: colorKeys.all(),
+    queryFn: async ({ signal }) => unwrap(await fetchProductColors({ signal })),
+    enabled,
+    staleTime: Infinity,
   });
 };

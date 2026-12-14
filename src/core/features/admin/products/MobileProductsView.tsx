@@ -48,7 +48,7 @@ function MobileProductCard({
       <CardContent className="flex flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-2">
           <h2 className="font-vazir-bold text-foreground text-sm leading-relaxed">
-            {product.name}
+            {product.title}
           </h2>
           <Badge
             variant={product.isAvailable ? "secondary" : "outline"}
@@ -229,7 +229,8 @@ export function MobileProductsView() {
         description={
           deleteTarget ? (
             <>
-              آیا از حذف محصول <strong>{deleteTarget.name}</strong> مطمئن هستید؟
+              آیا از حذف محصول <strong>{deleteTarget.title}</strong> مطمئن
+              هستید؟
               <br />
               این عملیات غیرقابل بازگشت است.
             </>

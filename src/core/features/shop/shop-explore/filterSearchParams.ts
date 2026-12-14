@@ -23,9 +23,9 @@ export const filterParsers = {
 };
 
 export const filterUrlKeys = {
-    color: "رنگ",
-    material: "جنس",
-    size: "سایز",
+    color: "color",
+    material: "material",
+    size: "size",
 } as const satisfies UrlKeys<typeof filterParsers>;
 
 export type FilterValues = inferParserType<typeof filterParsers>;

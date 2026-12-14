@@ -1,6 +1,7 @@
 import { type z } from "zod";
 
-import { type productSchema } from "@/core/validation-schema/product";
+import { type productSchema } from "@/core/features/shop/shared/product-schema";
+import { type EntityId, type ProductColor } from "@/core/types/entities.types";
 
 export type ProductFormValues = z.input<typeof productSchema>;
 export type VariantItemInput = ProductFormValues["variants"][number];
@@ -12,6 +13,7 @@ export type AttributeDefinition = {
 };
 
 export type VariantRowErrors = {
+  color?: string;
   attributes?: string;
   stock?: string;
   basePrice?: string;
@@ -24,18 +26,20 @@ export const EMPTY_DRAFT_VARIANT: VariantItemInput = {
   stock: "",
   basePrice: "",
   discountedPrice: "",
+  color: undefined,
   attributes: {},
 };
 
 /**
- * Builds a deterministic signature from non-empty attribute entries of a variant.
+ * Builds a deterministic signature from non-empty attribute entries and color id.
  * When `allowedValues` is provided, ignores stale keys or values not in `attributeList`.
  */
 export function getVariantSignature(
   attributes?: Record<string, string>,
+  colorId?: EntityId | null,
   allowedValues?: Map<string, Set<string>>,
 ): string {
-  return Object.entries(attributes ?? {})
+  const attrsPart = Object.entries(attributes ?? {})
     .filter(
       ([key, val]) =>
         val !== "" &&
@@ -44,6 +48,9 @@ export function getVariantSignature(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([k, v]) => `${k}:${v}`)
     .join("|");
+  const colorPart =
+    colorId !== undefined && colorId !== null ? `c:${colorId}` : "";
+  return [attrsPart, colorPart].filter(Boolean).join("|");
 }
 
 function parseOptionalNumber(raw: unknown): number | undefined {
@@ -68,28 +75,69 @@ function buildAllowedValuesMap(
   );
 }
 
+function buildAllowedColorIds(
+  colorList: ProductColor[],
+): Set<EntityId> | undefined {
+  if (colorList.length === 0) return undefined;
+  const ids = colorList
+    .map((c) => c.id)
+    .filter((id): id is EntityId => id !== undefined);
+  return ids.length > 0 ? new Set(ids) : undefined;
+}
+
 function validateSingleVariantRow(
   variant: VariantItemInput,
   {
     hasAttributes,
+    hasColors,
     allowedValues,
+    allowedColorIds,
     seenSignatures,
   }: {
     hasAttributes: boolean;
+    hasColors: boolean;
     allowedValues?: Map<string, Set<string>>;
+    allowedColorIds?: Set<EntityId>;
     seenSignatures: Set<string>;
   },
 ): VariantRowErrors {
   const errors: VariantRowErrors = {};
 
+  if (hasColors) {
+    if (variant.color === undefined || variant.color === null) {
+      errors.color = "رنگ را انتخاب کنید";
+    } else if (allowedColorIds && !allowedColorIds.has(variant.color)) {
+      errors.color = "رنگ انتخاب‌شده در لیست رنگ‌های محصول نیست";
+    }
+  }
+
   if (hasAttributes) {
-    const signature = getVariantSignature(variant.attributes, allowedValues);
-    if (!signature) {
+    const attrsSig = getVariantSignature(
+      variant.attributes,
+      undefined,
+      allowedValues,
+    );
+    if (!attrsSig) {
       errors.attributes = "حداقل یک ویژگی برای این ترکیب انتخاب کنید";
-    } else if (seenSignatures.has(signature)) {
-      errors.attributes = DUPLICATE_VARIANT_ERROR;
-    } else {
-      seenSignatures.add(signature);
+    }
+  }
+
+  if ((hasAttributes || hasColors) && !errors.color && !errors.attributes) {
+    const sig = getVariantSignature(
+      variant.attributes,
+      variant.color,
+      allowedValues,
+    );
+    if (sig) {
+      if (seenSignatures.has(sig)) {
+        if (hasAttributes) {
+          errors.attributes = DUPLICATE_VARIANT_ERROR;
+        } else {
+          errors.color = DUPLICATE_VARIANT_ERROR;
+        }
+      } else {
+        seenSignatures.add(sig);
+      }
     }
   }
 
@@ -141,10 +189,10 @@ export function buildVariantFromDraft(
   const cleanAttributes =
     attributeList.length > 0
       ? Object.fromEntries(
-          Object.entries(draft.attributes ?? {}).filter(
-            ([key, val]) => val !== "" && allowedKeys.has(key),
-          ),
-        )
+        Object.entries(draft.attributes ?? {}).filter(
+          ([key, val]) => val !== "" && allowedKeys.has(key),
+        ),
+      )
       : {};
 
   return {
@@ -154,6 +202,7 @@ export function buildVariantFromDraft(
       String(draft.discountedPrice ?? "").trim() !== ""
         ? Number(draft.discountedPrice)
         : undefined,
+    color: draft.color,
     attributes: cleanAttributes,
   };
 }
@@ -169,34 +218,40 @@ export function hasDraftVariantInput(
   const hasBase = String(draft.basePrice ?? "").trim() !== "";
   const hasDiscount = String(draft.discountedPrice ?? "").trim() !== "";
   const allowedValues = buildAllowedValuesMap(attributeList);
-  const hasAttrs =
-    getVariantSignature(draft.attributes, allowedValues).length > 0;
+  const hasAttrsOrColor =
+    getVariantSignature(draft.attributes, draft.color, allowedValues).length >
+    0;
 
-  return hasStock || hasBase || hasDiscount || hasAttrs;
+  return hasStock || hasBase || hasDiscount || hasAttrsOrColor;
 }
 
 /**
- * Validates the draft input row against committed variants and attribute definitions.
+ * Validates the draft input row against committed variants, attribute definitions and color list.
  */
 export function validateDraftVariant(
   draft: VariantItemInput,
   committedVariants: ProductFormValues["variants"],
   attributeList: AttributeDefinition[],
+  colorList: ProductColor[],
 ): { errors: VariantRowErrors; isValid: boolean } {
   const hasAttributes = attributeList.length > 0;
+  const hasColors = colorList.length > 0;
   const allowedValues = buildAllowedValuesMap(attributeList);
+  const allowedColorIds = buildAllowedColorIds(colorList);
   const seenSignatures = new Set<string>();
 
-  if (hasAttributes) {
+  if (hasAttributes || hasColors) {
     for (const row of committedVariants ?? []) {
-      const sig = getVariantSignature(row.attributes, allowedValues);
+      const sig = getVariantSignature(row.attributes, row.color, allowedValues);
       if (sig) seenSignatures.add(sig);
     }
   }
 
   const errors = validateSingleVariantRow(draft, {
     hasAttributes,
+    hasColors,
     allowedValues,
+    allowedColorIds,
     seenSignatures,
   });
 
@@ -213,6 +268,7 @@ export function validateDraftVariant(
 export function validateVariants(
   variants: ProductFormValues["variants"],
   attributeList: AttributeDefinition[],
+  colorList: ProductColor[],
 ): {
   rootError: string | undefined;
   rowErrors: Record<number, VariantRowErrors>;
@@ -227,15 +283,18 @@ export function validateVariants(
   }
 
   const hasAttributes = attributeList.length > 0;
-  if (!hasAttributes && variants.length > 1) {
+  const hasColors = colorList.length > 0;
+
+  if (!hasAttributes && !hasColors && variants.length > 1) {
     return {
-      rootError: "برای محصول بدون ویژگی فقط یک ترکیب ساده مجاز است",
+      rootError: "برای محصول بدون ویژگی و رنگ فقط یک ترکیب ساده مجاز است",
       rowErrors: {},
       isValid: false,
     };
   }
 
   const allowedValues = buildAllowedValuesMap(attributeList);
+  const allowedColorIds = buildAllowedColorIds(colorList);
   const seenSignatures = new Set<string>();
   const rowErrors: Record<number, VariantRowErrors> = {};
   let hasAnyRowError = false;
@@ -243,7 +302,9 @@ export function validateVariants(
   variants.forEach((variant, index) => {
     const errors = validateSingleVariantRow(variant, {
       hasAttributes,
+      hasColors,
       allowedValues,
+      allowedColorIds,
       seenSignatures,
     });
 

@@ -40,21 +40,25 @@ export type ProductAttribute = {
 
 export type ProductAttributes = Array<ProductAttribute>;
 
+export type ProductColor = {
+    id?: EntityId;
+    label: string;
+    value: string;
+    hex: string
+}
+
+export type ProductColors = Array<ProductColor>;
+
 export type ProductVariant = {
     id: EntityId;
     stock: number;
     basePrice: number;
     discountedPrice: number;
     attributes: Record<string, string>;
+    color?: EntityId;
 };
 
-export type ProductVariantPayload = {
-    id?: EntityId;
-    stock: number;
-    base_price: string;
-    discounted_price: string;
-    attributes: Record<string, string>;
-};
+export type ProductVariants = Array<ProductVariant>
 
 export type ProductBase = {
     id: EntityId;
@@ -65,17 +69,14 @@ export type ProductBase = {
     stock: number;
     isAvailable: boolean;
     attributeList: ProductAttributes;
+    colorList: ProductColors;
+    variants: ProductVariants;
 };
 
 export type ProductListItem = ProductBase & {
-    name: string;
+    title: string;
     basePrice: number;
     discountedPrice: number;
-};
-
-export type ProductDetail = ProductBase & {
-    title: string;
-    variants: Array<ProductVariant>;
 };
 
 export type ProductList = Array<ProductListItem>;

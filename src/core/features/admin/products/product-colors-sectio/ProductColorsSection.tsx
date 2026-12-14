@@ -1,0 +1,135 @@
+"use client";
+
+import * as React from "react";
+
+import { AlertTriangleIcon } from "lucide-react";
+
+import { ColorSwatchDot } from "@/core/components/custom/ColorSwatchDot";
+import { Alert, AlertDescription } from "@/core/components/ui/alert";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/core/components/ui/card";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/core/components/ui/combobox";
+import { Field, FieldLabel } from "@/core/components/ui/field";
+import { type ProductColor } from "@/core/types/entities.types";
+import { cn } from "@/core/utils/helpers";
+
+import { useProductColorsSection } from "./useProductColorsSection";
+
+export function ProductColorsSection() {
+  const {
+    colorsData,
+    isLoadingColors,
+    currentColors,
+    colorListError,
+    isColorLocked,
+    handleColorsChange,
+  } = useProductColorsSection();
+
+  const anchor = useComboboxAnchor();
+  const isDisabled = isLoadingColors || colorsData.length === 0;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>رنگ‌های محصول (اختیاری)</CardTitle>
+        <CardDescription>
+          رنگ‌هایی که این محصول در آن‌ها عرضه می‌شود را انتخاب کنید تا در جدول
+          ترکیب‌ها قابل استفاده باشند.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent className="flex flex-col gap-4">
+        {colorListError && (
+          <Alert variant="destructive">
+            <AlertTriangleIcon aria-hidden="true" />
+            <AlertDescription>{colorListError}</AlertDescription>
+          </Alert>
+        )}
+
+        <Field>
+          <FieldLabel htmlFor="colors-combobox">رنگ‌ها</FieldLabel>
+          <Combobox
+            multiple
+            autoHighlight
+            items={colorsData}
+            value={currentColors}
+            onValueChange={(next) => handleColorsChange(next as ProductColor[])}
+            itemToStringLabel={(item) => item.label}
+            itemToStringValue={(item) => item.value}
+            isItemEqualToValue={(a, b) => a.value === b.value}
+            disabled={isDisabled}
+          >
+            <ComboboxChips
+              ref={anchor}
+              className={cn(
+                "min-h-11 md:min-h-10",
+                isDisabled && "cursor-not-allowed opacity-50",
+              )}
+            >
+              <ComboboxValue>
+                {(values: ProductColor[]) => (
+                  <React.Fragment>
+                    {values.map((val) => {
+                      const locked = isColorLocked(val);
+                      return (
+                        <ComboboxChip
+                          key={val.value}
+                          onRemove={
+                            isDisabled || locked
+                              ? undefined
+                              : () =>
+                                  handleColorsChange(
+                                    currentColors.filter(
+                                      (v) => v.value !== val.value,
+                                    ),
+                                  )
+                          }
+                        >
+                          <ColorSwatchDot
+                            label={val.label}
+                            value={val.hex}
+                            size="xs"
+                          />
+                          <span>{val.label}</span>
+                        </ComboboxChip>
+                      );
+                    })}
+                    <ComboboxChipsInput
+                      id="colors-combobox"
+                      placeholder={values.length === 0 ? "انتخاب رنگ..." : ""}
+                      disabled={isDisabled}
+                    />
+                  </React.Fragment>
+                )}
+              </ComboboxValue>
+            </ComboboxChips>
+            <ComboboxContent anchor={anchor}>
+              <ComboboxEmpty>رنگی یافت نشد</ComboboxEmpty>
+              {colorsData.map((color) => (
+                <ComboboxItem key={color.value} value={color}>
+                  <ColorSwatchDot label={color.label} value={color.hex} />
+                  <span>{color.label}</span>
+                </ComboboxItem>
+              ))}
+            </ComboboxContent>
+          </Combobox>
+        </Field>
+      </CardContent>
+    </Card>
+  );
+}

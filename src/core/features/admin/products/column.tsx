@@ -80,7 +80,7 @@ export function ProductActions({
         title="حذف محصول"
         description={
           <>
-            آیا از حذف این محصول <strong>{product.name}</strong> مطمئنید؟
+            آیا از حذف این محصول <strong>{product.title}</strong> مطمئنید؟
             <br /> این عملیات غیر قابل بازگشت است
           </>
         }
@@ -98,7 +98,7 @@ export function ProductActions({
 }
 
 export const getProductCols = (remove: RemoveMutation) => [
-  helper.accessor("name", {
+  helper.accessor("title", {
     header: "نام محصول",
     maxSize: 600,
     cell: (info) => <span className="font-medium">{info.getValue()}</span>,

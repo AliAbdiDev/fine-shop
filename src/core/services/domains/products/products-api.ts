@@ -1,7 +1,8 @@
 import {
+  type ProductColors,
   type EntityId,
   type ProductAttributes,
-  type ProductDetail,
+  type ProductListItem,
   type ProductList,
 } from "@/core/types/entities.types";
 
@@ -32,7 +33,7 @@ export function fetchProductsBySort(
 }
 
 export function fetchProductById(id: EntityId, options?: RequestOptions) {
-  return api.get<ProductDetail>(`/product/${id}/`, options);
+  return api.get<ProductListItem>(`/product/${id}/`, options);
 }
 
 export function fetchProductAttributes(options?: RequestOptions) {
@@ -44,7 +45,7 @@ export function createProduct(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.post<ProductDetail>("/product/", payload, {
+  return api.post<ProductListItem>("/product/", payload, {
     timeout: 120_000,
     ...options,
     token,
@@ -57,8 +58,8 @@ export function updateProduct(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.patch<ProductDetail>(`/product/${id}/`, payload, {
-    timeout: 30_000,
+  return api.patch<ProductListItem>(`/product/${id}/`, payload, {
+    timeout: 120_000,
     ...options,
     token,
   });
@@ -69,7 +70,7 @@ export function deleteProduct(
   token?: string | null,
   options?: DeleteRequestOptions,
 ) {
-  return api.delete<ProductDetail>(`/product/${id}/`, {
+  return api.delete<ProductListItem>(`/product/${id}/`, {
     ...options,
     token,
   });
@@ -80,8 +81,13 @@ export function deleteProductImage(
   token?: string | null,
   options?: DeleteRequestOptions,
 ) {
-  return api.delete<ProductDetail>(`/product/image/${id}/`, {
+  return api.delete<ProductListItem>(`/product/image/${id}/`, {
     ...options,
     token,
   });
+}
+
+
+export function fetchProductColors(options?: RequestOptions) {
+  return api.get<ProductColors>("/product/color/", options);
 }

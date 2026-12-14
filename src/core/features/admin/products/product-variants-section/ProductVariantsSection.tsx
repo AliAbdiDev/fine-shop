@@ -14,14 +14,12 @@ import { useProductVariantsSection } from "@/core/features/admin/products/produc
 import { DesktopVariantsTable } from "./DesktopVariantsTable";
 import { MobileVariantsList } from "./MobileVariantsList";
 
-/**
- * Product variants & pricing section with live Zustand validation.
- */
 export function ProductVariantsSection() {
   const {
     control,
     fields,
     attributeList,
+    colorList,
     watchedVariants,
     rowErrors,
     variantsRootMessage,
@@ -29,6 +27,7 @@ export function ProductVariantsSection() {
     draftVariant,
     draftErrors,
     setDraftField,
+    setDraftColor,
     setDraftAttributes,
     onFieldTouch,
     handleAddVariant,
@@ -62,10 +61,12 @@ export function ProductVariantsSection() {
               watchedVariants={watchedVariants}
               rowErrors={rowErrors}
               attributeList={attributeList}
+              colorList={colorList}
               showDraftRow={showDraftRow}
               draftVariant={draftVariant}
               draftErrors={draftErrors}
               onDraftFieldChange={setDraftField}
+              onDraftColorChange={setDraftColor}
               onDraftAttributesChange={setDraftAttributes}
               onFieldTouch={onFieldTouch}
               onAdd={handleAddVariant}
@@ -79,10 +80,12 @@ export function ProductVariantsSection() {
               watchedVariants={watchedVariants}
               rowErrors={rowErrors}
               attributeList={attributeList}
+              colorList={colorList}
               showDraftRow={showDraftRow}
               draftVariant={draftVariant}
               draftErrors={draftErrors}
               onDraftFieldChange={setDraftField}
+              onDraftColorChange={setDraftColor}
               onDraftAttributesChange={setDraftAttributes}
               onFieldTouch={onFieldTouch}
               onAdd={handleAddVariant}

@@ -10,10 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/core/components/ui/card";
-import { useProductAttributesSection } from "@/core/features/admin/products/product-attributes-section/useProductAttributesSection";
 
 import { AttributeSelectorBar } from "./AttributeSelectorBar";
 import { SelectedAttributesList } from "./SelectedAttributesList";
+import { useProductAttributesSection } from "./useProductAttributesSection";
 
 export function ProductAttributesSection() {
   const {
@@ -50,7 +50,7 @@ export function ProductAttributesSection() {
         )}
 
         {isMaxAttributesReached && (
-          <Alert className="border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+          <Alert className="border-warning/90 bg-warning/10 text-warning-foreground">
             <AlertTriangleIcon aria-hidden="true" />
             <AlertDescription className="text-current">
               حداکثر ۴ ویژگی داینامیک برای هر محصول مجاز است. اکنون به سقف مجاز

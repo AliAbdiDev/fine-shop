@@ -15,33 +15,36 @@ import {
 
 import { type VariantsListProps } from "./types";
 import { VariantAttributesTagInput } from "./VariantAttributesTagInput";
+import { VariantColorSelect } from "./VariantColorSelect";
 import { VariantDiscountBadge } from "./VariantDiscountBadge";
 import { VariantRowActionButton } from "./VariantRowActionButton";
 
-/**
- * Desktop table layout for product variants editing with a leading draft input row.
- */
 export function DesktopVariantsTable({
   control,
   fields,
   watchedVariants,
   rowErrors,
   attributeList,
+  colorList,
   showDraftRow,
   draftVariant,
   draftErrors,
   onDraftFieldChange,
+  onDraftColorChange,
   onDraftAttributesChange,
   onFieldTouch,
   onAdd,
   onRemove,
 }: VariantsListProps) {
+  const hasColors = colorList.length > 0;
+
   return (
     <div className="border-border overflow-hidden rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="min-w-64">ویژگی‌های ترکیب</TableHead>
+            {hasColors && <TableHead className="w-44">رنگ</TableHead>}
             <TableHead className="w-32">تعداد موجودی</TableHead>
             <TableHead className="w-44">قیمت پایه (تومان)</TableHead>
             <TableHead className="w-44">قیمت با تخفیف (تومان)</TableHead>
@@ -64,6 +67,22 @@ export function DesktopVariantsTable({
                   )}
                 </div>
               </TableCell>
+
+              {hasColors && (
+                <TableCell>
+                  <div className="flex flex-col gap-1.5">
+                    <VariantColorSelect
+                      colorList={colorList}
+                      value={draftVariant.color}
+                      onChange={onDraftColorChange}
+                      invalid={Boolean(draftErrors.color)}
+                    />
+                    {draftErrors.color && (
+                      <FieldError>{draftErrors.color}</FieldError>
+                    )}
+                  </div>
+                </TableCell>
+              )}
 
               <TableCell>
                 <NumericField
@@ -115,6 +134,7 @@ export function DesktopVariantsTable({
             const rowError = rowErrors[index];
             const rowValues = watchedVariants[index];
             const attrsError = rowError?.attributes;
+            const colorError = rowError?.color;
 
             return (
               <TableRow key={fieldItem.id} className="align-top">
@@ -137,6 +157,26 @@ export function DesktopVariantsTable({
                     )}
                   </div>
                 </TableCell>
+
+                {hasColors && (
+                  <TableCell>
+                    <div className="flex flex-col gap-1.5">
+                      <Controller
+                        control={control}
+                        name={`variants.${index}.color`}
+                        render={({ field }) => (
+                          <VariantColorSelect
+                            colorList={colorList}
+                            value={field.value}
+                            onChange={field.onChange}
+                            invalid={Boolean(colorError)}
+                          />
+                        )}
+                      />
+                      {colorError && <FieldError>{colorError}</FieldError>}
+                    </div>
+                  </TableCell>
+                )}
 
                 <TableCell>
                   <NumericField

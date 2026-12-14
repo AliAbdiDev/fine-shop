@@ -114,6 +114,7 @@ export function toFormData(
   options?: {
     fileKeys?: string[];
     jsonKeys?: string[];
+    jsonItemKeys?: string[];
   },
 ): FormData {
   const fileKeys = options?.fileKeys ?? [];

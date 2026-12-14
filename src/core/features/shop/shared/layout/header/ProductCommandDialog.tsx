@@ -67,7 +67,7 @@ function ProductCommandItem({
         className="block size-full cursor-pointer px-4 py-2.5"
         onClick={() => onSelect(product)}
       >
-        <span className="truncate text-sm">{product.name}</span>
+        <span className="truncate text-sm">{product.title}</span>
       </Link>
     </CommandItem>
   );

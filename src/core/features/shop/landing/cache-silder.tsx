@@ -7,30 +7,16 @@ import {
 import { ProductSliderWrapper } from "../shared/ProductSliderWrapper";
 import { SectionSlider } from "../shared/Section";
 
-async function fetchSliderProducts(
-  loader: typeof productsAsc | typeof productsPopular,
-) {
-  try {
-    const result = await loader();
-    if (!result?.ok || !result.data || result.data.length === 0) {
-      return null;
-    }
-    return result.data;
-  } catch {
-    return null;
-  }
-}
-
 export async function EconomicalSlider() {
-  const products = await fetchSliderProducts(productsAsc);
-  if (!products) {
+  const products = await productsAsc();
+  if (!products?.ok) {
     return <div className="hidden" aria-hidden="true" />;
   }
 
   return (
     <SectionSlider tone="secondary">
       <ProductSliderWrapper title={"پیشنهادهای خوش‌قیمت"}>
-        {products.map((product) => (
+        {products.data.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </ProductSliderWrapper>
@@ -39,15 +25,15 @@ export async function EconomicalSlider() {
 }
 
 export async function PopularSlider() {
-  const products = await fetchSliderProducts(productsPopular);
-  if (!products) {
+  const products = await productsPopular();
+  if (!products?.ok) {
     return <div className="hidden" aria-hidden="true" />;
   }
 
   return (
     <SectionSlider tone="card">
       <ProductSliderWrapper title={"محبوب‌های این روزها"}>
-        {products.map((product) => (
+        {products.data.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </ProductSliderWrapper>

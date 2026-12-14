@@ -3,62 +3,100 @@
 import * as React from "react";
 
 import { useWatch } from "react-hook-form";
+import { type z } from "zod";
 
 import { notify } from "@/core/components/custom/notify";
 import { useFormApi } from "@/core/components/custom/SmartForm";
-import { useAttributes } from "@/core/services/domains/products/products-queries";
-import { type ProductAttributeValue } from "@/core/types/entities.types";
 import {
   MAX_PRODUCT_ATTRIBUTES,
   type productSchema,
-} from "@/core/validation-schema/product";
+} from "@/core/features/shop/shared/product-schema";
+import { useAttributes } from "@/core/services/domains/products/products-queries";
+import { type ProductAttributes, type ProductAttributeValue } from "@/core/types/entities.types";
 
 import {
-  isAttributeUsedInVariants,
-  isAttributeValueUsedInVariants,
   removeAttributeFromList,
   removeAttributeValueFromList,
   upsertAttributeItem,
 } from "./attribute-utils";
 
+type ProductFormValues = z.infer<typeof productSchema>;
+type VariantWithAttributes = { attributes?: Record<string, string> };
 
-/**
- * Encapsulates state, API fetching, and form mutations for `ProductAttributesSection`.
- */
+function isAttributeUsedInVariants(
+  variants: VariantWithAttributes[],
+  key: string,
+): boolean {
+  return variants.some((v) => Boolean(v.attributes?.[key]));
+}
+
+function isAttributeValueUsedInVariants(
+  variants: VariantWithAttributes[],
+  attrKey: string,
+  value: string,
+): boolean {
+  return variants.some((v) => v.attributes?.[attrKey] === value);
+}
+
 export function useProductAttributesSection() {
   const form = useFormApi<typeof productSchema>();
-  const getAllAtts = useAttributes({ enabled: true });
+  const { data, isPending } = useAttributes({ enabled: true });
+  const attributesData = data?.data ?? [];
 
   const [selectedKey, setSelectedKey] = React.useState<string | null>(null);
   const [selectedValues, setSelectedValues] = React.useState<
     ProductAttributeValue[]
   >([]);
 
-  const attributesData = getAllAtts.data?.data ?? [];
-  const selectedAttrGroup = attributesData.find(
-    (item) => item.key === selectedKey,
-  );
-
   const watchedAttributes = useWatch({
     control: form.control,
     name: "attributeList",
   });
-  const currentAttributes = watchedAttributes ?? [];
+  const currentAttributes: ProductAttributes = React.useMemo(
+    () => watchedAttributes ?? [],
+    [watchedAttributes],
+  );
   const attributeListError = form.formState.errors.attributeList?.message;
   const isMaxAttributesReached =
     currentAttributes.length >= MAX_PRODUCT_ATTRIBUTES;
 
-  const handleSelectKey = (val: string) => {
-    const existing = currentAttributes.find((att) => att.key === val);
-    if (!existing && isMaxAttributesReached) {
-      notify.error("حداکثر ۴ ویژگی داینامیک برای هر محصول مجاز است.");
-      return;
-    }
-    setSelectedKey(val);
-    setSelectedValues(existing?.values ?? []);
-  };
+  const selectedAttrGroup = React.useMemo(
+    () =>
+      selectedKey
+        ? attributesData.find((item) => item.key === selectedKey)
+        : undefined,
+    [attributesData, selectedKey],
+  );
 
-  const handleAddAttribute = () => {
+  const setAttributes = React.useCallback(
+    (next: ProductFormValues["attributeList"]) => {
+      form.setValue("attributeList", next, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    },
+    [form],
+  );
+
+  const resetDraft = React.useCallback(() => {
+    setSelectedKey(null);
+    setSelectedValues([]);
+  }, []);
+
+  const handleSelectKey = React.useCallback(
+    (val: string) => {
+      const existing = currentAttributes.find((att) => att.key === val);
+      if (!existing && isMaxAttributesReached) {
+        notify.error("حداکثر ۴ ویژگی داینامیک برای هر محصول مجاز است.");
+        return;
+      }
+      setSelectedKey(val);
+      setSelectedValues(existing?.values ?? []);
+    },
+    [currentAttributes, isMaxAttributesReached],
+  );
+
+  const handleAddAttribute = React.useCallback(() => {
     if (!selectedKey) {
       notify.error("نام ویژگی را انتخاب کنید.");
       return;
@@ -83,11 +121,7 @@ export function useProductAttributesSection() {
       selectedAttrGroup?.label ?? selectedKey,
       selectedValues,
     );
-
-    form.setValue("attributeList", nextAttributes, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
+    setAttributes(nextAttributes);
 
     if (
       !isUpdatingExisting &&
@@ -98,54 +132,52 @@ export function useProductAttributesSection() {
       );
     }
 
-    setSelectedKey(null);
-    setSelectedValues([]);
-  };
+    resetDraft();
+  }, [
+    currentAttributes,
+    selectedKey,
+    selectedValues,
+    selectedAttrGroup,
+    isMaxAttributesReached,
+    setAttributes,
+    resetDraft,
+  ]);
 
-  const handleRemoveAttribute = (key: string) => {
-    const currentVariants = form.getValues("variants") ?? [];
-    if (isAttributeUsedInVariants(currentVariants, key)) {
-      notify.error(
-        "این ویژگی در جدول ترکیب‌ها استفاده شده است و تا زمان حذف از ترکیب‌ها قابل حذف نیست.",
+  const handleRemoveAttribute = React.useCallback(
+    (key: string) => {
+      const currentVariants = form.getValues("variants") ?? [];
+      if (isAttributeUsedInVariants(currentVariants, key)) {
+        notify.error(
+          "این ویژگی در جدول ترکیب‌ها استفاده شده است و تا زمان حذف از ترکیب‌ها قابل حذف نیست.",
+        );
+        return;
+      }
+      setAttributes(removeAttributeFromList(currentAttributes, key));
+    },
+    [currentAttributes, form, setAttributes],
+  );
+
+  const handleRemoveAttributeValue = React.useCallback(
+    (attrKey: string, valueToRemove: string) => {
+      const currentVariants = form.getValues("variants") ?? [];
+      if (
+        isAttributeValueUsedInVariants(currentVariants, attrKey, valueToRemove)
+      ) {
+        notify.error(
+          "این مقدار در جدول ترکیب‌ها استفاده شده است و تا زمان تغییر ترکیب‌ها قابل حذف نیست.",
+        );
+        return;
+      }
+      setAttributes(
+        removeAttributeValueFromList(currentAttributes, attrKey, valueToRemove),
       );
-      return;
-    }
-
-    form.setValue(
-      "attributeList",
-      removeAttributeFromList(currentAttributes, key),
-      {
-        shouldDirty: true,
-        shouldValidate: true,
-      },
-    );
-  };
-
-  const handleRemoveAttributeValue = (
-    attrKey: string,
-    valueToRemove: string,
-  ) => {
-    const currentVariants = form.getValues("variants") ?? [];
-    if (isAttributeValueUsedInVariants(currentVariants, attrKey, valueToRemove)) {
-      notify.error(
-        "این مقدار در جدول ترکیب‌ها استفاده شده است و تا زمان تغییر ترکیب‌ها قابل حذف نیست.",
-      );
-      return;
-    }
-
-    form.setValue(
-      "attributeList",
-      removeAttributeValueFromList(currentAttributes, attrKey, valueToRemove),
-      {
-        shouldDirty: true,
-        shouldValidate: true,
-      },
-    );
-  };
+    },
+    [currentAttributes, form, setAttributes],
+  );
 
   return {
     attributesData,
-    isLoadingAttributes: getAllAtts.isPending,
+    isLoadingAttributes: isPending,
     selectedKey,
     selectedValues,
     currentAttributes,

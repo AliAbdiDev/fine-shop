@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { ChevronDownIcon } from "lucide-react";
 
-import { ColorSwatchDot } from "@/core/components/custom/ColorSwatchDot";
 import { Badge } from "@/core/components/ui/badge";
 import {
   Combobox,
@@ -18,7 +17,6 @@ import {
   VirtualizedComboboxList,
   useComboboxAnchor,
 } from "@/core/components/ui/combobox";
-import { isColorAttribute } from "@/core/utils/color-palette";
 
 import {
   type AttributeDefinition,
@@ -133,13 +131,6 @@ export function VariantAttributesTagInput({
                     onChange(nextRecord);
                   }}
                 >
-                  {isColorAttribute(item.attrKey, item.attrLabel) && (
-                    <ColorSwatchDot
-                      label={item.label}
-                      value={item.value}
-                      size="xs"
-                    />
-                  )}
                   <span className="text-muted-foreground">
                     {item.attrLabel}:
                   </span>
@@ -150,9 +141,7 @@ export function VariantAttributesTagInput({
                 id={id}
                 aria-label={!id ? "ویژگی‌های ترکیب" : undefined}
                 onBlur={onBlur}
-                placeholder={
-                  items.length === 0 ? "انتخاب تگ ویژگی‌ها..." : ""
-                }
+                placeholder={items.length === 0 ? "انتخاب تگ ویژگی‌ها..." : ""}
               />
               <ChevronDownIcon
                 className="text-muted-foreground ms-auto size-4 shrink-0"
@@ -170,9 +159,7 @@ export function VariantAttributesTagInput({
             <ComboboxItem value={item}>
               <div className="flex items-center gap-2">
                 <Badge variant="outline">{item.attrLabel}</Badge>
-                {isColorAttribute(item.attrKey, item.attrLabel) && (
-                  <ColorSwatchDot label={item.label} value={item.value} />
-                )}
+
                 <span>{item.label}</span>
               </div>
             </ComboboxItem>
