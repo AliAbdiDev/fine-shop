@@ -13,7 +13,8 @@ import {
 } from "@/core/components/custom/layout/Page";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
 import { ProductAttributesSection } from "@/core/features/admin/products/product-attributes-section/ProductAttributesSection";
-import { ProductVariantsSection } from "@/core/features/admin/products/product-variants-section/ProductVariantsSection";
+import { ProductColorsSection } from "@/core/features/admin/products/product-colors-section/ProductColorsSection";
+import { ProductVariantsSection } from "@/core/features/admin/products/product-variants-section/components/ProductVariantsSection";
 import { ProductFields } from "@/core/features/admin/products/ProductFields";
 import {
   buildDefaultValues,
@@ -21,11 +22,12 @@ import {
   useProductPageParams,
   useProductSubmit,
 } from "@/core/features/admin/products/useProductPageHooks";
-import { productSchema } from "@/core/features/shop/shared/product-schema";
+import { productSchema } from "@/core/features/admin/shared/product-schema";
 import { useBreadcrumbLabel } from "@/core/states/breadcrumb";
 
 export default function ProductPage() {
   const { editMode, id } = useProductPageParams();
+
   const { categoriesSelect, getProduct, productData } = useProductData({
     editMode,
     id,
@@ -63,6 +65,7 @@ export default function ProductPage() {
           <div className="flex flex-col gap-6">
             <ProductFields categoriesSelect={categoriesSelect} />
             <ProductAttributesSection />
+            <ProductColorsSection />
             <ProductVariantsSection />
           </div>
 

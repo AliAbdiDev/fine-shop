@@ -1,10 +1,9 @@
-import { type z } from "zod";
 
-import { type productSchema } from "@/core/features/shop/shared/product-schema";
 import { type EntityId, type ProductColor } from "@/core/types/entities.types";
 
-export type ProductFormValues = z.input<typeof productSchema>;
-export type VariantItemInput = ProductFormValues["variants"][number];
+import { type ProductTypeSchema } from "../../shared/product-schema";
+
+export type VariantItemInput = ProductTypeSchema["variants"][number];
 
 export type AttributeDefinition = {
   key: string;
@@ -230,7 +229,7 @@ export function hasDraftVariantInput(
  */
 export function validateDraftVariant(
   draft: VariantItemInput,
-  committedVariants: ProductFormValues["variants"],
+  committedVariants: ProductTypeSchema["variants"],
   attributeList: AttributeDefinition[],
   colorList: ProductColor[],
 ): { errors: VariantRowErrors; isValid: boolean } {
@@ -266,7 +265,7 @@ export function validateDraftVariant(
  * update live and block invalid additions/submissions.
  */
 export function validateVariants(
-  variants: ProductFormValues["variants"],
+  variants: ProductTypeSchema["variants"],
   attributeList: AttributeDefinition[],
   colorList: ProductColor[],
 ): {

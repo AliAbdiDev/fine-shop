@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { type ProductTypeSchema } from "@/core/features/admin/shared/product-schema";
 import { useAuthSelector } from "@/core/states/auth";
 import { type EntityId } from "@/core/types/entities.types";
 
@@ -42,7 +43,7 @@ export const useCreateProduct = () => {
   const token = useAuthSelector.useToken();
 
   return useMutation({
-    mutationFn: async (payload: FormData) =>
+    mutationFn: async (payload: ProductTypeSchema) =>
       unwrap(await createProduct(payload, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
@@ -73,7 +74,7 @@ export function useEditProduct({ id }: { id: EntityId | null }) {
   const isId = isNumber(id);
 
   return useMutation({
-    mutationFn: async (payload: FormData) => {
+    mutationFn: async (payload: ProductTypeSchema) => {
       if (!isId) throw new Error("id is required");
       return unwrap(await updateProduct(id, payload, token));
     },

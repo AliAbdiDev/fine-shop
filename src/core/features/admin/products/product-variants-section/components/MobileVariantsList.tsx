@@ -6,7 +6,7 @@ import { NumericField } from "@/core/components/custom/NumericField";
 import { Field, FieldError, FieldLabel } from "@/core/components/ui/field";
 import { toPersianNum } from "@/core/utils/helpers";
 
-import { type VariantsListProps } from "./types";
+import { type VariantsListProps } from "../types";
 import { VariantAttributesTagInput } from "./VariantAttributesTagInput";
 import { VariantColorSelect } from "./VariantColorSelect";
 import { VariantDiscountBadge } from "./VariantDiscountBadge";

@@ -18,12 +18,16 @@ import {
   useComboboxAnchor,
 } from "@/core/components/ui/combobox";
 
-import {
-  type AttributeDefinition,
-  type AttributeTagOption,
-  type VariantAttributesTagInputProps,
-} from "./types";
-
+import { type AttributeTagOption } from "../types";
+import { type AttributeDefinition } from "../variant-utils";
+type VariantAttributesTagInputProps = {
+  id?: string;
+  attributeList: AttributeDefinition[];
+  value: Record<string, string>;
+  onChange: (next: Record<string, string>) => void;
+  onBlur?: () => void;
+  invalid?: boolean;
+};
 function buildAttributeTagOptions(
   attributeList: AttributeDefinition[],
 ): AttributeTagOption[] {

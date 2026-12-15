@@ -4,7 +4,10 @@ import { Badge } from "@/core/components/ui/badge";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 import { toPersianNum } from "@/core/utils/helpers";
 
-import { type VariantDiscountBadgeProps } from "./types";
+type VariantDiscountBadgeProps = {
+  basePrice: unknown;
+  discountedPrice: unknown;
+};
 
 /**
  * Displays calculated discount percentage when discountedPrice is valid and lower than basePrice.

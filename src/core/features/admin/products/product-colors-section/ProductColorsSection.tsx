@@ -118,7 +118,7 @@ export function ProductColorsSection() {
                 )}
               </ComboboxValue>
             </ComboboxChips>
-            <ComboboxContent anchor={anchor}>
+            <ComboboxContent className={""} anchor={anchor}>
               <ComboboxEmpty>رنگی یافت نشد</ComboboxEmpty>
               {colorsData.map((color) => (
                 <ComboboxItem key={color.value} value={color}>

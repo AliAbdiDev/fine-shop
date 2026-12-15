@@ -3,13 +3,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 
-import {
-  isEmptyString,
-  isPositiveNumber,
-  isString,
-  isUndefined,
-} from "@sindresorhus/is";
-import { type z } from "zod";
+import { isEmptyString, isPositiveNumber, isUndefined } from "@sindresorhus/is";
 
 import { notify } from "@/core/components/custom/notify";
 import { ROUTES } from "@/core/constants/misc";
@@ -26,14 +20,11 @@ import {
 } from "@/core/services/domains/products/products-queries";
 import {
   type ProductAttributes,
-  type ProductColors,
   type EntityId,
+  type ProductListItem,
 } from "@/core/types/entities.types";
-import { toNestedFormData } from "@/core/utils/form-data";
 
-import { type productSchema } from "../../shop/shared/product-schema";
-
-type ProductFormValues = z.infer<typeof productSchema>;
+import { type ProductTypeSchema } from "../shared/product-schema";
 
 type ProductVariantPayload = {
   id?: EntityId;
@@ -75,41 +66,25 @@ export function useProductData({
   };
 }
 
-export function parseJsonIfString<T>(value: unknown, fallback: T): T {
-  if (isString(value)) {
-    try {
-      return (JSON.parse(value) as T) ?? fallback;
-    } catch {
-      return fallback;
-    }
-  }
-  return (value as T) ?? fallback;
-}
-
-const CREATE_DEFAULT_VALUES: Partial<ProductFormValues> = {
+const CREATE_DEFAULT_VALUES: ProductTypeSchema = {
+  title: "",
+  description: "",
+  category: "",
   isAvailable: true,
-  attributeList: [],
-  colorList: [],
   variants: [],
 };
 
 export function buildDefaultValues(
   productData: ReturnType<typeof useProductData>["productData"],
-): Partial<ProductFormValues> {
+): ProductTypeSchema {
   if (!productData) return CREATE_DEFAULT_VALUES;
 
   return {
-    name: productData.title,
+    title: productData.title,
     category: productData.category,
-    categoryLabel: productData.categoryLabel,
     description: productData.description,
-    images: productData.images,
     isAvailable: productData.isAvailable,
-    attributeList: parseJsonIfString<ProductAttributes>(
-      productData.attributeList,
-      [],
-    ),
-    colorList: parseJsonIfString<ProductColors>(productData.colorList, []),
+
     variants: productData.variants?.length
       ? productData.variants.map((variant) => {
           const basePrice = Number(variant.basePrice ?? 0);
@@ -123,10 +98,7 @@ export function buildDefaultValues(
                 ? discountedPrice
                 : undefined,
             color: variant.color ?? undefined,
-            attributes: parseJsonIfString<Record<string, string>>(
-              variant.attributes,
-              {},
-            ),
+            attributes: variant.attributes,
           };
         })
       : [
@@ -142,7 +114,7 @@ export function buildDefaultValues(
 }
 
 export function buildVariantPayloads(
-  submittedVariants: ProductFormValues["variants"],
+  submittedVariants: ProductTypeSchema["variants"],
   attributes: ProductAttributes,
 ): ProductVariantPayload[] {
   const allowedKeys = new Set(attributes.map((att) => att.key));
@@ -172,7 +144,7 @@ export function buildVariantPayloads(
 export function useVariantSubmission() {
   return useCallback(
     (
-      values: ProductFormValues,
+      values: ProductListItem,
     ): { variantPayloads: ProductVariantPayload[] } | { error: string } => {
       const attributes: ProductAttributes = (values.attributeList ?? []).map(
         (att) => ({
@@ -248,7 +220,7 @@ export function useProductSubmit({
   const buildVariants = useVariantSubmission();
 
   const handleSubmit = useCallback(
-    (values: ProductFormValues) => {
+    (values: ProductTypeSchema) => {
       const result = buildVariants(values);
 
       if ("error" in result) {
@@ -257,19 +229,16 @@ export function useProductSubmit({
       }
 
       const payload = {
-        title: values.name,
+        title: values.title,
         category: values.category,
         description: values.description,
-        images: values.images,
         isAvailable: values.isAvailable,
         variants: result.variantPayloads,
-      };
-
-      const formData = toNestedFormData(payload);
+      } satisfies ProductTypeSchema;
 
       const productMethod = editMode ? edit : create;
 
-      productMethod.mutate(formData, {
+      productMethod.mutate(payload, {
         onSuccess: () => {
           router.replace(ROUTES.PRODUCTS);
         },

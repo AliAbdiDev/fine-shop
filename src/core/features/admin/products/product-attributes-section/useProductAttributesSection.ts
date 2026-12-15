@@ -10,7 +10,7 @@ import { useFormApi } from "@/core/components/custom/SmartForm";
 import {
   MAX_PRODUCT_ATTRIBUTES,
   type productSchema,
-} from "@/core/features/shop/shared/product-schema";
+} from "@/core/features/admin/shared/product-schema";
 import { useAttributes } from "@/core/services/domains/products/products-queries";
 import { type ProductAttributes, type ProductAttributeValue } from "@/core/types/entities.types";
 

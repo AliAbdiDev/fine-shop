@@ -1,3 +1,4 @@
+import { type ProductTypeSchema } from "@/core/features/admin/shared/product-schema";
 import {
   type ProductColors,
   type EntityId,
@@ -41,7 +42,7 @@ export function fetchProductAttributes(options?: RequestOptions) {
 }
 
 export function createProduct(
-  payload: FormData,
+  payload: ProductTypeSchema,
   token?: string | null,
   options?: RequestOptions,
 ) {
@@ -54,7 +55,7 @@ export function createProduct(
 
 export function updateProduct(
   id: EntityId,
-  payload: FormData,
+  payload: ProductTypeSchema,
   token?: string | null,
   options?: RequestOptions,
 ) {

@@ -1,32 +1,12 @@
 import { z } from "zod";
 
 import {
-    type ImageWithFile,
     type ProductColor,
 } from "@/core/types/entities.types";
+import { maxCharacter, stringSchema } from "@/core/validation-schema/misc";
 
-import { imageFile, maxCharacter, stringSchema } from "../../../validation-schema/misc";
 
 export const MAX_PRODUCT_ATTRIBUTES = 4;
-
-const productImageItemSchema = z.union(
-    [
-        z.object(
-            {
-                url: z.url("لطفا تصویری معتبر آپلود کنید"),
-                alt: stringSchema,
-            },
-            "لطفا تصویری معتبر آپلود کنید",
-        ),
-        imageFile,
-    ],
-    "لطفا تصویری را آپلود کنید",
-) satisfies z.ZodType<ImageWithFile>;
-
-const productImagesArraySchema = z.array(
-    productImageItemSchema,
-    "لطفا تصویری معتبر آپلود کنید",
-);
 
 const productColorSchema = z.object({
     id: z.number().optional(),
@@ -46,12 +26,9 @@ export const productVariantSchema = z.object({
 
 export const productSchema = z
     .object({
-        name: maxCharacter(),
+        title: maxCharacter(),
         category: maxCharacter(),
         categoryLabel: stringSchema.optional(),
-        images: productImagesArraySchema
-            .min(1, "لطفا تصویری را آپلود کنید")
-            .max(8, "حداکثر تعداد مجاز اپلود 8 تصویر است"),
         isAvailable: z.boolean(),
         description: maxCharacter(5000).optional(),
         attributeList: z
@@ -78,3 +55,6 @@ export const productSchema = z
         variants: z.array(productVariantSchema),
         stock: z.number().optional(),
     });
+
+export type ProductTypeSchema = z.infer<typeof productSchema>;
+

@@ -5,7 +5,7 @@ import * as React from "react";
 import { useWatch } from "react-hook-form";
 
 import { useFormApi } from "@/core/components/custom/SmartForm";
-import { type productSchema } from "@/core/features/shop/shared/product-schema";
+import { type productSchema } from "@/core/features/admin/shared/product-schema";
 import { useColors } from "@/core/services/domains/products/products-queries";
 import { type EntityId, type ProductColor } from "@/core/types/entities.types";
 

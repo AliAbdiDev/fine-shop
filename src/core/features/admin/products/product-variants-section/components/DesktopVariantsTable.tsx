@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/core/components/ui/table";
 
-import { type VariantsListProps } from "./types";
+import { type VariantsListProps } from "../types";
 import { VariantAttributesTagInput } from "./VariantAttributesTagInput";
 import { VariantColorSelect } from "./VariantColorSelect";
 import { VariantDiscountBadge } from "./VariantDiscountBadge";

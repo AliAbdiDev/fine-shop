@@ -61,9 +61,7 @@ export function useAdminProductsList(
     const isLastItemOnNonFirstPage = products.length === 1 && page > 1;
     await remove.mutateAsync(deleteTarget.id);
     setDeleteTarget(null);
-    if (isLastItemOnNonFirstPage) {
-      setPagination({ page: page - 1 });
-    }
+    if (isLastItemOnNonFirstPage) setPagination({ page: page - 1 });
   };
 
   return {

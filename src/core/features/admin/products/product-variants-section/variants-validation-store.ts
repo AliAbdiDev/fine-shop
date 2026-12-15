@@ -6,7 +6,7 @@ import { type EntityId, type ProductColor } from "@/core/types/entities.types";
 import {
   type AttributeDefinition,
   EMPTY_DRAFT_VARIANT,
-  type ProductFormValues,
+  type ProductTypeSchema,
   validateDraftVariant,
   type VariantItemInput,
   type VariantRowErrors,
@@ -28,12 +28,12 @@ type VariantsValidationStore = {
   draftErrors: VariantRowErrors;
   showDraftErrors: boolean;
   validate: (
-    variants: ProductFormValues["variants"],
+    variants: ProductTypeSchema["variants"],
     attributeList: AttributeDefinition[],
     colorList: ProductColor[],
   ) => boolean;
   validateDraft: (
-    committedVariants: ProductFormValues["variants"],
+    committedVariants: ProductTypeSchema["variants"],
     attributeList: AttributeDefinition[],
     colorList: ProductColor[],
   ) => boolean;

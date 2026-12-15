@@ -17,7 +17,7 @@ import {
   useVariantsValidationSelector,
   useVariantsValidationStore,
 } from "@/core/features/admin/products/product-variants-section/variants-validation-store";
-import { type productSchema } from "@/core/features/shop/shared/product-schema";
+import { type productSchema } from "@/core/features/admin/shared/product-schema";
 
 /**
  * Encapsulates draft input state, committed field-array rows, live Zustand validation,
