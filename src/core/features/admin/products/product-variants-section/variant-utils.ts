@@ -1,9 +1,8 @@
 
+import { type ProductFormValues } from "@/core/contracts/product";
 import { type EntityId, type ProductColor } from "@/core/types/entities.types";
 
-import { type ProductTypeSchema } from "../../shared/product-schema";
-
-export type VariantItemInput = ProductTypeSchema["variants"][number];
+export type VariantItemInput = ProductFormValues["variants"][number];
 
 export type AttributeDefinition = {
   key: string;
@@ -229,7 +228,7 @@ export function hasDraftVariantInput(
  */
 export function validateDraftVariant(
   draft: VariantItemInput,
-  committedVariants: ProductTypeSchema["variants"],
+  committedVariants: ProductFormValues["variants"],
   attributeList: AttributeDefinition[],
   colorList: ProductColor[],
 ): { errors: VariantRowErrors; isValid: boolean } {
@@ -265,7 +264,7 @@ export function validateDraftVariant(
  * update live and block invalid additions/submissions.
  */
 export function validateVariants(
-  variants: ProductTypeSchema["variants"],
+  variants: ProductFormValues["variants"],
   attributeList: AttributeDefinition[],
   colorList: ProductColor[],
 ): {

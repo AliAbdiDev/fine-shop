@@ -8,7 +8,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { type ProductTypeSchema } from "@/core/features/admin/shared/product-schema";
+import {
+  type ProductPayload,
+  type UpdateProductPayload,
+} from "@/core/contracts/product";
 import { useAuthSelector } from "@/core/states/auth";
 import { type EntityId } from "@/core/types/entities.types";
 
@@ -17,10 +20,11 @@ import {
   deleteProduct,
   deleteProductImage,
   fetchProductAttributes,
-  fetchProductById,
   fetchProductColors,
+  fetchProductDetailById,
   fetchProducts,
   updateProduct,
+  uploadProductImage,
 } from "./products-api";
 import {
   attributeKeys,
@@ -43,7 +47,7 @@ export const useCreateProduct = () => {
   const token = useAuthSelector.useToken();
 
   return useMutation({
-    mutationFn: async (payload: ProductTypeSchema) =>
+    mutationFn: async (payload: ProductPayload) =>
       unwrap(await createProduct(payload, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
@@ -74,16 +78,41 @@ export function useEditProduct({ id }: { id: EntityId | null }) {
   const isId = isNumber(id);
 
   return useMutation({
-    mutationFn: async (payload: ProductTypeSchema) => {
+    mutationFn: async (payload: UpdateProductPayload) => {
       if (!isId) throw new Error("id is required");
       return unwrap(await updateProduct(id, payload, token));
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      if (isId) {
+        queryClient.invalidateQueries({ queryKey: productKeys.detail(id) });
+      }
       revalidateProductSliders();
     },
   });
 }
+
+export const useUploadProductImage = () => {
+  const token = useAuthSelector.useToken();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: EntityId;
+      payload: FormData;
+    }) => unwrap(await uploadProductImage(id, payload, token)),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: productKeys.detail(variables.id),
+      });
+      revalidateProductSliders();
+    },
+  });
+};
 
 export function useProducts(params: ListParams) {
   return useQuery({
@@ -106,7 +135,7 @@ export function useInfiniteProducts(
   });
 }
 
-export function useProduct({
+export function useProductDetail({
   id,
   enabled = true,
 }: {
@@ -119,7 +148,7 @@ export function useProduct({
     queryKey: isId ? productKeys.detail(id) : [],
     queryFn: async ({ signal }) => {
       if (!isId) throw new Error("id is required");
-      return unwrap(await fetchProductById(id, { signal }));
+      return unwrap(await fetchProductDetailById(id, { signal }));
     },
     enabled: enabled && isId,
   });

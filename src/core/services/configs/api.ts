@@ -6,6 +6,12 @@ import { contractToClient } from "./fetcher/adapters";
 import { createApi } from "./fetcher/fetcher";
 import { isPlainData, readToken, shouldTransform } from "./fetcher/helper";
 
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    preserveTransformKeys?: readonly string[];
+  }
+}
+
 const baseURL = `${(process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "")}/api`;
 
 export const axiosInstance = axios.create({
@@ -16,6 +22,13 @@ export const axiosInstance = axios.create({
   },
 });
 
+function toPreservedSet(
+  config: InternalAxiosRequestConfig,
+): ReadonlySet<string> | undefined {
+  const keys = config.preserveTransformKeys;
+  return keys && keys.length > 0 ? new Set(keys) : undefined;
+}
+
 axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = readToken(config);
   if (token) {
@@ -23,16 +36,22 @@ axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   }
 
   if (shouldTransform(config)) {
+    const preserved = toPreservedSet(config);
+
     if (
       isPlainData(config.data) ||
       config.data instanceof FormData ||
       config.data instanceof URLSearchParams
     ) {
-      config.data = transformKeys(config.data, "snake");
+      config.data = transformKeys(config.data, "snake", {
+        preserveSubtreeKeys: preserved,
+      });
     }
 
     if (isPlainData(config.params)) {
-      config.params = transformKeys(config.params, "snake");
+      config.params = transformKeys(config.params, "snake", {
+        preserveSubtreeKeys: preserved,
+      });
     }
   }
 
@@ -52,7 +71,10 @@ axiosInstance.interceptors.response.use(
       shouldTransform(response.config) &&
       isPlainData(response.data)
     ) {
-      response.data = transformKeys(response.data, "camel");
+      const preserved = toPreservedSet(response.config);
+      response.data = transformKeys(response.data, "camel", {
+        preserveSubtreeKeys: preserved,
+      });
     }
 
     if (process.env.NODE_ENV === "development") {

@@ -3,14 +3,14 @@
 import * as React from "react";
 
 import { useWatch } from "react-hook-form";
-import { type z } from "zod";
 
 import { notify } from "@/core/components/custom/notify";
 import { useFormApi } from "@/core/components/custom/SmartForm";
 import {
   MAX_PRODUCT_ATTRIBUTES,
+  type ProductFormValues,
   type productSchema,
-} from "@/core/features/admin/shared/product-schema";
+} from "@/core/contracts/product";
 import { useAttributes } from "@/core/services/domains/products/products-queries";
 import { type ProductAttributes, type ProductAttributeValue } from "@/core/types/entities.types";
 
@@ -19,8 +19,6 @@ import {
   removeAttributeValueFromList,
   upsertAttributeItem,
 } from "./attribute-utils";
-
-type ProductFormValues = z.infer<typeof productSchema>;
 type VariantWithAttributes = { attributes?: Record<string, string> };
 
 function isAttributeUsedInVariants(

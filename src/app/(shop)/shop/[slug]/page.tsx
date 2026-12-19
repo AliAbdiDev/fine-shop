@@ -4,18 +4,16 @@ import { Suspense } from "react";
 
 import { useParams } from "next/navigation";
 
+import { type ProductDetailResponse } from "@/core/contracts/product";
 import {
   ProductDetailContent,
   ProductDetailSkeleton,
 } from "@/core/features/shop/product-detail";
-import { useProduct } from "@/core/services/domains/products/products-queries";
-import {
-  type EntityId,
-  type ProductListItem,
-} from "@/core/types/entities.types";
+import { useProductDetail } from "@/core/services/domains/products/products-queries";
+import { type EntityId } from "@/core/types/entities.types";
 
 type Props = {
-  product?: ProductListItem;
+  product?: ProductDetailResponse;
   onAddToCart?: (payload: {
     productId?: EntityId;
     variantId?: EntityId;
@@ -30,7 +28,7 @@ export default function ProductDetailPage(props: Props) {
   const productId = Number(slug);
   const isValidId = !isNaN(productId) && productId > 0;
 
-  const { data, isPending, isError } = useProduct({
+  const { data, isPending, isError } = useProductDetail({
     id: isValidId ? productId : null,
     enabled: isValidId,
   });

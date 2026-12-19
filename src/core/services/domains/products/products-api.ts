@@ -1,9 +1,12 @@
-import { type ProductTypeSchema } from "@/core/features/admin/shared/product-schema";
+import {
+  type ProductDetailResponse,
+  type ProductPayload,
+  type UpdateProductPayload,
+} from "@/core/contracts/product";
 import {
   type ProductColors,
   type EntityId,
   type ProductAttributes,
-  type ProductListItem,
   type ProductList,
 } from "@/core/types/entities.types";
 
@@ -14,6 +17,8 @@ import {
   type RequestOptions,
 } from "../../configs/fetcher/fetcher.types";
 import { type ListParams } from "../../shared/keys";
+
+const ATTRIBUTE_PRESERVE_KEYS = ["attributes"] as const;
 
 export function fetchProducts(
   params: ListParams | (Omit<ListParams, "page"> & { page?: number }),
@@ -34,7 +39,17 @@ export function fetchProductsBySort(
 }
 
 export function fetchProductById(id: EntityId, options?: RequestOptions) {
-  return api.get<ProductListItem>(`/product/${id}/`, options);
+  return api.get<ProductDetailResponse>(`/product/${id}/`, {
+    preserveTransformKeys: ATTRIBUTE_PRESERVE_KEYS,
+    ...options,
+  });
+}
+
+export function fetchProductDetailById(id: EntityId, options?: RequestOptions) {
+  return api.get<ProductDetailResponse>(`/product/${id}/`, {
+    preserveTransformKeys: ATTRIBUTE_PRESERVE_KEYS,
+    ...options,
+  });
 }
 
 export function fetchProductAttributes(options?: RequestOptions) {
@@ -42,12 +57,13 @@ export function fetchProductAttributes(options?: RequestOptions) {
 }
 
 export function createProduct(
-  payload: ProductTypeSchema,
+  payload: ProductPayload,
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.post<ProductListItem>("/product/", payload, {
+  return api.post<ProductDetailResponse>("/product/", payload, {
     timeout: 120_000,
+    preserveTransformKeys: ATTRIBUTE_PRESERVE_KEYS,
     ...options,
     token,
   });
@@ -55,12 +71,27 @@ export function createProduct(
 
 export function updateProduct(
   id: EntityId,
-  payload: ProductTypeSchema,
+  payload: UpdateProductPayload,
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.patch<ProductListItem>(`/product/${id}/`, payload, {
+  return api.patch<ProductDetailResponse>(`/product/${id}/`, payload, {
     timeout: 120_000,
+    preserveTransformKeys: ATTRIBUTE_PRESERVE_KEYS,
+    ...options,
+    token,
+  });
+}
+
+export function uploadProductImage(
+  id: EntityId,
+  payload: FormData,
+  token?: string | null,
+  options?: RequestOptions,
+) {
+  return api.patch<ProductDetailResponse>(`/product/${id}/`, payload, {
+    timeout: 120_000,
+    preserveTransformKeys: ATTRIBUTE_PRESERVE_KEYS,
     ...options,
     token,
   });
@@ -71,7 +102,7 @@ export function deleteProduct(
   token?: string | null,
   options?: DeleteRequestOptions,
 ) {
-  return api.delete<ProductListItem>(`/product/${id}/`, {
+  return api.delete<ProductDetailResponse>(`/product/${id}/`, {
     ...options,
     token,
   });
@@ -82,12 +113,11 @@ export function deleteProductImage(
   token?: string | null,
   options?: DeleteRequestOptions,
 ) {
-  return api.delete<ProductListItem>(`/product/image/${id}/`, {
+  return api.delete<ProductDetailResponse>(`/product/image/${id}/`, {
     ...options,
     token,
   });
 }
-
 
 export function fetchProductColors(options?: RequestOptions) {
   return api.get<ProductColors>("/product/color/", options);

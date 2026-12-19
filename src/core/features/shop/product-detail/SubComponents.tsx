@@ -1,12 +1,16 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { useRef, useState } from "react";
+
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   ImageIcon,
   Minus,
   Plus,
-  ShoppingCart,
+  ShoppingBag,
   ZoomIn,
 } from "lucide-react";
 import "yet-another-react-lightbox/styles.css";
@@ -34,19 +38,22 @@ export type ProductGalleryProps = {
 export function ProductGallery({
   images,
   productName,
-  lightboxIndex,
   onOpenLightbox,
 }: ProductGalleryProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const safeIndex = activeIndex < images.length ? activeIndex : 0;
+
   return (
-    <section className="w-full lg:w-7/12">
+    <div className="flex flex-col items-center gap-3">
       {images.length > 0 ? (
         <button
-          onClick={() => onOpenLightbox(0)}
-          className="group border-border bg-muted focus-visible:ring-ring relative block aspect-square max-h-110 w-full cursor-zoom-in overflow-hidden rounded-xl border focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          type="button"
+          onClick={() => onOpenLightbox(safeIndex)}
+          className="group border-border bg-muted focus-visible:ring-ring relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-xl border focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
           aria-label="بزرگ‌نمایی تصویر محصول"
         >
           <img
-            src={images[0]}
+            src={images[safeIndex]}
             alt={productName}
             loading="eager"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
@@ -57,31 +64,227 @@ export function ProductGallery({
           </span>
         </button>
       ) : (
-        <div className="border-border bg-muted flex aspect-square max-h-100 w-full items-center justify-center rounded-xl border">
+        <div className="border-border bg-muted flex aspect-[4/3] w-full items-center justify-center rounded-xl border">
           <ImageIcon className="text-muted-foreground size-20 opacity-40" />
         </div>
       )}
 
       {images.length > 1 && (
-        <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+        <div
+          className="flex items-center justify-center gap-2"
+          role="tablist"
+          aria-label="تصاویر محصول"
+        >
+          {images.map((src, i) => {
+            const isActive = safeIndex === i;
+            return (
+              <button
+                key={`${src}-${i}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`تصویر ${toPersianNum(i + 1)}`}
+                onClick={() => setActiveIndex(i)}
+                className={cn(
+                  "h-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
+                  isActive
+                    ? "bg-primary w-6"
+                    : "bg-muted-foreground/40 hover:bg-muted-foreground w-2",
+                )}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ProductMobileCarousel({
+  images,
+  productName,
+  onOpenLightbox,
+}: Omit<ProductGalleryProps, "lightboxIndex">) {
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const handleDotClick = (index: number) => {
+    setActiveIndex(index);
+    const el = carouselRef.current;
+    if (!el) return;
+    const dir = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    el.scrollTo({ left: dir * index * el.clientWidth, behavior: "smooth" });
+  };
+
+  return (
+    <section
+      aria-label="تصاویر محصول"
+      className="flex flex-col items-center gap-3 lg:hidden"
+    >
+      {images.length > 0 ? (
+        <div
+          ref={carouselRef}
+          className="border-border bg-card flex w-full snap-x snap-mandatory overflow-x-auto rounded-2xl border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {images.map((src, i) => (
             <button
               key={`${src}-${i}`}
+              type="button"
               onClick={() => onOpenLightbox(i)}
-              className={cn(
-                "bg-muted relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border ring-2 ring-offset-2 transition",
-                lightboxIndex === i
-                  ? "border-primary ring-primary"
-                  : "border-border hover:ring-border ring-transparent",
-              )}
-              aria-label={`تصویر ${i + 1}`}
+              className="aspect-[4/3] w-full shrink-0 snap-center overflow-hidden focus:outline-none"
+              aria-label={`بزرگ‌نمایی تصویر ${toPersianNum(i + 1)}`}
             >
-              <img src={src} alt="" className="h-full w-full object-cover" />
+              <img
+                src={src}
+                alt={`${productName} - ${toPersianNum(i + 1)}`}
+                loading={i === 0 ? "eager" : "lazy"}
+                className="h-full w-full object-cover"
+              />
             </button>
           ))}
         </div>
+      ) : (
+        <div className="border-border bg-muted flex aspect-[4/3] w-full items-center justify-center rounded-2xl border">
+          <ImageIcon className="text-muted-foreground size-16 opacity-40" />
+        </div>
+      )}
+
+      {images.length > 1 && (
+        <div
+          className="flex items-center justify-center gap-2"
+          role="tablist"
+          aria-label="انتخاب تصویر"
+        >
+          {images.map((src, i) => {
+            const isActive = activeIndex === i;
+            return (
+              <button
+                key={`dot-${src}-${i}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`تصویر ${toPersianNum(i + 1)}`}
+                onClick={() => handleDotClick(i)}
+                className={cn(
+                  "h-2 rounded-full transition-all focus-visible:outline-none",
+                  isActive ? "bg-primary w-6" : "bg-muted-foreground/40 w-2",
+                )}
+              />
+            );
+          })}
+        </div>
       )}
     </section>
+  );
+}
+
+export function ProductDescription({ description }: { description?: string }) {
+  const [expanded, setExpanded] = useState(false);
+
+  if (!description) return null;
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-vazir-bold text-foreground text-lg lg:text-xl">
+        توضیحات تکمیلی و بررسی تخصصی
+      </h2>
+      <div className={cn("max-w-prose", !expanded && "relative pb-8")}>
+        <p
+          className={cn(
+            "text-muted-foreground text-sm leading-relaxed text-pretty",
+            !expanded && "line-clamp-3",
+          )}
+        >
+          {description}
+        </p>
+        <div
+          className={cn(
+            expanded
+              ? "flex justify-center pt-2"
+              : "via-background/90 to-background absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-b from-transparent",
+          )}
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((prev) => !prev)}
+            className="text-primary hover:bg-primary/10 hover:text-primary gap-1 rounded-full"
+          >
+            <span>{expanded ? "کمتر" : "بیشتر"}</span>
+            {expanded ? (
+              <ChevronUp className="size-4" />
+            ) : (
+              <ChevronDown className="size-4" />
+            )}
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export type ProductMobileStickyBarProps = {
+  basePrice: number | null;
+  finalPrice: number | null;
+  hasDiscount: boolean;
+  discountPercent: number;
+  canAddToCart: boolean;
+  justAdded: boolean;
+  buttonLabel: string;
+  onAddToCart: () => void;
+};
+
+export function ProductMobileStickyBar({
+  basePrice,
+  finalPrice,
+  hasDiscount,
+  discountPercent,
+  canAddToCart,
+  justAdded,
+  buttonLabel,
+  onAddToCart,
+}: ProductMobileStickyBarProps) {
+  return (
+    <div className="bg-card border-border fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 shadow-lg lg:hidden">
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          type="button"
+          onClick={onAddToCart}
+          disabled={!canAddToCart}
+          className="h-11 flex-1 gap-2 rounded-xl"
+        >
+          {justAdded ? (
+            <Check className="size-4" />
+          ) : (
+            <ShoppingBag className="size-4" />
+          )}
+          <span className="whitespace-nowrap">{buttonLabel}</span>
+        </Button>
+
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          {hasDiscount && basePrice != null && (
+            <div className="flex items-center gap-1.5">
+              <span className="text-muted-foreground text-xs line-through tabular-nums">
+                {toPersianNum(basePrice)}
+              </span>
+              {discountPercent > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="font-vazir-bold rounded-full px-1.5 py-0 text-[11px] tabular-nums"
+                >
+                  {toPersianNum(discountPercent)}٪
+                </Badge>
+              )}
+            </div>
+          )}
+          <span className="font-vazir-bold text-foreground text-base whitespace-nowrap tabular-nums">
+            {finalPrice != null ? formatPrice(finalPrice) : "ناموجود"}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -99,20 +302,23 @@ export function ProductPrice({
   discountPercent,
 }: ProductPriceProps) {
   return (
-    <div className="border-border border-b pt-8 pb-5">
+    <div className="flex flex-col gap-1">
       {hasDiscount && basePrice != null && (
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-base line-through">
+          <span className="text-muted-foreground text-sm line-through tabular-nums">
             {formatPrice(basePrice)}
           </span>
           {discountPercent > 0 && (
-            <Badge variant="destructive" className="font-vazir-bold">
+            <Badge
+              variant="destructive"
+              className="font-vazir-bold rounded-full tabular-nums"
+            >
               {toPersianNum(discountPercent)}٪
             </Badge>
           )}
         </div>
       )}
-      <span className="font-vazir-bold text-2xl">
+      <span className="font-vazir-bold text-foreground text-2xl tabular-nums lg:text-[28px]">
         {finalPrice != null ? formatPrice(finalPrice) : "ناموجود"}
       </span>
     </div>
@@ -223,39 +429,11 @@ export function ProductPurchaseActions({
   onAddToCart,
 }: ProductPurchaseActionsProps) {
   return (
-    <div className="flex items-stretch gap-3 py-12">
-      <div className="border-input flex h-11 items-center overflow-hidden rounded-md border">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-11 w-10 rounded-none"
-          onClick={onIncrement}
-          disabled={quantity >= stock || !inStock}
-          aria-label="افزایش تعداد"
-        >
-          <Plus className="h-4 w-4" />
-        </Button>
-        <span className="w-10 text-center text-sm tabular-nums">
-          {toPersianNum(quantity)}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-11 w-10 rounded-none"
-          onClick={onDecrement}
-          disabled={quantity <= 1}
-          aria-label="کاهش تعداد"
-        >
-          <Minus className="h-4 w-4" />
-        </Button>
-      </div>
-
+    <div className="flex items-center gap-3">
       <Button
         onClick={onAddToCart}
         disabled={!canAddToCart}
-        className="h-11 flex-1 gap-2"
+        className="h-12 flex-1 gap-2 rounded-xl"
         size="lg"
       >
         {justAdded ? (
@@ -265,11 +443,39 @@ export function ProductPurchaseActions({
           </>
         ) : (
           <>
-            <ShoppingCart className="h-4 w-4" />
+            <ShoppingBag className="h-4 w-4" />
             {buttonLabel}
           </>
         )}
       </Button>
+
+      <div className="border-border bg-card flex h-12 shrink-0 items-center overflow-hidden rounded-xl border px-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 rounded-sm"
+          onClick={onDecrement}
+          disabled={quantity <= 1}
+          aria-label="کاهش تعداد"
+        >
+          <Minus className="h-4 w-4" />
+        </Button>
+        <span className="w-9 text-center text-sm font-semibold tabular-nums">
+          {toPersianNum(quantity)}
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 rounded-sm"
+          onClick={onIncrement}
+          disabled={quantity >= stock || !inStock}
+          aria-label="افزایش تعداد"
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 }

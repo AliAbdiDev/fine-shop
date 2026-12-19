@@ -1,25 +1,27 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
 
-import {
-  type EntityId,
-  type ProductListItem,
-} from "@/core/types/entities.types";
+import { type ProductDetailResponse } from "@/core/contracts/product";
+import { type EntityId } from "@/core/types/entities.types";
 
 import { RelatedProductsSection } from "./RelatedProductsSection";
 import {
   ProductAttributes,
+  ProductDescription,
   ProductGallery,
+  ProductMobileCarousel,
+  ProductMobileStickyBar,
   ProductPrice,
   ProductPurchaseActions,
 } from "./SubComponents";
 import { useProductDetail } from "./useProductDetail";
 
 /* -------------------------- Mock fallback ---------------------------- */
-const DEMO_PRODUCT: ProductListItem = {
+const DEMO_PRODUCT: ProductDetailResponse = {
   id: 0,
   title: "محصول نمونه",
   category: "عمومی",
@@ -36,16 +38,15 @@ const DEMO_PRODUCT: ProductListItem = {
       basePrice: 1_280_000,
       discountedPrice: 896_000,
       attributes: {},
+      color: { value: "", label: "", hex: "" },
     },
   ],
-  basePrice: 0,
   colorList: [],
-  discountedPrice: 0,
 };
 
 /* ---------------------------- Component ------------------------------ */
 export type ProductDetailContentProps = {
-  product?: ProductListItem;
+  product?: ProductDetailResponse;
   onAddToCart?: (payload: {
     productId?: EntityId;
     variantId?: EntityId;
@@ -65,48 +66,86 @@ export function ProductDetailContent({
 
   return (
     <>
-      <main className="shop-section-space flex w-full flex-col items-start justify-between gap-12 py-3 lg:flex-row">
-        <section className="w-full lg:w-5/12">
-          <div className="space-y-3">
-            <h1 className="font-vazir-bold text-2xl">{product.title}</h1>
-            <p className="text-muted-foreground text-base leading-relaxed">
-              {product.description}
-            </p>
-          </div>
-
-          <ProductPrice
-            basePrice={pricing.basePrice}
-            finalPrice={pricing.finalPrice}
-            hasDiscount={pricing.hasDiscount}
-            discountPercent={pricing.discountPercent}
+      <main className="shop-section-space w-full pt-4 pb-28 lg:py-8">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[55fr_45fr]">
+          {/* Mobile Swipeable Image Carousel */}
+          <ProductMobileCarousel
+            images={media.images}
+            productName={product.title}
+            onOpenLightbox={media.openAt}
           />
 
-          <ProductAttributes
-            attributes={selection.attributes}
-            selectedAttrs={selection.selectedAttrs}
-            onSelectAttribute={selection.setAttribute}
-          />
+          {/* Right Column (55% in RTL): Breadcrumb, Title, Attributes, Description */}
+          <section className="flex flex-col gap-6">
+            <div className="flex flex-col gap-2">
+              {product.categoryLabel && (
+                <div className="text-muted-foreground hidden items-center gap-1 text-xs lg:flex">
+                  <span>{product.categoryLabel}</span>
+                  <ChevronLeft className="size-3.5" aria-hidden="true" />
+                  <span className="text-foreground">{product.title}</span>
+                </div>
+              )}
+              <h1 className="font-vazir-bold text-foreground text-2xl leading-tight text-balance lg:text-4xl">
+                {product.title}
+              </h1>
+            </div>
 
-          <ProductPurchaseActions
-            quantity={quantity.quantity}
-            stock={pricing.stock}
-            inStock={pricing.inStock}
-            canAddToCart={pricing.canAddToCart}
-            justAdded={cart.justAdded}
-            buttonLabel={cta.buttonLabel}
-            onIncrement={quantity.increment}
-            onDecrement={quantity.decrement}
-            onAddToCart={cart.addToCart}
-          />
-        </section>
+            <ProductAttributes
+              attributes={selection.attributes}
+              selectedAttrs={selection.selectedAttrs}
+              onSelectAttribute={selection.setAttribute}
+            />
 
-        <ProductGallery
-          images={media.images}
-          productName={product.title}
-          lightboxIndex={media.index}
-          onOpenLightbox={media.openAt}
-        />
+            <hr className="border-border border-t" />
+
+            <ProductDescription description={product.description} />
+          </section>
+
+          {/* Left Column (45% in RTL): Sticky Purchase Card (Desktop) */}
+          <aside className="hidden w-full lg:sticky lg:top-6 lg:block">
+            <article className="bg-card border-border flex flex-col gap-6 rounded-2xl border p-6">
+              <ProductGallery
+                images={media.images}
+                productName={product.title}
+                lightboxIndex={media.index}
+                onOpenLightbox={media.openAt}
+              />
+
+              <footer className="border-border flex flex-col gap-4 border-t pt-4">
+                <ProductPrice
+                  basePrice={pricing.basePrice}
+                  finalPrice={pricing.finalPrice}
+                  hasDiscount={pricing.hasDiscount}
+                  discountPercent={pricing.discountPercent}
+                />
+
+                <ProductPurchaseActions
+                  quantity={quantity.quantity}
+                  stock={pricing.stock}
+                  inStock={pricing.inStock}
+                  canAddToCart={pricing.canAddToCart}
+                  justAdded={cart.justAdded}
+                  buttonLabel={cta.buttonLabel}
+                  onIncrement={quantity.increment}
+                  onDecrement={quantity.decrement}
+                  onAddToCart={cart.addToCart}
+                />
+              </footer>
+            </article>
+          </aside>
+        </div>
       </main>
+
+      <ProductMobileStickyBar
+        basePrice={pricing.basePrice}
+        finalPrice={pricing.finalPrice}
+        hasDiscount={pricing.hasDiscount}
+        discountPercent={pricing.discountPercent}
+        canAddToCart={pricing.canAddToCart}
+        justAdded={cart.justAdded}
+        buttonLabel={cta.buttonLabel}
+        onAddToCart={cart.addToCart}
+      />
 
       <RelatedProductsSection
         currentProductId={product.id}

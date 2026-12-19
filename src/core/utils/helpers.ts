@@ -10,6 +10,11 @@ export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 export type Casing = "snake" | "camel";
 
+export interface TransformKeysOptions {
+  /** کلیدهایی که زیرشاخه‌شان نباید تغییر نام (snake/camel) بدهد */
+  preserveSubtreeKeys?: ReadonlySet<string>;
+}
+
 const toCamelCase = (str: string) =>
   str.replace(/_+([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 
@@ -25,8 +30,13 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   (Object.getPrototypeOf(v) === Object.prototype ||
     Object.getPrototypeOf(v) === null);
 
-export function transformKeys<T>(input: T, mode: Casing): T {
+export function transformKeys<T>(
+  input: T,
+  mode: Casing,
+  options?: TransformKeysOptions,
+): T {
   const convert = mode === "snake" ? toSnakeCase : toCamelCase;
+  const preserved = options?.preserveSubtreeKeys;
 
   // FormData: فقط کلیدها تبدیل می‌شوند؛ مقادیر (File/Blob/string) دست‌نخورده.
   if (input instanceof FormData) {
@@ -46,18 +56,35 @@ export function transformKeys<T>(input: T, mode: Casing): T {
     return out as unknown as T;
   }
 
-  const walk = (value: unknown): unknown => {
-    if (Array.isArray(value)) return value.map(walk);
+  const walk = (value: unknown, freezeChildren: boolean): unknown => {
+    if (Array.isArray(value)) {
+      return value.map((item) => walk(item, freezeChildren));
+    }
     if (!isPlainObject(value)) return value;
 
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value)) {
-      out[convert(k)] = walk(v);
+      const nextKey = freezeChildren ? k : convert(k);
+      const shouldFreezeChildren =
+        freezeChildren ||
+        Boolean(
+          preserved && (preserved.has(k) || preserveSubtreeKeysHas(preserved, k, nextKey)),
+        );
+
+      out[nextKey] = walk(v, shouldFreezeChildren);
     }
     return out;
   };
 
-  return walk(input) as T;
+  return walk(input, false) as T;
+}
+
+function preserveSubtreeKeysHas(
+  preserved: ReadonlySet<string>,
+  rawKey: string,
+  convertedKey: string,
+): boolean {
+  return preserved.has(rawKey) || preserved.has(convertedKey);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -77,7 +104,7 @@ const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 
 export const toPersianNum = (
   input: string | number | null | undefined,
-  comma = true
+  comma = true,
 ): string => {
   if (isNullOrUndefined(input)) return "";
   const str = String(input ?? "").trim();
@@ -92,23 +119,11 @@ export const toPersianNum = (
 
   return num.toLocaleString("fa-IR", { useGrouping: comma });
 };
+
 /* -------------------------------------------------------------------------- */
 /*                                toFormData                                  */
 /* -------------------------------------------------------------------------- */
 
-/**
- * تبدیل یک آبجکت به FormData برای ارسال به بک‌اند.
- *
- * @param values - آبجکت ورودی
- * @param options.fileKeys - کلیدهایی که به عنوان فایل append می‌شوند (تکرارشونده)
- * @param options.jsonKeys - کلیدهایی که به صورت JSON stringify می‌شوند
- *
- * @example
- * const fd = toFormData(values, {
- *   fileKeys: ["images"],
- *   jsonKeys: ["attributeList"],
- * });
- */
 export function toFormData(
   values: Record<string, unknown>,
   options?: {
@@ -128,7 +143,6 @@ export function toFormData(
       continue;
     }
 
-    // ۱) فایل‌ها
     if (fileKeys.includes(key)) {
       const files = Array.isArray(value) ? value : [value];
 
@@ -143,13 +157,11 @@ export function toFormData(
       continue;
     }
 
-    // ۲) فیلدهای JSON
     if (jsonKeys.includes(key)) {
       fd.append(key, JSON.stringify(value));
       continue;
     }
 
-    // ۳) آرایه‌ی مقادیر ساده
     if (Array.isArray(value)) {
       for (const v of value) {
         fd.append(key, String(v));
@@ -157,7 +169,6 @@ export function toFormData(
       continue;
     }
 
-    // ۴) مقادیر ساده
     fd.append(key, String(value));
   }
 
@@ -184,7 +195,7 @@ export const digitsArToEn = (input: string): string =>
 
 // ----Phone---
 export function formatPhone(value: string | null | undefined): string {
-  if (isNullOrUndefined(value)) return ''
+  if (isNullOrUndefined(value)) return "";
   const en = digitsArToEn(digitsFaToEn(String(value ?? "")));
   const digits = en.replace(/\D/g, "");
 
@@ -197,4 +208,3 @@ export function formatPhone(value: string | null | undefined): string {
 
 // ----
 export const isFile = (input: unknown): input is File => input instanceof File;
-

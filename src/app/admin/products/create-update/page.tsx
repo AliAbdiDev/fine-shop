@@ -12,6 +12,7 @@ import {
   PageTitle,
 } from "@/core/components/custom/layout/Page";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
+import { productSchema } from "@/core/contracts/product";
 import { ProductAttributesSection } from "@/core/features/admin/products/product-attributes-section/ProductAttributesSection";
 import { ProductColorsSection } from "@/core/features/admin/products/product-colors-section/ProductColorsSection";
 import { ProductVariantsSection } from "@/core/features/admin/products/product-variants-section/components/ProductVariantsSection";
@@ -22,22 +23,22 @@ import {
   useProductPageParams,
   useProductSubmit,
 } from "@/core/features/admin/products/useProductPageHooks";
-import { productSchema } from "@/core/features/admin/shared/product-schema";
 import { useBreadcrumbLabel } from "@/core/states/breadcrumb";
 
 export default function ProductPage() {
   const { editMode, id } = useProductPageParams();
 
-  const { categoriesSelect, getProduct, productData } = useProductData({
-    editMode,
-    id,
-  });
+  const { categoriesSelect, getProduct, productData, colorsData } =
+    useProductData({
+      editMode,
+      id,
+    });
 
   const title = editMode ? "ویرایش محصول" : "ایجاد محصول";
 
   const defaultValues = useMemo(
-    () => buildDefaultValues(productData),
-    [productData],
+    () => buildDefaultValues(productData, colorsData),
+    [productData, colorsData],
   );
   const { handleSubmit, isSubmitting } = useProductSubmit({ editMode, id });
 
@@ -45,7 +46,7 @@ export default function ProductPage() {
 
   return (
     <Page isLoading={editMode && id !== null && getProduct.isPending}>
-      <PageHeader forwardBack>
+      <PageHeader goBack>
         <PageHeading>
           <PageTitle>{title}</PageTitle>
           <PageDescription>

@@ -48,6 +48,7 @@ export function AttributeSelectorBar({
   onSelectValues,
   onAdd,
 }: AttributeSelectorBarProps) {
+  console.log("🚀 ~ AttributeSelectorBar ~ selectedKey:", selectedKey);
   const anchor = useComboboxAnchor();
   const selectedAttrGroup = attributesData.find(
     (item) => item.key === selectedKey,

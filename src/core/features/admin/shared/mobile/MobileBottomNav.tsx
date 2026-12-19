@@ -18,30 +18,32 @@ import {
 
 import { DrawerDialog } from "@/core/components/custom/modal-drawer/DrawerDialog";
 import { ROUTES } from "@/core/constants/misc";
+import { useSpringIndicator } from "@/core/hooks/useSpringIndicator";
 import { cn } from "@/core/utils/helpers";
 
-interface NavItem {
-  label: string;
+type NavItem = {
   href: Route;
   icon: React.ComponentType<{ className?: string }>;
   matchExact?: boolean;
-}
+};
 
 const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
-    label: "محصولات",
     href: ROUTES.PRODUCTS,
     icon: PackageIcon,
     matchExact: true,
   },
   {
-    label: "افزودن",
-    href: ROUTES.PRODUCTS_CREATE_UPDATE,
-    icon: PackagePlusIcon,
+    href: ROUTES.USERS,
+    icon: UsersIcon,
+  },
+  {
+    href: ROUTES.PANEL_PROFILE,
+    icon: UserRoundIcon,
   },
 ];
 
-const DRAWER_NAV_ITEMS: NavItem[] = [
+const DRAWER_NAV_ITEMS: (NavItem & { label: string })[] = [
   {
     label: "محصولات",
     href: ROUTES.PRODUCTS,
@@ -52,16 +54,6 @@ const DRAWER_NAV_ITEMS: NavItem[] = [
     label: "افزودن محصول",
     href: ROUTES.PRODUCTS_CREATE_UPDATE,
     icon: PackagePlusIcon,
-  },
-  {
-    label: "کاربران",
-    href: ROUTES.USERS,
-    icon: UsersIcon,
-  },
-  {
-    label: "پروفایل من",
-    href: ROUTES.PANEL_PROFILE,
-    icon: UserRoundIcon,
   },
   {
     label: "رفتن به فروشگاه",
@@ -85,9 +77,24 @@ export function MobileBottomNav() {
   const [openAtPathname, setOpenAtPathname] = useState<string | null>(null);
   const menuOpen = openAtPathname === pathname;
 
-  const isDrawerRouteActive =
-    pathname.startsWith(ROUTES.USERS) ||
-    pathname.startsWith(ROUTES.PANEL_PROFILE);
+  const isDrawerRouteActive = DRAWER_NAV_ITEMS.some(
+    (item) =>
+      !PRIMARY_NAV_ITEMS.some((primary) => primary.href === item.href) &&
+      isRouteActive(pathname, item),
+  );
+
+  const {
+    containerRef: listRef,
+    activeIndex: resolvedActiveIndex,
+    isReady,
+    indicatorProps,
+  } = useSpringIndicator<HTMLUListElement>({
+    activeStates: PRIMARY_NAV_ITEMS.map(
+      (item) => !menuOpen && isRouteActive(pathname, item),
+    ),
+    fallbackIndex:
+      menuOpen || isDrawerRouteActive ? PRIMARY_NAV_ITEMS.length : -1,
+  });
 
   return (
     <>
@@ -95,9 +102,22 @@ export function MobileBottomNav() {
         aria-label="ناوبری پنل فروشنده"
         className="pointer-events-none fixed inset-x-0 bottom-2.5 z-30 flex justify-center px-3"
       >
-        <ul className="border-border bg-background/95 pointer-events-auto flex w-fit max-w-lg justify-between gap-1 rounded-2xl border p-1.5 shadow-lg backdrop-blur-md *:w-23">
-          {PRIMARY_NAV_ITEMS.map((item) => {
-            const isActive = isRouteActive(pathname, item);
+        <ul
+          ref={listRef}
+          className="border-border bg-background/95 recessed pointer-events-auto relative flex w-fit max-w-lg justify-between gap-1 rounded-3xl border px-2 py-px shadow-lg backdrop-blur-md [&>li]:relative [&>li]:z-10 [&>li]:max-w-23 [&>li]:min-w-17"
+        >
+          {isReady && (
+            <div
+              {...indicatorProps}
+              className={cn(
+                "bg-primary/10 pointer-events-none absolute inset-y-1.5 left-0 rounded-xl",
+                indicatorProps.className,
+              )}
+            />
+          )}
+
+          {PRIMARY_NAV_ITEMS.map((item, index) => {
+            const isActive = resolvedActiveIndex === index;
             const Icon = item.icon;
 
             return (
@@ -105,14 +125,13 @@ export function MobileBottomNav() {
                 <Link
                   href={item.href}
                   className={cn(
-                    "flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl py-0.5 text-[10px] transition-colors",
+                    "flex min-h-13 flex-col items-center justify-center gap-1 rounded-xl transition-colors duration-200",
                     isActive
-                      ? "bg-primary/10 text-primary"
+                      ? "text-primary"
                       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   )}
                 >
-                  <Icon className="size-4.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{item.label}</span>
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
                 </Link>
               </li>
             );
@@ -125,14 +144,13 @@ export function MobileBottomNav() {
               aria-expanded={menuOpen}
               onClick={() => setOpenAtPathname(pathname)}
               className={cn(
-                "flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-xl py-0.5 text-[10px] transition-colors",
-                isDrawerRouteActive || menuOpen
-                  ? "bg-primary/10 text-primary"
+                "flex min-h-13 w-full flex-col items-center justify-center gap-1 rounded-xl transition-colors duration-200",
+                resolvedActiveIndex === PRIMARY_NAV_ITEMS.length
+                  ? "text-primary"
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               )}
             >
-              <MenuIcon className="size-4.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">منو</span>
+              <MenuIcon className="size-5 shrink-0" aria-hidden="true" />
             </button>
           </li>
         </ul>

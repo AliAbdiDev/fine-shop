@@ -90,13 +90,13 @@ function Page({ className, isLoading = false, children, ...props }: PageProps) {
    PageHeader
    ===================================================== */
 type PageHeaderProps = React.ComponentProps<"header"> & {
-  forwardBack?: boolean;
+  goBack?: boolean;
 };
 
 function PageHeader({
   className,
   children,
-  forwardBack = false,
+  goBack = false,
   ...props
 }: PageHeaderProps) {
   const router = useRouter();
@@ -112,7 +112,7 @@ function PageHeader({
       <div className="mb-6 flex flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {children}
       </div>
-      {forwardBack && (
+      {goBack && (
         <Button
           type="button"
           size={"icon-lg"}

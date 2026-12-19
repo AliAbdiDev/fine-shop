@@ -1,12 +1,12 @@
 import { createSelectorHooks } from "auto-zustand-selectors-hook";
 import { create } from "zustand";
 
+import { type ProductFormValues } from "@/core/contracts/product";
 import { type EntityId, type ProductColor } from "@/core/types/entities.types";
 
 import {
   type AttributeDefinition,
   EMPTY_DRAFT_VARIANT,
-  type ProductTypeSchema,
   validateDraftVariant,
   type VariantItemInput,
   type VariantRowErrors,
@@ -28,12 +28,12 @@ type VariantsValidationStore = {
   draftErrors: VariantRowErrors;
   showDraftErrors: boolean;
   validate: (
-    variants: ProductTypeSchema["variants"],
+    variants: ProductFormValues["variants"],
     attributeList: AttributeDefinition[],
     colorList: ProductColor[],
   ) => boolean;
   validateDraft: (
-    committedVariants: ProductTypeSchema["variants"],
+    committedVariants: ProductFormValues["variants"],
     attributeList: AttributeDefinition[],
     colorList: ProductColor[],
   ) => boolean;

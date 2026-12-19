@@ -369,14 +369,30 @@ function FormContainer<TSchema extends FormSchema>({
   form,
   onSubmit,
   onInvalid,
+  hasSchema = false,
   disableWhileSubmitting = true,
   warnOnUnsavedChanges = false,
   className,
   children,
   ...props
-}: FormSharedProps<TSchema> & { form: FormApi<TSchema> }) {
+}: FormSharedProps<TSchema> & { form: FormApi<TSchema>; hasSchema?: boolean }) {
   const { isSubmitting, isDirty } = form.formState;
+
   const content = typeof children === "function" ? children(form) : children;
+
+  const handleInvalid: SubmitErrorHandler<SchemaInput<TSchema>> = (
+    errors,
+    event,
+  ) => {
+    // Log validation errors in development when a Zod schema is present
+    if (process.env.NODE_ENV === "development" && hasSchema) {
+      console.error(
+        "[SmartForm] Form submission blocked by validation errors:",
+        errors,
+      );
+    }
+    onInvalid?.(errors, event);
+  };
 
   return (
     <FormProvider {...form}>
@@ -384,7 +400,7 @@ function FormContainer<TSchema extends FormSchema>({
         noValidate
         data-slot="form"
         data-submitting={isSubmitting || null}
-        onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+        onSubmit={form.handleSubmit(onSubmit, handleInvalid)}
         className={cn("w-full", className)}
         {...props}
       >
@@ -433,7 +449,13 @@ function FormInner<TSchema extends FormSchema>({
     >,
   });
 
-  return <FormContainer<TSchema> form={form} {...shared} />;
+  return (
+    <FormContainer<TSchema>
+      form={form}
+      hasSchema={Boolean(schema)}
+      {...shared}
+    />
+  );
 }
 
 function Form<TSchema extends FormSchema>({
@@ -444,7 +466,13 @@ function Form<TSchema extends FormSchema>({
   ...shared
 }: FormProps<TSchema>) {
   if (form) {
-    return <FormContainer<TSchema> form={form} {...shared} />;
+    return (
+      <FormContainer<TSchema>
+        form={form}
+        hasSchema={Boolean(schema)}
+        {...shared}
+      />
+    );
   }
 
   return (

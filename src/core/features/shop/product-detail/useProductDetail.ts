@@ -3,13 +3,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { type ProductDetailResponse } from "@/core/contracts/product";
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
 import { useCart } from "@/core/states/cart";
-import type {
-    EntityId,
-    ProductListItem,
-    ProductVariant,
-} from "@/core/types/entities.types";
+import type { EntityId } from "@/core/types/entities.types";
 import { showAddToCartToast } from "@/core/utils/cart-toast";
 import { isFile } from "@/core/utils/helpers";
 
@@ -43,8 +40,8 @@ function useResetOnChange<T>(key: T, reset: () => void) {
 /* useVariantSelection                                                */
 /* ================================================================== */
 type UseVariantSelectionArgs = {
-    variants?: ProductVariant[];
-    attributeList?: ProductListItem["attributeList"];
+    variants?: ProductDetailResponse["variants"];
+    attributeList?: ProductDetailResponse["attributeList"];
 };
 
 function useVariantSelection({ variants, attributeList }: UseVariantSelectionArgs) {
@@ -128,8 +125,8 @@ function useLightbox() {
 /* useAddToCartAction                                                 */
 /* ================================================================== */
 type UseAddToCartActionArgs = {
-    product: ProductListItem;
-    purchaseVariant: ProductVariant | null;
+    product: ProductDetailResponse;
+    purchaseVariant: ProductDetailResponse["variants"][number] | null;
     selectedAttrs: Record<string, string>;
     quantity: number;
     pricing: VariantPricing;
@@ -214,7 +211,7 @@ function useAddToCartAction({
 /* useProductDetail (composition)                                     */
 /* ================================================================== */
 export type UseProductDetailOptions = {
-    product: ProductListItem;
+    product: ProductDetailResponse;
     onAddToCart?: UseAddToCartActionArgs["onAddToCart"];
 };
 

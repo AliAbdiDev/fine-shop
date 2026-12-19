@@ -55,7 +55,7 @@ export function ProductFields({
 
       <CardContent className="flex flex-col gap-6">
         <FormGrid>
-          <FormField name="name" label="نام محصول">
+          <FormField name="title" label="نام محصول">
             {({ field }) => (
               <Input
                 {...field}

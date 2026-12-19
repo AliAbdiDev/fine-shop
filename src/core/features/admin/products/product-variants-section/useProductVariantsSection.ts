@@ -6,6 +6,7 @@ import { useFieldArray, useWatch } from "react-hook-form";
 
 import { notify } from "@/core/components/custom/notify";
 import { useFormApi } from "@/core/components/custom/SmartForm";
+import { type productSchema } from "@/core/contracts/product";
 import {
   buildVariantFromDraft,
   DUPLICATE_VARIANT_ERROR,
@@ -17,7 +18,6 @@ import {
   useVariantsValidationSelector,
   useVariantsValidationStore,
 } from "@/core/features/admin/products/product-variants-section/variants-validation-store";
-import { type productSchema } from "@/core/features/admin/shared/product-schema";
 
 /**
  * Encapsulates draft input state, committed field-array rows, live Zustand validation,

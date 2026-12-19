@@ -39,7 +39,7 @@ function DesktopProfileView() {
 
   return (
     <Page isLoading={!userInfoIsHydrated}>
-      <PageHeader forwardBack>
+      <PageHeader goBack>
         <PageHeading>
           <PageTitle>پروفایل من</PageTitle>
           <PageDescription>

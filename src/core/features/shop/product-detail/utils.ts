@@ -1,8 +1,8 @@
+import type { ProductVariantResponse } from "@/core/contracts/product";
 import type {
     EntityId,
     ProductAttributeValue,
     ProductListItem,
-    ProductVariant,
 } from "@/core/types/entities.types";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 
@@ -24,15 +24,15 @@ export type VariantPricing = {
 
 /* ------------------------- variant ------------------------- */
 export function pickDefaultVariant(
-    variants?: ProductVariant[],
-): ProductVariant | null {
+    variants?: ProductVariantResponse[],
+): ProductVariantResponse | null {
     return variants?.find((v) => v.stock > 0) ?? variants?.[0] ?? null;
 }
 
 export function findVariantByAttributes(
-    variants: ProductVariant[] | undefined,
+    variants: ProductVariantResponse[] | undefined,
     selected: Record<string, string>,
-): ProductVariant | null {
+): ProductVariantResponse | null {
     if (!variants?.length) return null;
     return (
         variants.find((v) =>
@@ -74,7 +74,7 @@ export function normalizeProductImages(
 
 /* ------------------------- pricing ------------------------- */
 export function computeVariantPricing(
-    variant: ProductVariant | null,
+    variant: ProductVariantResponse | null,
 ): VariantPricing {
     const basePrice = variant?.basePrice ?? null;
     const discountedPrice = variant?.discountedPrice ?? null;
@@ -105,7 +105,7 @@ export function computeVariantPricing(
 /* ------------------------- cart ------------------------- */
 export function buildCartItemId(
     productId: EntityId,
-    variant: ProductVariant | null,
+    variant: ProductVariantResponse | null,
     selectedAttrs: Record<string, string>,
 ): string {
     if (variant) return `${productId}-v${variant.id}`;

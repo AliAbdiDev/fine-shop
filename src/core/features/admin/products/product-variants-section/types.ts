@@ -1,8 +1,8 @@
 import { type Control, type UseFieldArrayReturn } from "react-hook-form";
 
+import { type ProductFormValues } from "@/core/contracts/product";
 import {
   type AttributeDefinition,
-  type ProductTypeSchema,
   type VariantItemInput,
   type VariantRowErrors,
 } from "@/core/features/admin/products/product-variants-section/variant-utils";
@@ -10,7 +10,6 @@ import { type ProductColor } from "@/core/types/entities.types";
 
 export type {
   AttributeDefinition,
-  ProductTypeSchema as ProductFormValues,
   VariantItemInput,
   VariantRowErrors,
 };
@@ -24,9 +23,9 @@ export type AttributeTagOption = {
 };
 
 export type VariantsListProps = {
-  control: Control<ProductTypeSchema>;
-  fields: UseFieldArrayReturn<ProductTypeSchema, "variants">["fields"];
-  watchedVariants: ProductTypeSchema["variants"];
+  control: Control<ProductFormValues>;
+  fields: UseFieldArrayReturn<ProductFormValues, "variants">["fields"];
+  watchedVariants: ProductFormValues["variants"];
   rowErrors: Record<number, VariantRowErrors>;
   attributeList: AttributeDefinition[];
   colorList: ProductColor[];
