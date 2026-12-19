@@ -1,12 +1,17 @@
 import { useCallback } from "react";
 
-import { useRouter } from "next/navigation";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
-import { isEmptyString, isPositiveNumber, isUndefined } from "@sindresorhus/is";
+import { isNull, isPositiveNumber, isUndefined } from "@sindresorhus/is";
 
 import { notify } from "@/core/components/custom/notify";
 import { ROUTES } from "@/core/constants/misc";
+import {
+  mapProductDetailToForm,
+  mapProductFormToCreatePayload,
+  mapProductFormToUpdatePayload,
+  type ProductFormValues,
+} from "@/core/contracts/product";
 import {
   buildVariantFromDraft,
   hasDraftVariantInput,
@@ -14,26 +19,16 @@ import {
 import { useVariantsValidationStore } from "@/core/features/admin/products/product-variants-section/variants-validation-store";
 import { useCategoriesInfiniteSelect } from "@/core/services/domains/categories/categories-queries";
 import {
+  useColors,
   useCreateProduct,
   useEditProduct,
-  useProduct,
+  useProductDetail,
+  useUploadProductImage,
 } from "@/core/services/domains/products/products-queries";
 import {
-  type ProductAttributes,
   type EntityId,
-  type ProductListItem,
+  type ProductAttributes,
 } from "@/core/types/entities.types";
-
-import { type ProductTypeSchema } from "../shared/product-schema";
-
-type ProductVariantPayload = {
-  id?: EntityId;
-  stock: number;
-  base_price: string;
-  discounted_price: string;
-  attributes: Record<string, string>;
-  color?: EntityId;
-};
 
 export function useProductPageParams() {
   const searchParams = useSearchParams();
@@ -53,159 +48,103 @@ export function useProductData({
 }) {
   const categories = useCategoriesInfiniteSelect({ pageSize: 10 });
   const { isFetched: _r, ...categoriesSelect } = categories;
+  const colors = useColors({ enabled: editMode });
 
-  const getProduct = useProduct({
+  const getProduct = useProductDetail({
     id,
-    enabled: editMode && id !== null && categories.isFetched,
+    enabled:
+      editMode && id !== null && categories.isFetched && colors.isFetched,
   });
 
   return {
     categoriesSelect,
     getProduct,
     productData: getProduct.data?.data,
+    colorsData: colors.data?.data,
   };
 }
 
-const CREATE_DEFAULT_VALUES: ProductTypeSchema = {
-  title: "",
-  description: "",
-  category: "",
+const CREATE_DEFAULT_VALUES: Partial<ProductFormValues> = {
   isAvailable: true,
+  attributeList: [],
+  colorList: [],
   variants: [],
 };
 
 export function buildDefaultValues(
   productData: ReturnType<typeof useProductData>["productData"],
-): ProductTypeSchema {
+  colorsData?: ReturnType<typeof useProductData>["colorsData"],
+): Partial<ProductFormValues> {
   if (!productData) return CREATE_DEFAULT_VALUES;
-
-  return {
-    title: productData.title,
-    category: productData.category,
-    description: productData.description,
-    isAvailable: productData.isAvailable,
-
-    variants: productData.variants?.length
-      ? productData.variants.map((variant) => {
-          const basePrice = Number(variant.basePrice ?? 0);
-          const discountedPrice = Number(variant.discountedPrice ?? 0);
-          return {
-            id: variant.id,
-            stock: Number(variant.stock ?? 0),
-            basePrice: Number.isFinite(basePrice) ? basePrice : 0,
-            discountedPrice:
-              Number.isFinite(discountedPrice) && discountedPrice > 0
-                ? discountedPrice
-                : undefined,
-            color: variant.color ?? undefined,
-            attributes: variant.attributes,
-          };
-        })
-      : [
-          {
-            stock: productData.stock ?? "",
-            basePrice: "",
-            discountedPrice: undefined,
-            color: undefined,
-            attributes: {},
-          },
-        ],
-  };
+  return mapProductDetailToForm(productData, { colors: colorsData });
 }
 
-export function buildVariantPayloads(
-  submittedVariants: ProductTypeSchema["variants"],
-  attributes: ProductAttributes,
-): ProductVariantPayload[] {
-  const allowedKeys = new Set(attributes.map((att) => att.key));
+/* ---------------------------------- */
+/*          Variant submission        */
+/* ---------------------------------- */
 
-  return submittedVariants.map((variant) => {
-    const discountNum = Number(variant.discountedPrice);
+const SUBMISSION_ERRORS = {
+  fixErrors: "لطفاً خطاهای بخش ترکیب‌ها و قیمت‌گذاری را برطرف کنید.",
+  incompleteDraft:
+    "ترکیب موجود در ردیف ورود ناقص است؛ ابتدا آن را اصلاح و با دکمه افزودن ثبت کنید.",
+  unaddedDraft:
+    "ترکیب موجود در ردیف ورود هنوز با دکمه افزودن (+) به لیست اضافه نشده است.",
+} as const;
 
-    const cleanAttributes = Object.fromEntries(
-      Object.entries(variant.attributes ?? {}).filter(
-        ([key, val]) => !isEmptyString(val) && allowedKeys.has(key),
-      ),
-    );
+export type VariantSubmissionResult =
+  { variants: NonNullable<ProductFormValues["variants"]> } | { error: string };
 
+function normalizeAttributes(
+  attributes?: ProductAttributes,
+): ProductAttributes {
+  return (attributes ?? []).map((att) => ({
+    ...att,
+    label: att.label ?? att.key,
+  }));
+}
+
+/**
+ * منطق اعتبارسنجی و نرمال‌سازی ترکیب‌ها هنگام submit.
+ * عمداً stateless و بدون hook است تا در هر جایی قابل استفاده باشد.
+ */
+export function resolveVariantSubmission(
+  values: ProductFormValues,
+): VariantSubmissionResult {
+  const attributes = normalizeAttributes(values.attributeList);
+  const colors = values.colorList ?? [];
+  const submitted = values.variants ?? [];
+  const store = useVariantsValidationStore.getState();
+
+  // ۱) هنوز ترکیبی ثبت نشده → ردیف درفت را به‌عنوان اولین ترکیب commit کن.
+  if (submitted.length === 0) {
+    if (!store.validateDraft([], attributes, colors)) {
+      store.markDraftErrorsVisible();
+      return { error: SUBMISSION_ERRORS.fixErrors };
+    }
     return {
-      ...(!isUndefined(variant.id) ? { id: variant.id } : {}),
-      stock: Number(variant.stock ?? 0),
-      base_price: String(Number(variant.basePrice ?? 0)),
-      discounted_price: String(
-        Number.isFinite(discountNum) && discountNum > 0 ? discountNum : 0,
-      ),
-      ...(!isUndefined(variant.color) ? { color: variant.color } : {}),
-      attributes: cleanAttributes,
+      variants: [buildVariantFromDraft(store.draftVariant, attributes)],
     };
-  });
+  }
+
+  if (hasDraftVariantInput(store.draftVariant, attributes)) {
+    if (!store.validateDraft(submitted, attributes, colors)) {
+      store.markDraftErrorsVisible();
+      return { error: SUBMISSION_ERRORS.incompleteDraft };
+    }
+    return { error: SUBMISSION_ERRORS.unaddedDraft };
+  }
+
+  if (!store.validate(submitted, attributes, colors)) {
+    store.markAllErrorsVisible();
+    return { error: SUBMISSION_ERRORS.fixErrors };
+  }
+
+  return { variants: submitted };
 }
 
-export function useVariantSubmission() {
-  return useCallback(
-    (
-      values: ProductListItem,
-    ): { variantPayloads: ProductVariantPayload[] } | { error: string } => {
-      const attributes: ProductAttributes = (values.attributeList ?? []).map(
-        (att) => ({
-          ...att,
-          label: att.label ?? att.key,
-        }),
-      );
-      const colors = values.colorList ?? [];
-
-      const store = useVariantsValidationStore.getState();
-      let submittedVariants = values.variants ?? [];
-
-      if (submittedVariants.length === 0) {
-        const isDraftValid = store.validateDraft([], attributes, colors);
-        if (!isDraftValid) {
-          store.markDraftErrorsVisible();
-          return {
-            error: "لطفاً خطاهای بخش ترکیب‌ها و قیمت‌گذاری را برطرف کنید.",
-          };
-        }
-        submittedVariants = [
-          buildVariantFromDraft(store.draftVariant, attributes),
-        ];
-      } else if (hasDraftVariantInput(store.draftVariant, attributes)) {
-        const isDraftValid = store.validateDraft(
-          submittedVariants,
-          attributes,
-          colors,
-        );
-        if (!isDraftValid) {
-          store.markDraftErrorsVisible();
-          return {
-            error:
-              "ترکیب موجود در ردیف ورود ناقص است؛ ابتدا آن را اصلاح و با دکمه افزودن ثبت کنید.",
-          };
-        }
-        return {
-          error:
-            "ترکیب موجود در ردیف ورود هنوز با دکمه افزودن (+) به لیست اضافه نشده است.",
-        };
-      }
-
-      const isVariantsValid = store.validate(
-        submittedVariants,
-        attributes,
-        colors,
-      );
-      if (!isVariantsValid) {
-        store.markAllErrorsVisible();
-        return {
-          error: "لطفاً خطاهای بخش ترکیب‌ها و قیمت‌گذاری را برطرف کنید.",
-        };
-      }
-
-      return {
-        variantPayloads: buildVariantPayloads(submittedVariants, attributes),
-      };
-    },
-    [],
-  );
-}
+/* ---------------------------------- */
+/*            Product submit          */
+/* ---------------------------------- */
 
 export function useProductSubmit({
   editMode,
@@ -217,38 +156,86 @@ export function useProductSubmit({
   const router = useRouter();
   const create = useCreateProduct();
   const edit = useEditProduct({ id });
-  const buildVariants = useVariantSubmission();
+  const uploadImages = useUploadProductImage();
+
+  const uploadImagesIfNeeded = useCallback(
+    async (targetId: EntityId, images: File[]) => {
+      if (images.length === 0) return;
+
+      const formData = new FormData();
+      for (const file of images) {
+        formData.append("images", file);
+      }
+
+      await uploadImages.mutateAsync({
+        id: targetId,
+        payload: formData,
+      });
+    },
+    [uploadImages],
+  );
 
   const handleSubmit = useCallback(
-    (values: ProductTypeSchema) => {
-      const result = buildVariants(values);
+    async (values: ProductFormValues) => {
+      const result = resolveVariantSubmission(values);
 
       if ("error" in result) {
         notify.error(result.error);
         return;
       }
 
-      const payload = {
-        title: values.title,
-        category: values.category,
-        description: values.description,
-        isAvailable: values.isAvailable,
-        variants: result.variantPayloads,
-      } satisfies ProductTypeSchema;
+      const normalizedValues: ProductFormValues = {
+        ...values,
+        variants: result.variants,
+      };
 
-      const productMethod = editMode ? edit : create;
+      const images = normalizedValues.images ?? [];
 
-      productMethod.mutate(payload, {
-        onSuccess: () => {
+      try {
+        if (editMode) {
+          if (isNull(id)) {
+            notify.error("شناسه محصول برای ویرایش معتبر نیست.");
+            return;
+          }
+
+          const updatePayload = mapProductFormToUpdatePayload(normalizedValues);
+          await edit.mutateAsync({ ...updatePayload, images: [] });
+
+          if (images.length > 0) await uploadImagesIfNeeded(id, images);
+
           router.replace(ROUTES.PRODUCTS);
-        },
-      });
+          return;
+        }
+
+        const createPayload = mapProductFormToCreatePayload(normalizedValues);
+        const createdResponse = await create.mutateAsync({
+          ...createPayload,
+          images: [],
+        });
+        const createdId = createdResponse.data?.id;
+
+        if (isUndefined(createdId) && images.length > 0) {
+          try {
+            await uploadImagesIfNeeded(createdId, images);
+          } catch {
+            notify.error(
+              "محصول ایجاد شد اما آپلود تصاویر ناموفق بود. از بخش ویرایش دوباره تلاش کنید.",
+            );
+            router.replace(`${ROUTES.PRODUCTS}?edit=true&id=${createdId}`);
+            return;
+          }
+        }
+
+        router.replace(ROUTES.PRODUCTS);
+      } catch {
+        /* empty */
+      }
     },
-    [buildVariants, create, edit, editMode, router],
+    [create, edit, editMode, id, router, uploadImagesIfNeeded],
   );
 
   return {
     handleSubmit,
-    isSubmitting: create.isPending || edit.isPending,
+    isSubmitting: create.isPending || edit.isPending || uploadImages.isPending,
   };
 }
