@@ -4,14 +4,14 @@ import { VerticalCard } from "@/core/components/custom/verticalCard";
 import { Badge } from "@/core/components/ui/badge";
 import { Skeleton } from "@/core/components/ui/skeleton";
 import { ROUTES } from "@/core/constants/misc";
-import { type ProductListItem } from "@/core/types/entities.types";
+import { type ProductListItemResponse } from "@/core/contracts/product";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 
 import { AddToCartButton } from "./AddToCartButton";
 
 interface ProductCardProps {
-  product: ProductListItem;
+  product: ProductListItemResponse;
   priority?: boolean;
 }
 

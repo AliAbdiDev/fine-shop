@@ -1,21 +1,22 @@
-import { type ProductAttributeValue, type ProductAttributes } from "@/core/types/entities.types";
-
-
+import {
+  type ProductAttributeResponse,
+  type ProductAttributeValueResponse,
+} from "@/core/contracts/product";
 
 /**
  * Inserts a new attribute or merges unique values into an existing attribute entry.
  */
 export function upsertAttributeItem(
-  current: ProductAttributes,
+  current: ProductAttributeResponse[],
   key: string,
   label: string,
-  values: ProductAttributeValue[],
-): ProductAttributes {
+  values: ProductAttributeValueResponse[],
+): ProductAttributeResponse[] {
   const idx = current.findIndex((att) => att.key === key);
   if (idx < 0) return [...current, { key, label, values }];
 
   const existing = current[idx];
-  const merged = new Map<string, ProductAttributeValue>();
+  const merged = new Map<string, ProductAttributeValueResponse>();
   existing.values.forEach((v) => merged.set(v.value, v));
   values.forEach((v) => merged.set(v.value, v));
 
@@ -28,9 +29,9 @@ export function upsertAttributeItem(
  * Removes an attribute by key from the attribute list.
  */
 export function removeAttributeFromList(
-  current: ProductAttributes,
+  current: ProductAttributeResponse[],
   key: string,
-): ProductAttributes {
+): ProductAttributeResponse[] {
   return current.filter((att) => att.key !== key);
 }
 
@@ -38,10 +39,10 @@ export function removeAttributeFromList(
  * Removes a single value from an attribute and drops the attribute if no values remain.
  */
 export function removeAttributeValueFromList(
-  current: ProductAttributes,
+  current: ProductAttributeResponse[],
   attrKey: string,
   valueToRemove: string,
-): ProductAttributes {
+): ProductAttributeResponse[] {
   return current
     .map((att) =>
       att.key === attrKey

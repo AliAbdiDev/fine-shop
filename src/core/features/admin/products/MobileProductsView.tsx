@@ -16,11 +16,11 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button, ButtonLink } from "@/core/components/ui/button";
 import { Card, CardContent } from "@/core/components/ui/card";
 import { ROUTES } from "@/core/constants/misc";
+import { type ProductListItemResponse } from "@/core/contracts/product";
 import { useAdminProductsList } from "@/core/features/admin/products/useAdminProductsList";
 import { MobileListSkeleton } from "@/core/features/admin/shared/mobile/MobileListSkeleton";
 import { MobilePagination } from "@/core/features/admin/shared/mobile/MobilePagination";
 import { SearchInput } from "@/core/features/admin/shared/SearchInput";
-import { type ProductListItem } from "@/core/types/entities.types";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 import { toPersianNum } from "@/core/utils/helpers";
 
@@ -29,8 +29,8 @@ function MobileProductCard({
   onDeleteRequest,
   isDeleting,
 }: {
-  product: ProductListItem;
-  onDeleteRequest: (product: ProductListItem) => void;
+  product: ProductListItemResponse;
+  onDeleteRequest: (product: ProductListItemResponse) => void;
   isDeleting: boolean;
 }) {
   const hasDiscount =

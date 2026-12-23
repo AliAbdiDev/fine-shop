@@ -3,14 +3,14 @@
 import { Plus } from "lucide-react";
 
 import { Button } from "@/core/components/ui/button";
+import { type ProductListItemResponse } from "@/core/contracts/product";
 import { useCart } from "@/core/states/cart";
-import { type ProductListItem } from "@/core/types/entities.types";
 import { showAddToCartToast } from "@/core/utils/cart-toast";
 import { isFile } from "@/core/utils/helpers";
 
 interface AddToCartButtonProps {
   disabled?: boolean;
-  product?: ProductListItem;
+  product?: ProductListItemResponse;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   showToast?: boolean;
 }

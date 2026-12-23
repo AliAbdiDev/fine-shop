@@ -25,7 +25,7 @@ import {
   useComboboxAnchor,
 } from "@/core/components/ui/combobox";
 import { Field, FieldLabel } from "@/core/components/ui/field";
-import { type ProductColor } from "@/core/types/entities.types";
+import { type ProductColorOption } from "@/core/contracts/product";
 import { cn } from "@/core/utils/helpers";
 
 import { useProductColorsSection } from "./useProductColorsSection";
@@ -68,7 +68,9 @@ export function ProductColorsSection() {
             autoHighlight
             items={colorsData}
             value={currentColors}
-            onValueChange={(next) => handleColorsChange(next as ProductColor[])}
+            onValueChange={(next) =>
+              handleColorsChange(next as ProductColorOption[])
+            }
             itemToStringLabel={(item) => item.label}
             itemToStringValue={(item) => item.value}
             isItemEqualToValue={(a, b) => a.value === b.value}
@@ -82,7 +84,7 @@ export function ProductColorsSection() {
               )}
             >
               <ComboboxValue>
-                {(values: ProductColor[]) => (
+                {(values: ProductColorOption[]) => (
                   <React.Fragment>
                     {values.map((val) => {
                       const locked = isColorLocked(val);

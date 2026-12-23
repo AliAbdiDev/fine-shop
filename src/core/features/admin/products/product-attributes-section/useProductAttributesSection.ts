@@ -8,11 +8,12 @@ import { notify } from "@/core/components/custom/notify";
 import { useFormApi } from "@/core/components/custom/SmartForm";
 import {
   MAX_PRODUCT_ATTRIBUTES,
+  type ProductAttributeResponse,
+  type ProductAttributeValueResponse,
   type ProductFormValues,
   type productSchema,
 } from "@/core/contracts/product";
 import { useAttributes } from "@/core/services/domains/products/products-queries";
-import { type ProductAttributes, type ProductAttributeValue } from "@/core/types/entities.types";
 
 import {
   removeAttributeFromList,
@@ -43,14 +44,14 @@ export function useProductAttributesSection() {
 
   const [selectedKey, setSelectedKey] = React.useState<string | null>(null);
   const [selectedValues, setSelectedValues] = React.useState<
-    ProductAttributeValue[]
+    ProductAttributeValueResponse[]
   >([]);
 
   const watchedAttributes = useWatch({
     control: form.control,
     name: "attributeList",
   });
-  const currentAttributes: ProductAttributes = React.useMemo(
+  const currentAttributes: ProductAttributeResponse[] = React.useMemo(
     () => watchedAttributes ?? [],
     [watchedAttributes],
   );

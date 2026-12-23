@@ -1,8 +1,11 @@
 import { createSelectorHooks } from "auto-zustand-selectors-hook";
 import { create } from "zustand";
 
-import { type ProductFormValues } from "@/core/contracts/product";
-import { type EntityId, type ProductColor } from "@/core/types/entities.types";
+import {
+  type ProductColorOption,
+  type ProductFormValues,
+} from "@/core/contracts/product";
+import { type EntityId } from "@/core/types/entities.types";
 
 import {
   type AttributeDefinition,
@@ -30,12 +33,12 @@ type VariantsValidationStore = {
   validate: (
     variants: ProductFormValues["variants"],
     attributeList: AttributeDefinition[],
-    colorList: ProductColor[],
+    colorList: ProductColorOption[],
   ) => boolean;
   validateDraft: (
     committedVariants: ProductFormValues["variants"],
     attributeList: AttributeDefinition[],
-    colorList: ProductColor[],
+    colorList: ProductColorOption[],
   ) => boolean;
   setDraftField: (
     field: "stock" | "basePrice" | "discountedPrice",

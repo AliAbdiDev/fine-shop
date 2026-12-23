@@ -14,13 +14,13 @@ import {
   TableRow,
 } from "@/core/components/ui/table";
 import {
-  type ProductAttributes,
-  type ProductAttributeValue,
-} from "@/core/types/entities.types";
+  type ProductAttributeResponse,
+  type ProductAttributeValueResponse,
+} from "@/core/contracts/product";
 import { cn } from "@/core/utils/helpers";
 
 type ValueBadgesProps = {
-  values: ProductAttributeValue[];
+  values: ProductAttributeValueResponse[];
   onRemove: (value: string) => void;
   compact?: boolean;
 };
@@ -53,7 +53,7 @@ function ValueBadges({ values, onRemove, compact = false }: ValueBadgesProps) {
 }
 
 type SelectedAttributesListProps = {
-  attributes: ProductAttributes;
+  attributes: ProductAttributeResponse[];
   onRemoveAttribute: (key: string) => void;
   onRemoveValue: (attrKey: string, value: string) => void;
 };

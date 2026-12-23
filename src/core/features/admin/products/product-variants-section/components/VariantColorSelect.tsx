@@ -14,11 +14,12 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "@/core/components/ui/combobox";
-import { type EntityId, type ProductColor } from "@/core/types/entities.types";
+import { type ProductColorOption } from "@/core/contracts/product";
+import { type EntityId } from "@/core/types/entities.types";
 
 type VariantColorSelectProps = {
   id?: string;
-  colorList: ProductColor[];
+  colorList: ProductColorOption[];
   value?: EntityId | null;
   onChange: (next: EntityId | undefined) => void;
   invalid?: boolean;
@@ -50,7 +51,7 @@ export function VariantColorSelect({
       items={colorList}
       value={selected ? [selected] : []}
       onValueChange={(next) => {
-        const arr = next as ProductColor[];
+        const arr = next as ProductColorOption[];
         if (arr.length === 0) {
           onChange(undefined);
         } else {
@@ -67,7 +68,7 @@ export function VariantColorSelect({
         className="min-h-11 w-full md:min-h-10"
       >
         <ComboboxValue>
-          {(values: ProductColor[]) => (
+          {(values: ProductColorOption[]) => (
             <React.Fragment>
               {values.map((val) => (
                 <ComboboxChip

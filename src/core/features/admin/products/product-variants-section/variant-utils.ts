@@ -1,6 +1,9 @@
 
-import { type ProductFormValues } from "@/core/contracts/product";
-import { type EntityId, type ProductColor } from "@/core/types/entities.types";
+import {
+  type ProductColorOption,
+  type ProductFormValues,
+} from "@/core/contracts/product";
+import { type EntityId } from "@/core/types/entities.types";
 
 export type VariantItemInput = ProductFormValues["variants"][number];
 
@@ -74,7 +77,7 @@ function buildAllowedValuesMap(
 }
 
 function buildAllowedColorIds(
-  colorList: ProductColor[],
+  colorList: ProductColorOption[],
 ): Set<EntityId> | undefined {
   if (colorList.length === 0) return undefined;
   const ids = colorList
@@ -230,7 +233,7 @@ export function validateDraftVariant(
   draft: VariantItemInput,
   committedVariants: ProductFormValues["variants"],
   attributeList: AttributeDefinition[],
-  colorList: ProductColor[],
+  colorList: ProductColorOption[],
 ): { errors: VariantRowErrors; isValid: boolean } {
   const hasAttributes = attributeList.length > 0;
   const hasColors = colorList.length > 0;
@@ -266,7 +269,7 @@ export function validateDraftVariant(
 export function validateVariants(
   variants: ProductFormValues["variants"],
   attributeList: AttributeDefinition[],
-  colorList: ProductColor[],
+  colorList: ProductColorOption[],
 ): {
   rootError: string | undefined;
   rowErrors: Record<number, VariantRowErrors>;

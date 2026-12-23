@@ -20,20 +20,20 @@ import {
 } from "@/core/components/ui/combobox";
 import { Field, FieldLabel } from "@/core/components/ui/field";
 import {
-  type ProductAttribute,
-  type ProductAttributeValue,
-} from "@/core/types/entities.types";
+  type ProductAttributeResponse,
+  type ProductAttributeValueResponse,
+} from "@/core/contracts/product";
 import { cn } from "@/core/utils/helpers";
 
 type AttributeSelectorBarProps = {
-  attributesData: ProductAttribute[];
+  attributesData: ProductAttributeResponse[];
   isLoading: boolean;
   selectedKey: string | null;
-  selectedValues: ProductAttributeValue[];
+  selectedValues: ProductAttributeValueResponse[];
   activeAttributeKeys: string[];
   isMaxAttributesReached: boolean;
   onSelectKey: (key: string) => void;
-  onSelectValues: (values: ProductAttributeValue[]) => void;
+  onSelectValues: (values: ProductAttributeValueResponse[]) => void;
   onAdd: () => void;
 };
 
@@ -88,7 +88,7 @@ export function AttributeSelectorBar({
           items={foundValuesByKey}
           value={selectedValues}
           onValueChange={(next) =>
-            onSelectValues(next as ProductAttributeValue[])
+            onSelectValues(next as ProductAttributeValueResponse[])
           }
           itemToStringLabel={(item) => item.label}
           itemToStringValue={(item) => item.value}
@@ -103,7 +103,7 @@ export function AttributeSelectorBar({
             )}
           >
             <ComboboxValue>
-              {(values: ProductAttributeValue[]) => (
+              {(values: ProductAttributeValueResponse[]) => (
                 <React.Fragment>
                   {values.map((val) => (
                     <ComboboxChip
@@ -139,7 +139,7 @@ export function AttributeSelectorBar({
           </ComboboxChips>
           <ComboboxContent anchor={anchor}>
             <ComboboxEmpty>مقداری یافت نشد</ComboboxEmpty>
-            <VirtualizedComboboxList<ProductAttributeValue>
+            <VirtualizedComboboxList<ProductAttributeValueResponse>
               getItemKey={(item) => item.value}
               renderItem={(item) => (
                 <ComboboxItem value={item}>

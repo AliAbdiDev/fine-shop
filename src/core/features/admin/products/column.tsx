@@ -15,12 +15,12 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { TableContentTemp } from "@/core/components/ui/table";
 import { ROUTES } from "@/core/constants/misc";
+import { type ProductListItemResponse } from "@/core/contracts/product";
 import { type useRemoveProduct } from "@/core/services/domains/products/products-queries";
-import { type ProductListItem } from "@/core/types/entities.types";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 import { toPersianNum } from "@/core/utils/helpers";
 
-const helper = columnHelper<ProductListItem>();
+const helper = columnHelper<ProductListItemResponse>();
 
 type RemoveMutation = ReturnType<typeof useRemoveProduct>;
 
@@ -33,7 +33,7 @@ export function ProductActions({
   product,
   remove,
 }: {
-  product: ProductListItem;
+  product: ProductListItemResponse;
   remove: RemoveMutation;
 }) {
   const router = useRouter();

@@ -1,14 +1,12 @@
 import {
+  type ProductAttributeResponse,
+  type ProductColorOption,
   type ProductDetailResponse,
+  type ProductListItemResponse,
   type ProductPayload,
   type UpdateProductPayload,
 } from "@/core/contracts/product";
-import {
-  type ProductColors,
-  type EntityId,
-  type ProductAttributes,
-  type ProductList,
-} from "@/core/types/entities.types";
+import { type EntityId } from "@/core/types/entities.types";
 
 import { type ProductSort } from "./products-types";
 import { api } from "../../configs/api";
@@ -24,7 +22,10 @@ export function fetchProducts(
   params: ListParams | (Omit<ListParams, "page"> & { page?: number }),
   options?: RequestOptions,
 ) {
-  return api.get<ProductList>("/product/", { ...options, params });
+  return api.get<Array<ProductListItemResponse>>("/product/", {
+    ...options,
+    params,
+  });
 }
 
 export function fetchProductsBySort(
@@ -32,7 +33,7 @@ export function fetchProductsBySort(
   pageSize = 6,
   options?: RequestOptions,
 ) {
-  return api.get<ProductList>("/product/", {
+  return api.get<Array<ProductListItemResponse>>("/product/", {
     ...options,
     params: { sort, pageSize },
   });
@@ -53,7 +54,7 @@ export function fetchProductDetailById(id: EntityId, options?: RequestOptions) {
 }
 
 export function fetchProductAttributes(options?: RequestOptions) {
-  return api.get<ProductAttributes>("/product/types/", options);
+  return api.get<Array<ProductAttributeResponse>>("/product/types/", options);
 }
 
 export function createProduct(
@@ -120,5 +121,5 @@ export function deleteProductImage(
 }
 
 export function fetchProductColors(options?: RequestOptions) {
-  return api.get<ProductColors>("/product/color/", options);
+  return api.get<Array<ProductColorOption>>("/product/color/", options);
 }

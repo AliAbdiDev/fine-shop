@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 
+import { type ProductListItemResponse } from "@/core/contracts/product";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
 import {
   useProducts,
   useRemoveProduct,
 } from "@/core/services/domains/products/products-queries";
-import { type ProductListItem } from "@/core/types/entities.types";
 
 type UseAdminProductsListOptions = {
   defaultPageSize?: number;
@@ -25,9 +25,8 @@ export function useAdminProductsList(
   const remove = useRemoveProduct();
 
   const [searchInput, setSearchInput] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState<ProductListItem | null>(
-    null,
-  );
+  const [deleteTarget, setDeleteTarget] =
+    useState<ProductListItemResponse | null>(null);
 
   const search = useDebounce(searchInput.trim(), 300);
 

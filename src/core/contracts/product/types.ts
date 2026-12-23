@@ -14,6 +14,10 @@ export type ProductColorResponse = {
     hex: string;
 };
 
+export type ProductColorOption = ProductColorResponse & {
+    id?: EntityId;
+};
+
 export type ProductAttributeValueResponse = {
     label: string;
     value: string;

@@ -5,9 +5,12 @@ import * as React from "react";
 import { useWatch } from "react-hook-form";
 
 import { useFormApi } from "@/core/components/custom/SmartForm";
-import { type productSchema } from "@/core/contracts/product";
+import {
+    type ProductColorOption,
+    type productSchema,
+} from "@/core/contracts/product";
 import { useColors } from "@/core/services/domains/products/products-queries";
-import { type EntityId, type ProductColor } from "@/core/types/entities.types";
+import { type EntityId } from "@/core/types/entities.types";
 
 type VariantWithColor = { color?: EntityId | null };
 
@@ -38,13 +41,13 @@ export function useProductColorsSection() {
     const colorListError = form.formState.errors.colorList?.message;
 
     const isColorLocked = React.useCallback(
-        (color: ProductColor) =>
+        (color: ProductColorOption) =>
             color.id !== undefined && isColorUsedInVariants(variants, color.id),
         [variants],
     );
 
     const handleColorsChange = React.useCallback(
-        (next: ProductColor[]) => {
+        (next: ProductColorOption[]) => {
             const removed = currentColors.filter(
                 (c) => !next.some((n) => n.value === c.value),
             );

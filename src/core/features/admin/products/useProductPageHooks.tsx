@@ -7,6 +7,7 @@ import { isNull, isPositiveNumber, isUndefined } from "@sindresorhus/is";
 import { notify } from "@/core/components/custom/notify";
 import { ROUTES } from "@/core/constants/misc";
 import {
+  type ProductAttributeResponse,
   productDetailToForm,
   productFormToCreatePayload,
   productFormToUpdatePayload,
@@ -25,10 +26,7 @@ import {
   useProductDetail,
   useUploadProductImage,
 } from "@/core/services/domains/products/products-queries";
-import {
-  type EntityId,
-  type ProductAttributes,
-} from "@/core/types/entities.types";
+import { type EntityId } from "@/core/types/entities.types";
 
 export function useProductPageParams() {
   const searchParams = useSearchParams();
@@ -94,8 +92,8 @@ export type VariantSubmissionResult =
   { variants: NonNullable<ProductFormValues["variants"]> } | { error: string };
 
 function normalizeAttributes(
-  attributes?: ProductAttributes,
-): ProductAttributes {
+  attributes?: ProductAttributeResponse[],
+): ProductAttributeResponse[] {
   return (attributes ?? []).map((att) => ({
     ...att,
     label: att.label ?? att.key,

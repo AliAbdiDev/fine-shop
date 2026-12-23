@@ -88,9 +88,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const { decodedSlug, category } = await getCategoryBySlug(slug);
 
-  if (!category) {
-    notFound();
-  }
+  if (!category) notFound();
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const categoryUrl = `${siteUrl}/shop/category/${encodeURIComponent(decodedSlug)}`;

@@ -25,13 +25,13 @@ import {
   SheetTitle,
 } from "@/core/components/ui/sheet";
 import { ROUTES } from "@/core/constants/misc";
+import { type ProductListItemResponse } from "@/core/contracts/product";
 import {
   ProductCard,
   ProductCardSkeletons,
 } from "@/core/features/shop/shared/card/ProductCard";
 import { useCategories } from "@/core/services/domains/categories/categories-queries";
 import { useInfiniteProducts } from "@/core/services/domains/products/products-queries";
-import { type ProductListItem } from "@/core/types/entities.types";
 
 import {
   FilterSidebar,
@@ -50,7 +50,7 @@ function ProductGrid({
   isPending = false,
   isFetchingNextPage = false,
 }: {
-  products?: ProductListItem[];
+  products?: ProductListItemResponse[];
   isPending?: boolean;
   isFetchingNextPage?: boolean;
 }) {

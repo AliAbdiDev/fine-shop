@@ -1,16 +1,16 @@
-import type { ProductVariantResponse } from "@/core/contracts/product";
 import type {
-    EntityId,
-    ProductAttributeValue,
-    ProductListItem,
-} from "@/core/types/entities.types";
+    ProductAttributeValueResponse,
+    ProductDetailResponse,
+    ProductVariantResponse,
+} from "@/core/contracts/product";
+import type { EntityId } from "@/core/types/entities.types";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 
 export type ProcessedAttribute = {
     key: string;
     label: string;
     isColor: boolean;
-    values: ProductAttributeValue[];
+    values: ProductAttributeValueResponse[];
 };
 
 export type VariantPricing = {
@@ -43,7 +43,7 @@ export function findVariantByAttributes(
 
 /* ------------------------- attributes ------------------------- */
 export function processAttributes(
-    attributeList: ProductListItem["attributeList"] | undefined,
+    attributeList: ProductDetailResponse["attributeList"] | undefined,
 ): ProcessedAttribute[] {
     if (!attributeList) return [];
     return attributeList.map((attr, idx) => {
@@ -60,7 +60,7 @@ export function processAttributes(
 
 /* ------------------------- images ------------------------- */
 export function normalizeProductImages(
-    images: ProductListItem["images"] | undefined,
+    images: ProductDetailResponse["images"] | undefined,
 ): string[] {
     if (!images) return [];
     if (Array.isArray(images)) {

@@ -18,10 +18,6 @@ import "yet-another-react-lightbox/styles.css";
 import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/core/components/ui/radio-group";
-import {
-  COLOR_PALETTE,
-  type ColorNames,
-} from "@/core/constants/product-attribute-colors";
 import { type ProductColorResponse } from "@/core/contracts/product";
 import { cn, toPersianNum } from "@/core/utils/helpers";
 
@@ -358,27 +354,21 @@ export function ProductColors({
         onValueChange={(val) => onSelectColor(String(val))}
         className="flex flex-row flex-wrap gap-2.5"
       >
-        {validColors.map((color) => {
-          const fallbackHex =
-            COLOR_PALETTE[color.value.toLowerCase() as ColorNames]?.mainColor;
-          const swatchHex = color.hex || fallbackHex;
-
-          return (
-            <RadioGroupItem
-              key={color.value}
-              value={color.value}
-              aria-label={color.label || color.value}
-              title={color.label || color.value}
-              className={cn(
-                "border-primary/70 size-7 rounded-full border transition-all",
-                "cursor-pointer hover:scale-105",
-                "data-checked:ring-primary data-checked:ring-offset-background data-checked:ring-2 data-checked:ring-offset-2",
-                "[&_[data-slot=radio-group-indicator]>span]:bg-white [&_[data-slot=radio-group-indicator]>span]:mix-blend-difference",
-              )}
-              style={swatchHex ? { backgroundColor: swatchHex } : undefined}
-            />
-          );
-        })}
+        {validColors.map((color) => (
+          <RadioGroupItem
+            key={color.value}
+            value={color.value}
+            aria-label={color.label || color.value}
+            title={color.label || color.value}
+            className={cn(
+              "border-primary/70 size-7 rounded-full border transition-all",
+              "cursor-pointer hover:scale-105",
+              "data-checked:ring-primary data-checked:ring-offset-background data-checked:ring-2 data-checked:ring-offset-2",
+              "[&_[data-slot=radio-group-indicator]>span]:bg-white [&_[data-slot=radio-group-indicator]>span]:mix-blend-difference",
+            )}
+            style={color.hex ? { backgroundColor: color.hex } : undefined}
+          />
+        ))}
       </RadioGroup>
     </div>
   );
@@ -405,58 +395,24 @@ export function ProductAttributes({
             {attr.label}:
           </span>
 
-          {attr.isColor &&
-          attr.values.some((val) =>
-            Boolean(
-              COLOR_PALETTE[val.value.toLowerCase() as ColorNames]?.mainColor,
-            ),
-          ) ? (
-            <RadioGroup
-              value={selectedAttrs[attr.key] ?? ""}
-              onValueChange={(val) => onSelectAttribute(attr.key, String(val))}
-              className="flex flex-row flex-wrap gap-2.5"
-            >
-              {attr.values.map((val) => {
-                const colorHex =
-                  COLOR_PALETTE[val.value as ColorNames]?.mainColor;
-
-                return (
-                  <RadioGroupItem
-                    key={val.value}
-                    value={val.value}
-                    aria-label={val.label}
-                    title={val.label}
-                    className={cn(
-                      "border-primary/70 size-7 rounded-full border transition-all",
-                      "cursor-pointer hover:scale-105",
-                      "data-checked:ring-primary data-checked:ring-offset-background data-checked:ring-2 data-checked:ring-offset-2",
-                      "[&_[data-slot=radio-group-indicator]>span]:bg-white [&_[data-slot=radio-group-indicator]>span]:mix-blend-difference",
-                    )}
-                    style={{ backgroundColor: colorHex }}
-                  />
-                );
-              })}
-            </RadioGroup>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {attr.values.map((val) => {
-                const selected = selectedAttrs[attr.key] === val.value;
-                return (
-                  <Button
-                    key={val.value}
-                    type="button"
-                    size="sm"
-                    variant={selected ? "default" : "outline"}
-                    onClick={() => onSelectAttribute(attr.key, val.value)}
-                    aria-pressed={selected}
-                    className="min-w-12"
-                  >
-                    {val.label}
-                  </Button>
-                );
-              })}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {attr.values.map((val) => {
+              const selected = selectedAttrs[attr.key] === val.value;
+              return (
+                <Button
+                  key={val.value}
+                  type="button"
+                  size="sm"
+                  variant={selected ? "default" : "outline"}
+                  onClick={() => onSelectAttribute(attr.key, val.value)}
+                  aria-pressed={selected}
+                  className="min-w-12"
+                >
+                  {val.label}
+                </Button>
+              );
+            })}
+          </div>
         </div>
       ))}
     </div>
