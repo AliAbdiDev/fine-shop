@@ -6,12 +6,13 @@ This document is the single source of truth for AI agents (Antigravity) working 
 
 ## 1. Tech Stack Overview
 
-- **Framework**: Next.js 16 (React 19, Turbopack, App Router, Server Actions, Typed Routes, `cacheComponents: true`)
+- **Framework**: Next.js 16 (React 19, Turbopack, App Router, Server Actions, Typed Routes)
 - **Language**: TypeScript 5 (Strict mode enabled, `@/*` pointing to `./src/*`, `@/core` to `./src/core`)
-- **Styling & UI**: Tailwind CSS, `@base-ui/react`, `@radix-ui/react-slot`, `shadcn/ui`, `lucide-react`, `embla-carousel-react`, `date-fns-jalali`
-- **Data Fetching & Caching**: TanStack Query v5, `axios` wrapper, Next.js cache tags (`cacheTag`, `revalidateTag`)
-- **State Management**: Zustand with `auto-zustand-selectors-hook`
-- **Validation**: Zod (schemas located in `src/core/validation-shema.ts`)
+- **Styling & UI**: Tailwind CSS v4, `@base-ui/react`, `@radix-ui/react-slot`, `shadcn/ui`, `lucide-react`, `embla-carousel-react`, `swiper`, `yet-another-react-lightbox`, `sonner`, `recharts`, `date-fns-jalali`
+- **Data Fetching & Caching**: TanStack Query v5 (client-side caching), `axios` wrapped by the custom fetcher layer (`src/core/services/configs/fetcher/`)
+- **State & URL State**: Zustand with `auto-zustand-selectors-hook`, `nuqs` (URL-synced filters/search params)
+- **Forms & Validation**: `react-hook-form`, `@hookform/resolvers`, Zod (`src/core/validation-schema/` for shared schemas, `src/core/contracts/<domain>/schema.ts` for domain form schemas)
+- **Tables & Virtualization**: `@tanstack/react-table`, `@tanstack/react-virtual`
 - **API Mocking**: MSW (Mock Service Worker) initialized in `src/instrumentation.ts` when `NEXT_PUBLIC_API_MOCKING=true`
 - **Package Manager**: pnpm
 
@@ -25,29 +26,31 @@ fine-shop/
 ├── scripts/                    # Shell & maintenance scripts
 ├── src/
 │   ├── app/                    # Next.js App Router routes
-│   │   ├── (shop)/             # Public storefront (home `/`, `/shop`)
-│   │   ├── admin/              # Admin dashboard (`/admin/products`, `/admin/users`, `/admin/profile`)
+│   │   ├── (shop)/             # Public storefront (`/`, `/shop`, `/shop/[slug]`, `/shop/category/[slug]`, `/cart`, `/profile/*`)
+│   │   ├── admin/              # Admin dashboard (`/admin/products`, `/admin/products/create-update`, `/admin/users`, `/admin/profile`)
 │   │   ├── signin/             # Authentication (`/signin`, `/signin/verify`)
 │   │   ├── globals.css         # Tailwind global styles
 │   │   └── layout.tsx          # Root layout with QueryProvider
 │   ├── core/                   # Shared architectural core
-│   │   ├── components/         # UI primitives (`ui/`) & business widgets (`custom/`)
-│   │   ├── constants/          # App constants (`misc.ts`)
-│   │   ├── features/           # Feature-specific components (`admin/`, `shop/`, `signin/`)
-│   │   ├── hooks/              # Reusable React hooks (`useDebounce`, `usePaginationQuery`, etc.)
+│   │   ├── components/         # UI primitives (`ui/`), sidebar/nav shell, & compound widgets (`custom/` incl. `layout/`, `modal-drawer/`, `table/`)
+│   │   ├── constants/          # App constants (`misc.ts` with `ROUTES` & `BREAKPOINTS`, `product-attribute-colors.ts`)
+│   │   ├── contracts/          # Domain API/form contracts (`product/` with `types.ts`, `schema.ts`, `mappers.ts`, `index.ts`)
+│   │   ├── features/           # Fractal feature modules (`admin/`, `shop/`, `signin/`)
+│   │   ├── hooks/              # Reusable React hooks (`use-mobile`, `useDebounce`, `useHashBackCloset`, `usePaginationQuery`, `useSpringIndicator`, `useUpload`)
 │   │   ├── mocks/              # MSW handlers, schema, and server sync scripts
 │   │   ├── services/           # Network & data access layer (domain co-located)
-│   │   │   ├── configs/        # `api.ts`, ofetch fetcher, QueryClient setup
+│   │   │   ├── configs/        # `api.ts` (`axiosInstance`), custom `fetcher/`, TanStack `query/` setup
 │   │   │   ├── domains/        # Vertical domain modules (`products/`, `categories/`, `auth/`, `profile/`, `users/`)
-│   │   │   ├── shared/         # Cross-domain primitives (`keys.ts`, `cache-tags.ts`, `revalidate-actions.ts`, `cookies.ts`)
+│   │   │   ├── shared/         # Cross-domain primitives (`keys.ts`, `cookies.ts`)
 │   │   │   └── error-messages.ts # Backend/internal error codes and messages
-│   │   ├── states/             # Zustand stores (`auth.tsx`, `breadcrumb.ts`, etc.)
+│   │   ├── states/             # Global Zustand stores (`auth.tsx`, `breadcrumb.ts`, `cart.ts`)
 │   │   ├── types/              # Domain entities (`entities.types.ts`) & shared types
-│   │   ├── utils/              # Pure utilities (`helpers.ts`, `jalali.ts`, cookies, proxy modules)
-│   │   └── validation-shema.ts # Zod validation schemas
+│   │   ├── utils/              # Pure utilities (`helpers.ts`, `calculate.ts`, `form-data.ts`, `jalali.ts`, `routeBuilder.ts`, `cart-toast.tsx`, `cookie/`, `proxy-modules/`)
+│   │   └── validation-schema/  # Shared Zod schemas (`address.ts`, `misc.ts`, `user.ts`)
 │   ├── instrumentation.ts      # Server-side runtime instrumentation (MSW setup)
 │   └── proxy.ts                # Next.js route proxy / auth middleware
 ├── components.json             # Shadcn configuration
+├── eslint.config.mjs           # ESLint rules, import order & architectural boundaries
 ├── next.config.ts              # Next.js configuration
 ├── package.json                # Project dependencies and npm scripts
 └── tsconfig.json               # Path aliases and TS options
@@ -57,43 +60,64 @@ fine-shop/
 
 ## 3. Core Architectural Patterns
 
-### A. Two-Shape API Layer (Contract vs. Client)
+### A. Two-Shape API Layer (Contract vs. Client) & Key Casing
 To prevent backend response changes from breaking UI components, this codebase enforces strict decoupling:
 1. **Contract Layer** (`src/core/services/configs/fetcher/types/contract.types.ts`):
    - Represents the raw JSON envelope returned by the backend.
 2. **Client Layer** (`src/core/services/configs/fetcher/types/client.types.ts`):
    - Represents the clean domain entity consumed by the frontend.
 3. **Adapter** (`src/core/services/configs/fetcher/adapters.ts`):
-   - Single boundary function `contractToClient` unwraps the backend envelope. Callers never see or depend on the contract envelope directly.
+   - Single boundary functions `contractToClient` (envelope unwrapping) and `errorToClient` (error detail normalization). Callers never see or depend on the contract envelope directly.
 4. **API Client** (`src/core/services/configs/api.ts`):
-   - Use `api.get`, `api.post`, etc. Always unwrap results using `unwrap(res)` in mutations/queries.
+   - Built on `axios` (`paramsSerializer: { indexes: null }`, automatic `Authorization: Bearer` header, `Content-Type` removal for `FormData`).
+   - Interceptors automatically run `transformKeys` (`src/core/utils/helpers.ts`): outgoing `data`/`params` (`object`, `array`, `FormData`, `URLSearchParams`) convert to `snake_case`, and incoming `2xx` responses convert to `camelCase`.
+   - Use `skipTransform: true` to disable casing conversion for a request, or `preserveTransformKeys` (e.g. `["attributes"]` in `products-api.ts`) to keep dynamic subtree keys untouched.
+   - Methods never throw; in client `*-queries.ts` hooks always unwrap with `unwrap(res)` (throws `ApiClientError`), whereas in Server Actions and RSC loaders check `res.ok` directly.
+   - Global error toast notifications in `src/core/services/configs/query/queryClient.ts` are handled in `mutationCache` only (not `queryCache`).
 
 ### B. Domain Co-location, Query Keys & Cache Invalidation
 - Organize API domains vertically under `src/core/services/domains/<domain>/` using explicit runtime suffixes instead of `client/` vs `server/` folders or mixed `index.ts` barrels:
   - `<domain>-types.ts` — pure TypeScript types (runtime-agnostic)
-  - `<domain>-keys.ts` — TanStack Query keys via `createKeys` (`src/core/services/shared/keys.ts`) and domain cache tag constants
-  - `<domain>-api.ts` — pure `api.*` transport functions shared by both client hooks and server caches (runtime-agnostic)
+  - `<domain>-keys.ts` — TanStack Query keys via `createKeys` (`src/core/services/shared/keys.ts`)
+  - `<domain>-api.ts` — pure `api.*` transport functions shared by both client hooks and Server Components (runtime-agnostic)
   - `<domain>-queries.ts` (`"use client"`) — TanStack Query hooks consuming `<domain>-api.ts` and `<domain>-keys.ts`
-  - `<domain>-cache.ts` (`"use cache"` + `import "server-only"`) — cached RSC fetchers using `cacheTagWithTags` (`src/core/services/shared/cache-tags.ts`)
   - `<domain>-actions.ts` (`"use server"`) — domain-specific Next.js Server Actions
+- Current domains create only the files they need: `products/` & `categories/` (`api`, `keys`, `queries`, `types`), `users/` (`api`, `keys`, `queries`), `auth/` (`actions`, `types`), and `profile/` (`actions`, `keys`).
+- Auth and profile Server Actions persist the user profile in the `httpOnly` `user-profile` cookie (via `cookieOptions` in `src/core/services/shared/cookies.ts`).
 - Invalidate client queries on mutation success via `queryClient.invalidateQueries({ queryKey: productKeys.lists() })`.
-- Register every Next.js cache tag in the `CacheTag` union inside `src/core/services/shared/cache-tags.ts` and invalidate from client mutations via `revalidateTagWithTags` in `src/core/services/shared/revalidate-actions.ts`.
+- Client-side long-lived caching uses TanStack Query `staleTime: Infinity` (e.g., `useCategories`, `useColors`, and landing product sliders via `useProducts` options).
 - Service runtime boundaries are enforced by ESLint `import/no-restricted-paths` rules in `eslint.config.mjs`.
 
-### C. State Management
-- Zustand stores are wrapped with `createSelectorHooks` (`auto-zustand-selectors-hook`).
-- Use dedicated selector hooks (e.g. `useAuthSelector.useToken()`, `useAuthSelector.useUser()`) to avoid unnecessary re-renders.
+### C. Domain Contracts (`src/core/contracts/<domain>/`)
+- Complex domain forms decouple API payloads/responses from UI form values inside `src/core/contracts/<domain>/` (currently `product/`):
+  - `types.ts` — domain response & request payload types (`ProductDetailResponse`, `ProductListItemResponse`, `ProductPayload`, `UpdateProductPayload`, etc.)
+  - `schema.ts` — Zod form schema & inferred form value type (`productSchema`, `ProductFormValues`)
+  - `mappers.ts` — pure bidirectional mapping functions (`productDetailToForm`, `productFormToCreatePayload`, `productFormToUpdatePayload`)
+  - `index.ts` — barrel re-exporting `types`, `schema`, and `mappers`
+- Shared/generic validation primitives and cross-domain schemas live in `src/core/validation-schema/` (`misc.ts`, `user.ts`, `address.ts`).
 
-### D. Routing & Route Guards
-- Route paths must reference `ROUTES` in `src/core/constants/misc.ts` rather than hardcoded string literals.
+### D. State Management & Responsive UI Patterns
+- Global Zustand stores live in `src/core/states/` (`auth.tsx`, `breadcrumb.ts`, `cart.ts`) and are wrapped with `createSelectorHooks` (`auto-zustand-selectors-hook`). Use dedicated selector hooks (e.g. `useAuthSelector.useToken()`, `useAuthSelector.useUser()`) to avoid unnecessary re-renders.
+- Slice-scoped Zustand stores stay colocated inside their consuming feature module (e.g. `useVariantsValidationStore` in `src/core/features/admin/products/product-variants-section/variants-validation-store.ts`).
+- Responsive rendering centralizes viewport thresholds in `BREAKPOINTS` (`src/core/constants/misc.ts`) with `useIsMobile`:
+  - `ModalDrawer` (`src/core/components/custom/modal-drawer/`) renders `DrawerDialog` below `sm` and `ModalDialog` from `sm` upwards.
+  - `ResponsiveSwitch` (`src/core/components/custom/layout/ResponsiveSwitch.tsx`) mounts only the active mobile or desktop subtree to avoid duplicate form/state mounts.
+- Storefront explore filters are URL-synced with `nuqs` (`filterSearchParams.ts` exports `nuqs/server` loaders separately from client UI entrypoints).
+
+### E. Routing & Route Guards
+- Route paths must reference `ROUTES` (and helpers like `getCategoryRoute`) in `src/core/constants/misc.ts` rather than hardcoded string literals.
 - Request intercepting and role-based redirects are managed centrally in `src/proxy.ts` (NextProxy) and `src/core/utils/proxy-modules/auth.ts`.
 
-### E. Fractal Feature Architecture & Colocation
-- **Fractal Slice Structure (`<feature>/<slice>/` + `shared/`)**: Features (`shop/`, `admin/`, `signin/`) are organized by domain slices rather than top-level technical folders (`components/`, `hooks/`, `states/`). Small single-purpose features (`signin/`) stay flat. Multi-slice features (`shop/`, `admin/`) contain domain slices (`shop-explore/`, `product-detail/`, `products/`, `users/`, etc.) plus an optional `shared/` folder for cross-slice reuse.
+### F. Fractal Feature Architecture & Colocation
+- **Fractal Slice Structure (`<feature>/<slice>/` + `shared/`)**: Features are organized by domain slices rather than top-level technical folders (`components/`, `hooks/`, `states/`):
+  - `shop/`: `landing/`, `shop-explore/`, `product-detail/`, `cart/`, `profile/` + `shared/`
+  - `admin/`: `products/` (sub-modules: `product-attributes-section/`, `product-colors-section/`, `product-variants-section/`), `users/`, `profile/` + `shared/` (incl. `mobile/`)
+  - `signin/`: flat (`SigninForm.tsx`, `OtpForm.tsx`)
 - **Colocation & LCA Hoisting Rule**: Keep UI, hooks (`use*.ts`), stores, utils (`*-utils.ts`), constants (`*Palette.ts`), and schemas (`*SearchParams.ts`) colocated inside their consuming slice. Only hoist a module to `<feature>/shared/` when two or more sibling slices need it, or to `src/core/` when multiple features need it.
 - **Threshold-Based Extraction**: Keep local types, small helpers, and single-consumer sub-components in the consuming file until real size (~250+ lines) or multi-consumer reuse justifies extraction.
-- **Boundary Enforcement (`eslint.config.mjs`)**: Features cannot import from other features; sibling slices within a feature cannot cross-import each other; `<feature>/shared/` cannot import from sibling slices; `*-utils.ts`, `*SearchParams.ts`, `*Palette.ts`, `*-data.ts`, and `use*.ts` must remain pure.
+- **Boundary Enforcement (`eslint.config.mjs`)**: Features cannot import from other features; sibling slices within a feature cannot cross-import each other; `<feature>/shared/` cannot import from sibling slices; `*-utils.ts`, `*SearchParams.ts`, `*Palette.ts`, `*-data.ts`, and `use*.ts` must remain pure. `src/app/**` must import `shop-explore` UI through its `index.ts` entrypoint (keeping `filterSearchParams` available for server metadata).
 - **Server/Client Entrypoints**: Expose client feature entrypoints via `index.ts` and keep `nuqs/server` or server-only exports separate so pages never pull client hooks into server metadata or server code into client bundles.
+- **Import & Type Hygiene (`eslint.config.mjs`)**: Follow `import/order` grouping, `unused-imports/no-unused-imports`, and `@typescript-eslint/consistent-type-imports` (`inline-type-imports`).
 
 ---
 
@@ -101,6 +125,7 @@ To prevent backend response changes from breaking UI components, this codebase e
 
 ```bash
 pnpm dev         # Run development server with Turbopack and typegen
+pnpm typegen     # Generate Next.js route types and run tsc --noEmit
 pnpm check       # Run TypeScript compiler check (tsc --noEmit)
 pnpm lint        # Run ESLint validation
 pnpm full-check  # Run tsc and ESLint together
@@ -121,7 +146,10 @@ pnpm mock-init   # Re-initialize public/mockServiceWorker.js
    - Place generic primitives in `src/core/components/ui/`.
    - Place reusable compound widgets in `src/core/components/custom/`.
    - Place route-specific components in their respective feature or app directory.
-4. **Validation Schemas**:
-   - Centralize validation in `src/core/validation-shema.ts` using Zod.
-5. **No Speculative Dependencies**:
+4. **Validation Schemas & Contracts**:
+   - Place shared/generic Zod schemas in `src/core/validation-schema/` (`misc.ts`, `user.ts`, `address.ts`).
+   - Place domain form schemas, API response/payload types, and bidirectional mappers in `src/core/contracts/<domain>/`.
+5. **Dynamic Key Preservation**:
+   - When an endpoint sends or returns objects with dynamic user/domain keys (e.g., product variant `attributes`), pass `preserveTransformKeys` in `api.*` options so `transformKeys` does not rewrite those keys.
+6. **No Speculative Dependencies**:
    - Do not install new packages unless strictly required and compatible with React 19 / Next.js 16.
