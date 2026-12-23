@@ -30,7 +30,7 @@ export default function Layout({ children }: LayoutProps<"/admin">) {
   return (
     <SidebarProvider>
       <div className="hidden md:block">
-        <AppSidebar data={dataPanel} side="right" />
+        <AppSidebar data={dataPanel} side="right" variant="inset" />
       </div>
 
       <SidebarInset className="flex min-h-dvh w-full flex-col md:h-[calc(100vh-1rem)] md:overflow-hidden">

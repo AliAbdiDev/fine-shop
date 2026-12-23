@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import {
   Page,
   PageContent,
@@ -22,7 +24,6 @@ import { userSchema, type UserTypeSchema } from "@/core/validation-schema/user";
 
 function DesktopProfileView() {
   const defaultValues = useAuthSelector.useUserInfo();
-  console.log("🚀 ~ ProfilePage ~ defaultValues:", defaultValues);
   const setProf = useAuthSelector.useSetUserInfo();
   const userInfoIsHydrated = useAuthSelector.useUserInfoIsHydrated();
 
@@ -31,7 +32,6 @@ function DesktopProfileView() {
     const r = await updateProfile({ data: formData });
 
     if (r?.ok) {
-      console.log("🚀 ~ handleSubmit ~ r.data:", r.data);
       if (r.data) setProf(r.data);
       notify.success();
     } else notify.error(r?.error.code);
@@ -52,6 +52,7 @@ function DesktopProfileView() {
 
       <PageContent>
         <Form
+          key={usePathname()}
           schema={userSchema}
           onSubmit={handleSubmit}
           defaultValues={{
