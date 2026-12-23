@@ -2,9 +2,9 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
 import { CheckIcon, Loader2Icon } from "lucide-react";
 
-import { cn } from "@/core/utils/helpers";
 
 import { Button } from "../ui/button";
 import {

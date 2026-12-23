@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
 
-import { cn } from "@/core/utils/helpers"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn";
+
 import { Button } from "@/core/components/ui/button"
 import { Input } from "@/core/components/ui/input"
 import { Textarea } from "@/core/components/ui/textarea"

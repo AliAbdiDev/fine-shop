@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
 import {
   Building2,
   CheckCircle2,
@@ -43,7 +44,7 @@ import {
 } from "@/core/components/ui/dialog";
 import { Input } from "@/core/components/ui/input";
 import { Textarea } from "@/core/components/ui/textarea";
-import { cn, formatPhone } from "@/core/utils/helpers";
+import { formatPhone } from "@/core/utils/helpers";
 import {
   addressSchema,
   type AddressTypeSchema,

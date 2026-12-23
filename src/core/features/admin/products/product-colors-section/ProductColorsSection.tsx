@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
 import { AlertTriangleIcon } from "lucide-react";
 
 import { ColorSwatchDot } from "@/core/components/custom/ColorSwatchDot";
@@ -26,7 +27,6 @@ import {
 } from "@/core/components/ui/combobox";
 import { Field, FieldLabel } from "@/core/components/ui/field";
 import { type ProductColorOption } from "@/core/contracts/product";
-import { cn } from "@/core/utils/helpers";
 
 import { useProductColorsSection } from "./useProductColorsSection";
 

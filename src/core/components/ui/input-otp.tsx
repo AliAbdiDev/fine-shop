@@ -2,9 +2,9 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
 import { MinusIcon } from "lucide-react";
 
-import { cn } from "@/core/utils/helpers";
 
 /* -------------------------------------------------------------------------- */
 /* patterns                                                                   */

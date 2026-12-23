@@ -5,6 +5,7 @@ import {
   type StockFeatures,
   type RowData,
 } from "@tanstack/react-table";
+import { cn } from "cn";
 import {
   ChevronRight,
   ChevronLeft,
@@ -12,7 +13,7 @@ import {
   ChevronsLeft,
 } from "lucide-react";
 
-import { cn, toPersianNum } from "@/core/utils/helpers";
+import { toPersianNum } from "@/core/utils/helpers";
 
 import {
   Select,

@@ -1,9 +1,9 @@
 import Link from "next/link";
 
+import { cn } from "cn";
 import { Search, Truck } from "lucide-react";
 
 import { Logo } from "@/core/components/custom/Logos";
-import { cn } from "@/core/utils/helpers";
 
 import { ProductCommandDialog } from "./ProductCommandDialog";
 import { SiteHeaderNav } from "./SiteHeaderNav";

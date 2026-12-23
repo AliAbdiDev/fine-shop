@@ -7,6 +7,7 @@ import { type Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { cn } from "cn";
 import {
   MenuIcon,
   PackageIcon,
@@ -19,7 +20,6 @@ import {
 import { DrawerDialog } from "@/core/components/custom/modal-drawer/DrawerDialog";
 import { ROUTES } from "@/core/constants/misc";
 import { useSpringIndicator } from "@/core/hooks/useSpringIndicator";
-import { cn } from "@/core/utils/helpers";
 
 type NavItem = {
   href: Route;

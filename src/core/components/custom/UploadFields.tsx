@@ -4,13 +4,13 @@ import * as React from "react";
 
 import Image from "next/image";
 
+import { cn } from "cn";
 import { Camera, X, RefreshCw, Loader2 } from "lucide-react";
 
 import {
   useImageUpload,
   type UseImageUploadProps,
 } from "@/core/hooks/useUpload";
-import { cn } from "@/core/utils/helpers";
 
 interface ImageUploadProps extends UseImageUploadProps {
   id?: string;

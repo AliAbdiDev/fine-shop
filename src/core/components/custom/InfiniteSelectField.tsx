@@ -2,9 +2,9 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
 import { Loader2Icon } from "lucide-react";
 
-import { cn } from "@/core/utils/helpers";
 
 import {
   Select,

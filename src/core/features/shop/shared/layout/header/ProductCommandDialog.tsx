@@ -6,6 +6,7 @@ import { type Route } from "next";
 
 import Link from "next/link";
 
+import { cn } from "cn";
 import { ArrowRight, Loader2, SearchX } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 
@@ -28,7 +29,6 @@ import { type ProductListItemResponse } from "@/core/contracts/product";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
 import { useInfiniteProducts } from "@/core/services/domains/products/products-queries";
-import { cn } from "@/core/utils/helpers";
 
 export interface ProductCommandDialogProps {
   open?: boolean;

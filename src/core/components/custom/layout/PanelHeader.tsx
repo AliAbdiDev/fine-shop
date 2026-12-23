@@ -1,7 +1,8 @@
 "use client";
 
+import { cn } from "cn";
+
 import { SidebarTrigger } from "@/core/components/ui/sidebar";
-import { cn } from "@/core/utils/helpers";
 
 import { PanelBreadcrumb } from "./PanelBreadcrumb";
 

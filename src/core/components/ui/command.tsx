@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { Command as CommandPrimitive } from "cmdk";
+import { cn } from "cn";
 import { SearchIcon, CheckIcon } from "lucide-react";
 
 import {
@@ -13,7 +14,6 @@ import {
   DialogTitle,
 } from "@/core/components/ui/dialog";
 import { InputGroup, InputGroupAddon } from "@/core/components/ui/input-group";
-import { cn } from "@/core/utils/helpers";
 
 function Command({
   className,

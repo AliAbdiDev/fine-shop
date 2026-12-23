@@ -2,12 +2,12 @@
 
 import { Children, useRef, useState, type ReactNode } from "react";
 
+import { cn } from "cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import { Button } from "@/core/components/ui/button";
-import { cn } from "@/core/utils/helpers";
 
 import type { Swiper as SwiperType } from "swiper";
 

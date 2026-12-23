@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { cn } from "cn";
 import { Search, X } from "lucide-react";
 
 import { ColorSelectGroup } from "@/core/components/custom/ColorSelectGroup";
@@ -18,12 +19,7 @@ import { Input } from "@/core/components/ui/input";
 import { Label } from "@/core/components/ui/label";
 import { ScrollArea } from "@/core/components/ui/scroll-area";
 import { useDebouncedCallback } from "@/core/hooks/useDebounce";
-import {
-  cn,
-  digitsArToEn,
-  digitsFaToEn,
-  toPersianNum,
-} from "@/core/utils/helpers";
+import { digitsArToEn, digitsFaToEn, toPersianNum } from "@/core/utils/helpers";
 
 import { mapColorsToSwatchOptions } from "./colorPalette";
 import { type ArrayFilterKey } from "./filterSearchParams";

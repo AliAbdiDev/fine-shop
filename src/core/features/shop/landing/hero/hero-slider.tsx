@@ -5,11 +5,11 @@ import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { cn } from "cn";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import { Badge } from "@/core/components/ui/badge";
-import { cn } from "@/core/utils/helpers";
 
 import type { Swiper as SwiperClass } from "swiper";
 

@@ -4,9 +4,9 @@ import type { Route } from "next";
 
 import Link from "next/link";
 
+import { cn } from "cn";
 import { ArrowLeft } from "lucide-react";
 
-import { cn } from "@/core/utils/helpers";
 
 interface SectionHeaderProps {
   title: string;

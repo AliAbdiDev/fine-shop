@@ -1,9 +1,9 @@
 "use client";
 
+import { cn } from "cn";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 
 import { Button } from "@/core/components/ui/button";
-import { cn } from "@/core/utils/helpers";
 
 type VariantRowActionButtonProps = {
   action: "add" | "remove";

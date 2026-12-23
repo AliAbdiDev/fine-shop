@@ -4,6 +4,7 @@ import { type Route } from "next";
 
 import Link from "next/link";
 
+import { cn } from "cn";
 import { BadgePercent } from "lucide-react";
 
 import { Button } from "@/core/components/ui/button";
@@ -11,7 +12,6 @@ import { Separator } from "@/core/components/ui/separator";
 import { getCategoryRoute, ROUTES } from "@/core/constants/misc";
 import { useCategories } from "@/core/services/domains/categories/categories-queries";
 import { type Categorys } from "@/core/types/entities.types";
-import { cn } from "@/core/utils/helpers";
 
 import { DesktopAllCategories, MobileAllCategories } from "./AllCategories";
 

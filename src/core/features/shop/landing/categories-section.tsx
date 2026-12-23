@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { cn } from "cn";
+
 import { Card } from "@/core/components/ui/card";
-import { cn, toPersianNum } from "@/core/utils/helpers";
+import { toPersianNum } from "@/core/utils/helpers";
 
 import { SectionHeader } from "../shared/Section";
 

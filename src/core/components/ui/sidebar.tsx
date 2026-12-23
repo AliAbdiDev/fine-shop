@@ -5,6 +5,7 @@ import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 import { PanelLeftIcon } from "lucide-react";
 
 import { Button } from "@/core/components/ui/button";
@@ -24,7 +25,6 @@ import {
   TooltipTrigger,
 } from "@/core/components/ui/tooltip";
 import { useIsMobile } from "@/core/hooks/use-mobile";
-import { cn } from "@/core/utils/helpers";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

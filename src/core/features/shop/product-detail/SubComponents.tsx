@@ -19,7 +19,10 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/core/components/ui/radio-group";
 import { type ProductColorResponse } from "@/core/contracts/product";
-import { cn, toPersianNum } from "@/core/utils/helpers";
+
+import { cn } from "cn";
+
+import { toPersianNum } from "@/core/utils/helpers";
 
 import type { ProcessedAttribute } from "./utils";
 

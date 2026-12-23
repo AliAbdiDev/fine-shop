@@ -4,9 +4,9 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
+import { cn } from "cn";
 import { ArrowLeft } from "lucide-react";
 
-import { cn } from "@/core/utils/helpers";
 
 import { Button } from "../../ui/button";
 

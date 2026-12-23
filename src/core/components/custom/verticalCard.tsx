@@ -5,6 +5,7 @@ import { type Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { cn } from "cn";
 import { ImageIcon } from "lucide-react";
 
 import {
@@ -14,7 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/core/components/ui/card";
-import { cn } from "@/core/utils/helpers";
 
 export interface VerticalCardProps {
   image?: string;

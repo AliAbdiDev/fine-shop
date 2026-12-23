@@ -15,6 +15,7 @@ import {
   type StockFeatures,
   createColumnHelper,
 } from "@tanstack/react-table";
+import { cn } from "cn";
 import { Loader2 } from "lucide-react";
 
 import {
@@ -25,7 +26,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/core/components/ui/table";
-import { cn } from "@/core/utils/helpers";
 
 import { Pagination } from "./Pagination";
 

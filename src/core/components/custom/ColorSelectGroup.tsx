@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/core/utils/helpers";
+import { cn } from "cn";
 
 export type GradientDirection = "to left" | "to right" | "to bottom" | "to top";
 

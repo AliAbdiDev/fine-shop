@@ -1,10 +1,10 @@
 "use client";
 
+import { cn } from "cn";
 import { SearchIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/core/components/ui/button";
 import { Input } from "@/core/components/ui/input";
-import { cn } from "@/core/utils/helpers";
 
 export interface SearchInputProps {
   value: string;

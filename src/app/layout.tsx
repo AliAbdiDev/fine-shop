@@ -1,15 +1,16 @@
 import localFont from "next/font/local";
 
 import "./globals.css";
+import { cn } from "cn";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
+import { AppErrorBoundary } from "@/core/components/custom/AppErrorBoundary";
 import { AppToaster } from "@/core/components/custom/AppToaster";
 import { TooltipProvider } from "@/core/components/ui/tooltip";
 import { MswProvider } from "@/core/mocks/configs/MswProvider";
 import QueryProvider from "@/core/services/configs/query/QueryProvider";
 import { AuthInitializer } from "@/core/states/auth";
 import { getCookieValue } from "@/core/utils/cookie/serverCookie";
-import { cn } from "@/core/utils/helpers";
 
 import { Suspense } from "react";
 
@@ -79,7 +80,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <AuthSeverWrraper />
             </Suspense>
             <QueryProvider>
-              <NuqsAdapter>{children}</NuqsAdapter>
+              <AppErrorBoundary>
+                <NuqsAdapter>{children}</NuqsAdapter>
+              </AppErrorBoundary>
               <Suspense fallback={null}>
                 <AppToaster />
               </Suspense>

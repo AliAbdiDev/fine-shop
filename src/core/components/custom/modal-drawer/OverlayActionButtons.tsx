@@ -2,8 +2,9 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
+
 import { Button } from "@/core/components/ui/button";
-import { cn } from "@/core/utils/helpers";
 
 type OverlayActionButtonsProps = {
   confirmText?: string;

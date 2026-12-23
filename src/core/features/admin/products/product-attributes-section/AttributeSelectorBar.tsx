@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 
 import { SelectField } from "@/core/components/custom/SelectField";
@@ -23,7 +24,6 @@ import {
   type ProductAttributeResponse,
   type ProductAttributeValueResponse,
 } from "@/core/contracts/product";
-import { cn } from "@/core/utils/helpers";
 
 type AttributeSelectorBarProps = {
   attributesData: ProductAttributeResponse[];

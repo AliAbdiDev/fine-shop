@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { Trash2Icon, XIcon } from "lucide-react";
 
 import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
@@ -17,7 +18,6 @@ import {
   type ProductAttributeResponse,
   type ProductAttributeValueResponse,
 } from "@/core/contracts/product";
-import { cn } from "@/core/utils/helpers";
 
 type ValueBadgesProps = {
   values: ProductAttributeValueResponse[];

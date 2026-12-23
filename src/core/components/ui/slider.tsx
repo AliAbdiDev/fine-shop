@@ -1,6 +1,5 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
-
-import { cn } from "@/core/utils/helpers"
+import { cn } from "cn";
 
 function Slider({
   className,

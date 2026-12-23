@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@/core/utils/helpers";
+import { cn } from "cn";
 
 function Card({
   className,

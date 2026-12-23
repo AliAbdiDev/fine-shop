@@ -53,7 +53,7 @@ export function ProductAttributesSection() {
           <Alert className="border-warning/90 bg-warning/10 text-warning-foreground">
             <AlertTriangleIcon aria-hidden="true" />
             <AlertDescription className="text-current">
-              حداکثر ۴ ویژگی داینامیک برای هر محصول مجاز است. اکنون به سقف مجاز
+              حداکثر 20 ویژگی داینامیک برای هر محصول مجاز است. اکنون به سقف مجاز
               رسیده‌اید و برای افزودن ویژگی جدید باید یکی از ویژگی‌های فعلی را
               حذف کنید.
             </AlertDescription>

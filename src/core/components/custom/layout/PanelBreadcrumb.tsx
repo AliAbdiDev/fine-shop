@@ -7,6 +7,8 @@ import { type Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { cn } from "cn";
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -16,7 +18,6 @@ import {
   BreadcrumbSeparator,
 } from "@/core/components/ui/breadcrumb";
 import { useBreadCrumbSelector } from "@/core/states/breadcrumb";
-import { cn } from "@/core/utils/helpers";
 
 function getSegmentLabel(segment: string): string {
   const decoded = decodeURIComponent(segment);

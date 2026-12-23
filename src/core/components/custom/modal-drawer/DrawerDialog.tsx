@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { cn } from "cn";
 import { XIcon } from "lucide-react";
 
 import { Button } from "@/core/components/ui/button";
@@ -16,7 +17,6 @@ import {
   DrawerTrigger,
 } from "@/core/components/ui/drawer";
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
-import { cn } from "@/core/utils/helpers";
 
 import { OverlayActionButtons } from "./OverlayActionButtons";
 import { type BaseOverlayDialogProps } from "./types";

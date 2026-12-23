@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { cn } from "cn";
 import {
   AlertCircle,
   Calendar,
@@ -28,7 +29,7 @@ import {
   CardHeader,
 } from "@/core/components/ui/card";
 import { Separator } from "@/core/components/ui/separator";
-import { cn, toPersianNum } from "@/core/utils/helpers";
+import { toPersianNum } from "@/core/utils/helpers";
 
 import { OfficialInvoiceModal } from "./OfficialInvoiceModal";
 import {

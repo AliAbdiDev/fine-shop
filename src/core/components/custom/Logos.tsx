@@ -1,9 +1,9 @@
 import Image from "next/image";
 
 import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 
 import { BRAND_NAME } from "@/core/constants/misc";
-import { cn } from "@/core/utils/helpers";
 
 export const logoSizeMap = {
   sm: "h-8",
