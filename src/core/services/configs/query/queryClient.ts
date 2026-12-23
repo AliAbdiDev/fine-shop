@@ -2,7 +2,6 @@ import { cache } from "react";
 
 import {
   MutationCache,
-  QueryCache,
   QueryClient,
   environmentManager,
 } from "@tanstack/react-query";
@@ -19,17 +18,6 @@ const makeQueryClient = () =>
         refetchOnWindowFocus: false,
       },
     },
-
-    queryCache: new QueryCache({
-      onError: (error, query) => {
-        const custom = query.meta?.toastMessage?.(error);
-        if (typeof custom === "string") {
-          notify.error(custom);
-          return;
-        }
-        notify.error(error);
-      },
-    }),
 
     mutationCache: new MutationCache({
       onSuccess: (_data, _vars, _ctx, mutation) => {

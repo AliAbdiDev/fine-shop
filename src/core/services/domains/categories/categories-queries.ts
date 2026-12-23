@@ -46,5 +46,6 @@ export function useCategories() {
   return useQuery({
     queryKey: categoryKeys.all(),
     queryFn: async ({ signal }) => unwrap(await fetchAllCategories({ signal })),
+    staleTime: Infinity,
   });
 }

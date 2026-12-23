@@ -88,29 +88,16 @@ const config = [
             // ====================  Services ====================
             {
               target: "./src/core/services/domains/*/*-queries.ts",
-              from: [
-                "./src/core/services/domains/*/*-cache.ts",
-                "./src/core/services/shared/cache-tags.ts",
-                "./src/core/services/shared/cookies.ts",
-              ],
+              from: ["./src/core/services/shared/cookies.ts"],
               message:
-                "Client service queries (*-queries.ts) cannot import server-only cache, tag, or cookie modules.",
-            },
-            {
-              target: "./src/core/services/domains/*/*-cache.ts",
-              from: "./src/core/services/domains/*/*-queries.ts",
-              message:
-                "Server cache modules (*-cache.ts) cannot import client query hooks (*-queries.ts).",
+                "Client service queries (*-queries.ts) cannot import server-only cookie modules.",
             },
             {
               target: "./src/core/services/domains/*/*-api.ts",
               from: [
                 "./src/core/services/domains/*/*-queries.ts",
-                "./src/core/services/domains/*/*-cache.ts",
                 "./src/core/services/domains/*/*-actions.ts",
-                "./src/core/services/shared/cache-tags.ts",
                 "./src/core/services/shared/cookies.ts",
-                "./src/core/services/shared/revalidate-actions.ts",
               ],
               message:
                 "Pure domain API modules (*-api.ts) must stay runtime-agnostic.",
@@ -119,11 +106,8 @@ const config = [
               target: "./src/core/services/domains/*/*-keys.ts",
               from: [
                 "./src/core/services/domains/*/*-queries.ts",
-                "./src/core/services/domains/*/*-cache.ts",
                 "./src/core/services/domains/*/*-actions.ts",
-                "./src/core/services/shared/cache-tags.ts",
                 "./src/core/services/shared/cookies.ts",
-                "./src/core/services/shared/revalidate-actions.ts",
               ],
               message:
                 "Pure domain key modules (*-keys.ts) must stay runtime-agnostic.",
@@ -132,11 +116,8 @@ const config = [
               target: "./src/core/services/domains/*/*-types.ts",
               from: [
                 "./src/core/services/domains/*/*-queries.ts",
-                "./src/core/services/domains/*/*-cache.ts",
                 "./src/core/services/domains/*/*-actions.ts",
-                "./src/core/services/shared/cache-tags.ts",
                 "./src/core/services/shared/cookies.ts",
-                "./src/core/services/shared/revalidate-actions.ts",
               ],
               message:
                 "Pure domain type modules (*-types.ts) must stay runtime-agnostic.",

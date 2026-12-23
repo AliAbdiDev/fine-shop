@@ -12,7 +12,7 @@ import {
   hasAnyQueryParam,
   loadFilterSearchParams,
 } from "@/core/features/shop/shop-explore/filterSearchParams";
-import { getAllCategories } from "@/core/services/domains/categories/categories-cache";
+import { fetchAllCategories } from "@/core/services/domains/categories/categories-api";
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>;
@@ -21,7 +21,7 @@ type CategoryPageProps = {
 
 const getCategoryBySlug = cache(async (rawSlug: string) => {
   const decodedSlug = decodeURIComponent(rawSlug);
-  const categoriesRes = await getAllCategories();
+  const categoriesRes = await fetchAllCategories();
 
   if (!categoriesRes.ok || !categoriesRes.data) {
     return { decodedSlug, category: null };

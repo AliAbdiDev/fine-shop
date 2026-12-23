@@ -26,21 +26,10 @@ import {
   updateProduct,
   uploadProductImage,
 } from "./products-api";
-import {
-  attributeKeys,
-  colorKeys,
-  PRODUCT_CACHE_TAGS,
-  productKeys,
-} from "./products-keys";
+import { attributeKeys, colorKeys, productKeys } from "./products-keys";
 import { type ApiError } from "../../configs/fetcher/types/client.types";
 import { unwrap } from "../../configs/fetcher/unwrap";
 import { type ListParams } from "../../shared/keys";
-import { revalidateTagWithTags } from "../../shared/revalidate-actions";
-
-function revalidateProductSliders() {
-  void revalidateTagWithTags(PRODUCT_CACHE_TAGS.priceAsc, { expire: 0 });
-  void revalidateTagWithTags(PRODUCT_CACHE_TAGS.popular, { expire: 0 });
-}
 
 export const useCreateProduct = () => {
   const queryClient = useQueryClient();
@@ -51,7 +40,6 @@ export const useCreateProduct = () => {
       unwrap(await createProduct(payload, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-      revalidateProductSliders();
     },
     meta: {
       toastMessage: (error) => {
@@ -87,7 +75,6 @@ export function useEditProduct({ id }: { id: EntityId | null }) {
       if (isId) {
         queryClient.invalidateQueries({ queryKey: productKeys.detail(id) });
       }
-      revalidateProductSliders();
     },
   });
 }
@@ -109,15 +96,21 @@ export const useUploadProductImage = () => {
       queryClient.invalidateQueries({
         queryKey: productKeys.detail(variables.id),
       });
-      revalidateProductSliders();
     },
+    meta: {
+      successToast: false
+    }
   });
 };
 
-export function useProducts(params: ListParams) {
+export function useProducts(
+  params: ListParams,
+  options?: { staleTime?: number },
+) {
   return useQuery({
     queryKey: productKeys.list(params),
     queryFn: async ({ signal }) => unwrap(await fetchProducts(params, { signal })),
+    ...options,
   });
 }
 
@@ -183,7 +176,6 @@ export const useRemoveProduct = () => {
     mutationFn: async (id: EntityId) => unwrap(await deleteProduct(id, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-      revalidateProductSliders();
     },
   });
 };

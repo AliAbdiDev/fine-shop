@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 
-import {
-  EconomicalSlider,
-  PopularSlider,
-} from "@/core/features/shop/landing/cache-silder";
 import { CategoriesSection } from "@/core/features/shop/landing/categories-section";
 import { FeaturesSection } from "@/core/features/shop/landing/features-section";
 import { HeroSection } from "@/core/features/shop/landing/hero/hero-section";
 import { LifestyleSection } from "@/core/features/shop/landing/lifestyle-section";
 import { NewsletterSection } from "@/core/features/shop/landing/newsletter-section";
+import {
+  EconomicalSlider,
+  PopularSlider,
+} from "@/core/features/shop/landing/product-sliders";
 import { ReviewsSection } from "@/core/features/shop/landing/reviews-section";
 import { SectionSlider } from "@/core/features/shop/shared/Section";
 import { SliderSkeleton } from "@/core/features/shop/shared/skeletons/slider-skeleton";
