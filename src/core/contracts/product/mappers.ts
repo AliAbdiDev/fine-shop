@@ -13,7 +13,7 @@ export type MapProductDetailToFormOptions = {
     colors?: Array<{ id?: number; value: string }>;
 };
 
-export function mapProductDetailToForm(
+export function productDetailToForm(
     res: ProductDetailResponse,
     options?: MapProductDetailToFormOptions,
 ): ProductFormValues {
@@ -69,7 +69,7 @@ export type MapProductFormPayloadOptions = {
     images?: Array<string>;
 };
 
-function mapVariantToPayload(
+function variantToPayload(
     variant: ProductFormValues["variants"][number],
     allowedAttributeKeys: Set<string>,
 ): CreateProductVariantPayload {
@@ -104,7 +104,7 @@ function buildBasePayload(
     };
 }
 
-export function mapProductFormToCreatePayload(
+export function productFormToCreatePayload(
     values: ProductFormValues,
     options?: MapProductFormPayloadOptions,
 ): ProductPayload {
@@ -115,12 +115,12 @@ export function mapProductFormToCreatePayload(
     return {
         ...buildBasePayload(values, options),
         variants: values.variants.map((variant) =>
-            mapVariantToPayload(variant, allowedKeys),
+            variantToPayload(variant, allowedKeys),
         ),
     };
 }
 
-export function mapProductFormToUpdatePayload(
+export function productFormToUpdatePayload(
     values: ProductFormValues,
     options?: MapProductFormPayloadOptions,
 ): UpdateProductPayload {
@@ -131,7 +131,7 @@ export function mapProductFormToUpdatePayload(
     return {
         ...buildBasePayload(values, options),
         variants: values.variants.map((variant): UpdateProductVariantPayload => {
-            const base = mapVariantToPayload(variant, allowedKeys);
+            const base = variantToPayload(variant, allowedKeys);
             return is.undefined(variant.id) ? base : { ...base, id: variant.id };
         }),
     };

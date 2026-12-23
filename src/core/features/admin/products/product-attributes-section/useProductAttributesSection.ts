@@ -85,7 +85,7 @@ export function useProductAttributesSection() {
     (val: string) => {
       const existing = currentAttributes.find((att) => att.key === val);
       if (!existing && isMaxAttributesReached) {
-        notify.error("حداکثر ۴ ویژگی داینامیک برای هر محصول مجاز است.");
+        notify.error("حداکثر 20 ویژگی داینامیک برای هر محصول مجاز است.");
         return;
       }
       setSelectedKey(val);
@@ -104,7 +104,7 @@ export function useProductAttributesSection() {
       (att) => att.key === selectedKey,
     );
     if (!isUpdatingExisting && isMaxAttributesReached) {
-      notify.error("حداکثر ۴ ویژگی داینامیک برای هر محصول مجاز است.");
+      notify.error("حداکثر 20 ویژگی داینامیک برای هر محصول مجاز است.");
       return;
     }
 
@@ -126,7 +126,7 @@ export function useProductAttributesSection() {
       nextAttributes.length === MAX_PRODUCT_ATTRIBUTES
     ) {
       notify.warning(
-        "به سقف مجاز ۴ ویژگی رسیدید؛ امکان افزودن ویژگی پنجم وجود ندارد.",
+        "به سقف مجاز 20 ویژگی رسیدید؛ امکان افزودن ویژگی پنجم وجود ندارد.",
       );
     }
 

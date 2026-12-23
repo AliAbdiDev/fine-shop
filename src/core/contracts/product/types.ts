@@ -3,6 +3,7 @@ import { type EntityId } from "@/core/types/entities.types";
 //------ Response
 
 export type ProductImageResponse = {
+    id: EntityId;
     url: string;
     alt: string;
 };

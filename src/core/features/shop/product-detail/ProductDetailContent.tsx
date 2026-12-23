@@ -11,6 +11,7 @@ import { type EntityId } from "@/core/types/entities.types";
 import { RelatedProductsSection } from "./RelatedProductsSection";
 import {
   ProductAttributes,
+  ProductColors,
   ProductDescription,
   ProductGallery,
   ProductMobileCarousel,
@@ -52,6 +53,7 @@ export type ProductDetailContentProps = {
     variantId?: EntityId;
     quantity: number;
     attributes: Record<string, string>;
+    color?: string;
   }) => void;
 };
 
@@ -75,7 +77,7 @@ export function ProductDetailContent({
             onOpenLightbox={media.openAt}
           />
 
-          {/* Right Column (55% in RTL): Breadcrumb, Title, Attributes, Description */}
+          {/* Right Column (55% in RTL): Breadcrumb, Title, Colors & Attributes, Description */}
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               {product.categoryLabel && (
@@ -90,11 +92,20 @@ export function ProductDetailContent({
               </h1>
             </div>
 
-            <ProductAttributes
-              attributes={selection.attributes}
-              selectedAttrs={selection.selectedAttrs}
-              onSelectAttribute={selection.setAttribute}
-            />
+            <div className="space-y-5 pt-6">
+              <ProductColors
+                colors={selection.colors}
+                selectedColor={selection.selectedColor}
+                activeColor={selection.activeColor}
+                onSelectColor={selection.setColor}
+              />
+
+              <ProductAttributes
+                attributes={selection.attributes}
+                selectedAttrs={selection.selectedAttrs}
+                onSelectAttribute={selection.setAttribute}
+              />
+            </div>
 
             <hr className="border-border border-t" />
 

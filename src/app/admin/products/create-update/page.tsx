@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 
+import { usePathname } from "next/navigation";
+
 import {
   Page,
   PageContent,
@@ -57,14 +59,17 @@ export default function ProductPage() {
 
       <PageContent>
         <Form
-          key={editMode ? `edit-${productData?.id ?? "loading"}` : "create"}
+          key={usePathname()}
           schema={productSchema}
           warnOnUnsavedChanges
           onSubmit={handleSubmit}
           defaultValues={defaultValues}
         >
           <div className="flex flex-col gap-6">
-            <ProductFields categoriesSelect={categoriesSelect} />
+            <ProductFields
+              categoriesSelect={categoriesSelect}
+              productData={productData}
+            />
             <ProductAttributesSection />
             <ProductColorsSection />
             <ProductVariantsSection />

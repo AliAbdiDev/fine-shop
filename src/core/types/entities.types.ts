@@ -3,7 +3,6 @@ export type EntityId = number;
 export type Image = {
     url: string;
     alt: string;
-    id?: EntityId;
 };
 
 export type ImageWithFile = Image | File;

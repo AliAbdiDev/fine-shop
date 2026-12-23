@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import Image from "next/image";
+
 import { Camera, X, RefreshCw, Loader2 } from "lucide-react";
 
 import {
@@ -59,14 +61,14 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     >
       {previewUrl ? (
         <>
-          {
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={previewUrl}
-              alt="Preview"
-              className="h-full w-full object-cover"
-            />
-          }
+          <Image
+            src={previewUrl}
+            alt="Preview"
+            fill
+            sizes="128px"
+            className="object-cover"
+            loading="lazy"
+          />
 
           {isLoading && (
             <div className="bg-background/80 text-foreground absolute inset-0 flex flex-col items-center justify-center backdrop-blur-sm">
@@ -77,9 +79,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
           {error && !isLoading && (
             <div className="bg-destructive/90 text-destructive-foreground absolute inset-0 flex flex-col items-center justify-center p-2 text-center backdrop-blur-sm">
-              <span className="line-clamp-4 text-xs leading-snug">
-                {error}
-              </span>
+              <span className="line-clamp-4 text-xs leading-snug">{error}</span>
               <button
                 type="button"
                 onClick={handlers.handleRetry}

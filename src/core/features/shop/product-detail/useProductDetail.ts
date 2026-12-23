@@ -3,7 +3,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { type ProductDetailResponse } from "@/core/contracts/product";
+import {
+    type ProductColorResponse,
+    type ProductDetailResponse,
+} from "@/core/contracts/product";
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
 import { useCart } from "@/core/states/cart";
 import type { EntityId } from "@/core/types/entities.types";
@@ -25,6 +28,8 @@ export type { ProcessedAttribute } from "./utils";
 
 const LIGHTBOX_HASH = "#image";
 
+type ProductVariant = ProductDetailResponse["variants"][number];
+
 /* ================================================================== */
 /* Helpers                                                            */
 /* ================================================================== */
@@ -36,25 +41,76 @@ function useResetOnChange<T>(key: T, reset: () => void) {
     }
 }
 
+function resolveDefaultColorValue(
+    defaultVariant: ProductVariant | null | undefined,
+    colorList?: ProductColorResponse[],
+): string {
+    if (defaultVariant?.color?.value) return defaultVariant.color.value;
+    return colorList?.[0]?.value ?? "";
+}
+
+function findMatchingVariant(
+    variants: ProductDetailResponse["variants"] | undefined,
+    selectedAttrs: Record<string, string>,
+    selectedColor: string,
+    hasColorOptions: boolean,
+): ProductVariant | null {
+    if (!variants?.length) return null;
+
+    if (!hasColorOptions || !selectedColor) {
+        return findVariantByAttributes(variants, selectedAttrs);
+    }
+
+    const colorFiltered = variants.filter((v) => v.color?.value === selectedColor);
+    if (!colorFiltered.length) return null;
+
+    return findVariantByAttributes(colorFiltered, selectedAttrs);
+}
+
 /* ================================================================== */
 /* useVariantSelection                                                */
 /* ================================================================== */
 type UseVariantSelectionArgs = {
     variants?: ProductDetailResponse["variants"];
     attributeList?: ProductDetailResponse["attributeList"];
+    colorList?: ProductDetailResponse["colorList"];
 };
 
-function useVariantSelection({ variants, attributeList }: UseVariantSelectionArgs) {
+function useVariantSelection({
+    variants,
+    attributeList,
+    colorList,
+}: UseVariantSelectionArgs) {
     const defaultVariant = useMemo(() => pickDefaultVariant(variants), [variants]);
+    const colors = useMemo<ProductColorResponse[]>(
+        () => colorList ?? [],
+        [colorList],
+    );
+    const hasColorOptions = colors.length > 0;
 
     const [selectedAttrs, setSelectedAttrs] = useState<Record<string, string>>(
         () => defaultVariant?.attributes ?? {},
     );
+    const [selectedColor, setSelectedColor] = useState<string>(() =>
+        resolveDefaultColorValue(defaultVariant, colorList),
+    );
 
     const activeVariant = useMemo(
-        () => findVariantByAttributes(variants, selectedAttrs),
-        [variants, selectedAttrs],
+        () =>
+            findMatchingVariant(
+                variants,
+                selectedAttrs,
+                selectedColor,
+                hasColorOptions,
+            ),
+        [variants, selectedAttrs, selectedColor, hasColorOptions],
     );
+
+    const activeColor = useMemo<ProductColorResponse | null>(() => {
+        if (activeVariant?.color) return activeVariant.color;
+        if (!selectedColor) return null;
+        return colors.find((c) => c.value === selectedColor) ?? null;
+    }, [activeVariant, colors, selectedColor]);
 
     const attributes = useMemo<ProcessedAttribute[]>(
         () => processAttributes(attributeList),
@@ -66,21 +122,35 @@ function useVariantSelection({ variants, attributeList }: UseVariantSelectionArg
         [attributes, selectedAttrs],
     );
 
+    const isColorSelected = !hasColorOptions || !!selectedColor;
+    const allOptionsSelected = allAttrsSelected && isColorSelected;
+
     const setAttribute = useCallback((key: string, value: string) => {
         setSelectedAttrs((s) => ({ ...s, [key]: value }));
     }, []);
 
+    const setColor = useCallback((value: string) => {
+        setSelectedColor(value);
+    }, []);
+
     const reset = useCallback(() => {
         setSelectedAttrs(defaultVariant?.attributes ?? {});
-    }, [defaultVariant]);
+        setSelectedColor(resolveDefaultColorValue(defaultVariant, colorList));
+    }, [defaultVariant, colorList]);
 
     return {
         selectedAttrs,
+        selectedColor,
+        activeColor,
+        colors,
+        hasColorOptions,
         activeVariant,
         defaultVariant,
         attributes,
         allAttrsSelected,
+        allOptionsSelected,
         setAttribute,
+        setColor,
         reset,
     };
 }
@@ -126,8 +196,9 @@ function useLightbox() {
 /* ================================================================== */
 type UseAddToCartActionArgs = {
     product: ProductDetailResponse;
-    purchaseVariant: ProductDetailResponse["variants"][number] | null;
+    purchaseVariant: ProductVariant | null;
     selectedAttrs: Record<string, string>;
+    selectedColor?: string;
     quantity: number;
     pricing: VariantPricing;
     canAdd: boolean;
@@ -136,6 +207,7 @@ type UseAddToCartActionArgs = {
         variantId?: EntityId;
         quantity: number;
         attributes: Record<string, string>;
+        color?: string;
     }) => void;
 };
 
@@ -143,6 +215,7 @@ function useAddToCartAction({
     product,
     purchaseVariant,
     selectedAttrs,
+    selectedColor,
     quantity,
     pricing,
     canAdd,
@@ -154,12 +227,17 @@ function useAddToCartAction({
     const handleAddToCart = useCallback(() => {
         if (!canAdd || pricing.basePrice == null) return;
 
+        const mergedAttrs = selectedColor
+            ? { ...selectedAttrs, color: selectedColor }
+            : selectedAttrs;
+
         if (onAddToCart) {
             onAddToCart({
                 productId: product.id,
                 variantId: purchaseVariant?.id,
                 quantity,
                 attributes: selectedAttrs,
+                color: selectedColor || undefined,
             });
         } else if (product.id != null) {
             const firstImage = Array.isArray(product.images)
@@ -169,7 +247,7 @@ function useAddToCartAction({
                 firstImage && !isFile(firstImage) ? firstImage.url : undefined;
 
             addItem({
-                id: buildCartItemId(product.id, purchaseVariant, selectedAttrs),
+                id: buildCartItemId(product.id, purchaseVariant, mergedAttrs),
                 productId: product.id,
                 variantId: purchaseVariant?.id,
                 name: product.title,
@@ -178,7 +256,7 @@ function useAddToCartAction({
                 discountedPrice: pricing.discountedPrice ?? undefined,
                 quantity,
                 attributes:
-                    Object.keys(selectedAttrs).length > 0 ? selectedAttrs : undefined,
+                    Object.keys(mergedAttrs).length > 0 ? mergedAttrs : undefined,
             });
         }
 
@@ -193,6 +271,7 @@ function useAddToCartAction({
         purchaseVariant,
         quantity,
         selectedAttrs,
+        selectedColor,
         addItem,
     ]);
 
@@ -219,10 +298,11 @@ export function useProductDetail({
     product,
     onAddToCart,
 }: UseProductDetailOptions) {
-    /* selection + attributes */
+    /* selection + colors + attributes */
     const selection = useVariantSelection({
         variants: product.variants,
         attributeList: product.attributeList,
+        colorList: product.colorList,
     });
 
     /* pricing: display variant (fallback allowed) */
@@ -239,7 +319,7 @@ export function useProductDetail({
         selection.activeVariant != null &&
         stock > 0 &&
         pricing.hasBasePrice;
-    const canAddToCart = inStock && selection.allAttrsSelected;
+    const canAddToCart = inStock && selection.allOptionsSelected;
 
     /* quantity */
     const qty = useQuantity(stock);
@@ -257,6 +337,7 @@ export function useProductDetail({
         product,
         purchaseVariant: selection.activeVariant,
         selectedAttrs: selection.selectedAttrs,
+        selectedColor: selection.selectedColor,
         quantity: qty.quantity,
         pricing,
         canAdd: canAddToCart,
@@ -274,8 +355,8 @@ export function useProductDetail({
     /* labels */
     const ctaLabel = !inStock
         ? "ناموجود"
-        : !selection.allAttrsSelected
-            ? "ویژگی‌ها را انتخاب کنید"
+        : !selection.allOptionsSelected
+            ? "رنگ و ویژگی‌ها را انتخاب کنید"
             : "افزودن به سبد";
     const buttonLabel = cart.justAdded ? "به سبد اضافه شد" : ctaLabel;
 
@@ -283,9 +364,15 @@ export function useProductDetail({
         selection: {
             selectedAttrs: selection.selectedAttrs,
             attributes: selection.attributes,
+            colors: selection.colors,
+            selectedColor: selection.selectedColor,
+            activeColor: selection.activeColor,
+            hasColorOptions: selection.hasColorOptions,
             activeVariant: selection.activeVariant,
             allAttrsSelected: selection.allAttrsSelected,
+            allOptionsSelected: selection.allOptionsSelected,
             setAttribute: selection.setAttribute,
+            setColor: selection.setColor,
         },
         pricing: {
             basePrice: pricing.basePrice,

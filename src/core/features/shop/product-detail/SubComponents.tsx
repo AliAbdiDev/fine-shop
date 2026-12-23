@@ -22,6 +22,7 @@ import {
   COLOR_PALETTE,
   type ColorNames,
 } from "@/core/constants/product-attribute-colors";
+import { type ProductColorResponse } from "@/core/contracts/product";
 import { cn, toPersianNum } from "@/core/utils/helpers";
 
 import type { ProcessedAttribute } from "./utils";
@@ -86,7 +87,7 @@ export function ProductGallery({
                 aria-label={`تصویر ${toPersianNum(i + 1)}`}
                 onClick={() => setActiveIndex(i)}
                 className={cn(
-                  "h-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
+                  "focus-visible:ring-primary h-2 rounded-full transition-all focus-visible:ring-2 focus-visible:outline-none",
                   isActive
                     ? "bg-primary w-6"
                     : "bg-muted-foreground/40 hover:bg-muted-foreground w-2",
@@ -124,7 +125,7 @@ export function ProductMobileCarousel({
       {images.length > 0 ? (
         <div
           ref={carouselRef}
-          className="border-border bg-card flex w-full snap-x snap-mandatory overflow-x-auto rounded-2xl border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="border-border bg-card flex w-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-2xl border [&::-webkit-scrollbar]:hidden"
         >
           {images.map((src, i) => (
             <button
@@ -191,7 +192,7 @@ export function ProductDescription({ description }: { description?: string }) {
       <div className={cn("max-w-prose", !expanded && "relative pb-8")}>
         <p
           className={cn(
-            "text-muted-foreground text-sm leading-relaxed text-pretty",
+            "text-foreground/80 text-[16px] leading-8 text-pretty",
             !expanded && "line-clamp-3",
           )}
         >
@@ -201,7 +202,7 @@ export function ProductDescription({ description }: { description?: string }) {
           className={cn(
             expanded
               ? "flex justify-center pt-2"
-              : "via-background/90 to-background absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-b from-transparent",
+              : "via-background/90 to-background absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-linear-to-b from-transparent",
           )}
         >
           <Button
@@ -266,7 +267,7 @@ export function ProductMobileStickyBar({
         <div className="flex shrink-0 flex-col items-end gap-0.5">
           {hasDiscount && basePrice != null && (
             <div className="flex items-center gap-1.5">
-              <span className="text-muted-foreground text-xs line-through tabular-nums">
+              <span className="text-muted-foreground text-xs tabular-nums line-through">
                 {toPersianNum(basePrice)}
               </span>
               {discountPercent > 0 && (
@@ -305,7 +306,7 @@ export function ProductPrice({
     <div className="flex flex-col gap-1">
       {hasDiscount && basePrice != null && (
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-sm line-through tabular-nums">
+          <span className="text-muted-foreground text-sm tabular-nums line-through">
             {formatPrice(basePrice)}
           </span>
           {discountPercent > 0 && (
@@ -325,6 +326,64 @@ export function ProductPrice({
   );
 }
 
+export type ProductColorsProps = {
+  colors: ProductColorResponse[];
+  selectedColor: string;
+  activeColor: ProductColorResponse | null;
+  onSelectColor: (value: string) => void;
+};
+
+export function ProductColors({
+  colors,
+  selectedColor,
+  activeColor,
+  onSelectColor,
+}: ProductColorsProps) {
+  const validColors = colors.filter((c) => Boolean(c.value));
+  if (validColors.length === 0) return null;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-1.5 text-sm">
+        <span className="text-muted-foreground">رنگ:</span>
+        {activeColor?.label && (
+          <span className="text-foreground font-medium">
+            {activeColor.label}
+          </span>
+        )}
+      </div>
+
+      <RadioGroup
+        value={selectedColor}
+        onValueChange={(val) => onSelectColor(String(val))}
+        className="flex flex-row flex-wrap gap-2.5"
+      >
+        {validColors.map((color) => {
+          const fallbackHex =
+            COLOR_PALETTE[color.value.toLowerCase() as ColorNames]?.mainColor;
+          const swatchHex = color.hex || fallbackHex;
+
+          return (
+            <RadioGroupItem
+              key={color.value}
+              value={color.value}
+              aria-label={color.label || color.value}
+              title={color.label || color.value}
+              className={cn(
+                "border-primary/70 size-7 rounded-full border transition-all",
+                "cursor-pointer hover:scale-105",
+                "data-checked:ring-primary data-checked:ring-offset-background data-checked:ring-2 data-checked:ring-offset-2",
+                "[&_[data-slot=radio-group-indicator]>span]:bg-white [&_[data-slot=radio-group-indicator]>span]:mix-blend-difference",
+              )}
+              style={swatchHex ? { backgroundColor: swatchHex } : undefined}
+            />
+          );
+        })}
+      </RadioGroup>
+    </div>
+  );
+}
+
 export type ProductAttributesProps = {
   attributes: ProcessedAttribute[];
   selectedAttrs: Record<string, string>;
@@ -339,7 +398,7 @@ export function ProductAttributes({
   if (attributes.length === 0) return null;
 
   return (
-    <div className="space-y-5 pt-6">
+    <div className="space-y-5">
       {attributes.map((attr) => (
         <div key={attr.key} className="space-y-2">
           <span className="text-muted-foreground block text-sm">
@@ -360,7 +419,6 @@ export function ProductAttributes({
               {attr.values.map((val) => {
                 const colorHex =
                   COLOR_PALETTE[val.value as ColorNames]?.mainColor;
-                console.log("🚀 ~ ProductAttributes ~ colorHex:", colorHex);
 
                 return (
                   <RadioGroupItem

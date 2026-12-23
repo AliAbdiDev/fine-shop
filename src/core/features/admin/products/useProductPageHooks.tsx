@@ -7,9 +7,9 @@ import { isNull, isPositiveNumber, isUndefined } from "@sindresorhus/is";
 import { notify } from "@/core/components/custom/notify";
 import { ROUTES } from "@/core/constants/misc";
 import {
-  mapProductDetailToForm,
-  mapProductFormToCreatePayload,
-  mapProductFormToUpdatePayload,
+  productDetailToForm,
+  productFormToCreatePayload,
+  productFormToUpdatePayload,
   type ProductFormValues,
 } from "@/core/contracts/product";
 import {
@@ -76,13 +76,12 @@ export function buildDefaultValues(
   colorsData?: ReturnType<typeof useProductData>["colorsData"],
 ): Partial<ProductFormValues> {
   if (!productData) return CREATE_DEFAULT_VALUES;
-  return mapProductDetailToForm(productData, { colors: colorsData });
+  return productDetailToForm(productData, { colors: colorsData });
 }
 
 /* ---------------------------------- */
 /*          Variant submission        */
 /* ---------------------------------- */
-
 const SUBMISSION_ERRORS = {
   fixErrors: "لطفاً خطاهای بخش ترکیب‌ها و قیمت‌گذاری را برطرف کنید.",
   incompleteDraft:
@@ -145,7 +144,6 @@ export function resolveVariantSubmission(
 /* ---------------------------------- */
 /*            Product submit          */
 /* ---------------------------------- */
-
 export function useProductSubmit({
   editMode,
   id,
@@ -198,23 +196,23 @@ export function useProductSubmit({
             return;
           }
 
-          const updatePayload = mapProductFormToUpdatePayload(normalizedValues);
+          const updatePayload = productFormToUpdatePayload(normalizedValues);
           await edit.mutateAsync({ ...updatePayload, images: [] });
 
           if (images.length > 0) await uploadImagesIfNeeded(id, images);
 
-          router.replace(ROUTES.PRODUCTS);
+          // router.replace(ROUTES.PRODUCTS);
           return;
         }
 
-        const createPayload = mapProductFormToCreatePayload(normalizedValues);
+        const createPayload = productFormToCreatePayload(normalizedValues);
         const createdResponse = await create.mutateAsync({
           ...createPayload,
           images: [],
         });
         const createdId = createdResponse.data?.id;
 
-        if (isUndefined(createdId) && images.length > 0) {
+        if (!isUndefined(createdId) && images.length > 0) {
           try {
             await uploadImagesIfNeeded(createdId, images);
           } catch {
@@ -226,7 +224,7 @@ export function useProductSubmit({
           }
         }
 
-        router.replace(ROUTES.PRODUCTS);
+        // router.replace(ROUTES.PRODUCTS);
       } catch {
         /* empty */
       }

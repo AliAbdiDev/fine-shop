@@ -25,6 +25,12 @@ export const fileImageSchema = z
         "حجم هر تصویر نباید بیشتر از 5 مگابایت باشد",
     );
 
+const productImageSchema = z.object({
+    url: z.url('تصویر نامعتبر است'),
+});
+
+const imageItemSchema = z.union([fileImageSchema, productImageSchema], 'تصویر نامعتبر است');
+
 const productColorSchema = z.object({
     id: z.number().optional(),
     label: maxCharacter(),
@@ -40,6 +46,7 @@ export const productVariantSchema = z.object({
     color: z.number().optional(),
     attributes: z.record(z.string(), z.string()),
 });
+
 
 export const productSchema = z.object({
     title: maxCharacter().trim(),
@@ -67,9 +74,9 @@ export const productSchema = z.object({
         .max(
             MAX_PRODUCT_ATTRIBUTES,
             "حداکثر 20 ویژگی داینامیک برای هر محصول مجاز است",
-        )
+        ).optional(),
+    images: z.array(imageItemSchema, { error: 'تصویر معتبر بارگزاری کنید' })
         .optional(),
-    images: z.array(fileImageSchema),
     colorList: z
         .array(productColorSchema, { message: "رنگ‌های انتخاب‌شده مشکل دارند" })
         .optional(),

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { isObject, isString } from "@sindresorhus/is";
+
 import { AlertModal } from "@/core/components/custom/AlertModal";
 import { InfiniteSelectField } from "@/core/components/custom/InfiniteSelectField";
 import { FormGrid } from "@/core/components/custom/layout/FormGrid";
@@ -22,6 +24,10 @@ import {
 import { Input } from "@/core/components/ui/input";
 import { Switch } from "@/core/components/ui/switch";
 import { Textarea } from "@/core/components/ui/textarea";
+import {
+  type ProductDetailResponse,
+  type ProductImageResponse,
+} from "@/core/contracts/product";
 import { type CategoriesSelectResult } from "@/core/services/domains/categories/categories-types";
 import { useRemoveImageProduct } from "@/core/services/domains/products/products-queries";
 import {
@@ -32,10 +38,20 @@ import { isFile, toPersianNum } from "@/core/utils/helpers";
 
 const MAX_IMAGES = 8;
 
-export function ProductFields({
-  categoriesSelect,
+type ProductImageItem = ImagesWithFile[number];
+
+function getImageItemId(item: ProductImageItem | undefined): EntityId | null {
+  if (!item || isFile(item)) return null;
+  if (isObject(item) && "id" in item && item.id != null)
+    return item.id as EntityId;
+
+  return null;
+}
+
+function ProductImagesField({
+  images,
 }: {
-  categoriesSelect: CategoriesSelectResult;
+  images: ProductImageResponse[] | undefined;
 }) {
   const removeImage = useRemoveImageProduct();
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -44,6 +60,114 @@ export function ProductFields({
     onRemoveLocal: () => void;
   } | null>(null);
 
+  return (
+    <>
+      <FormField name="images" label="آپلود تصویر">
+        {({ field }) => {
+          const currentImages =
+            (field.value as unknown as (ProductImageResponse | File)[]) ??
+            images ??
+            [];
+
+          const reachedMax = currentImages.length >= MAX_IMAGES;
+          const slotCount = reachedMax ? MAX_IMAGES : currentImages.length + 1;
+
+          return (
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
+                {Array.from({ length: slotCount }).map((_, i) => {
+                  const currentItem = currentImages[i];
+                  const id = getImageItemId(currentItem);
+                  const removeAtIndex = () => {
+                    field.onChange(
+                      currentImages.filter((_, index) => index !== i),
+                    );
+                  };
+
+                  return (
+                    <div key={`${id ?? ""}-${i}`} className="relative w-fit">
+                      <ImageUpload
+                        id={i === 0 ? field.id : undefined}
+                        value={currentItem ?? null}
+                        className="shrink-0"
+                        onRemoveRequest={
+                          id !== null
+                            ? () =>
+                                setDeleteTarget({
+                                  index: i,
+                                  id,
+                                  onRemoveLocal: removeAtIndex,
+                                })
+                            : undefined
+                        }
+                        onChange={(v) => {
+                          if (isFile(v)) {
+                            const next = [...currentImages];
+                            next[i] = v;
+                            field.onChange(next);
+                          } else if (v === null) {
+                            removeAtIndex();
+                          }
+                        }}
+                      />
+
+                      {i === 0 && Boolean(currentItem) && (
+                        <Badge
+                          variant="secondary"
+                          className="pointer-events-none absolute right-2 bottom-2 shadow-xs"
+                        >
+                          تصویر اصلی
+                        </Badge>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <span className="text-muted-foreground text-xs">
+                {toPersianNum(currentImages.length)} از{" "}
+                {toPersianNum(MAX_IMAGES)}
+              </span>
+
+              {reachedMax && (
+                <FormFieldError>
+                  به حداکثر تعداد تصویر ({toPersianNum(MAX_IMAGES)} عدد)
+                  رسیده‌اید.
+                </FormFieldError>
+              )}
+            </>
+          );
+        }}
+      </FormField>
+
+      <AlertModal
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="حذف تصویر محصول"
+        description="آیا از حذف این تصویر ثبت‌شده مطمئن هستید؟"
+        confirmText="حذف کن"
+        cancelText="انصراف"
+        confirmVariant="destructive"
+        loading={removeImage.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          await removeImage.mutateAsync(deleteTarget.id);
+          deleteTarget.onRemoveLocal();
+        }}
+      />
+    </>
+  );
+}
+
+export function ProductFields({
+  categoriesSelect,
+  productData,
+}: {
+  categoriesSelect: CategoriesSelectResult;
+  productData: ProductDetailResponse | undefined;
+}) {
   return (
     <Card>
       <CardHeader>
@@ -75,9 +199,7 @@ export function ProductFields({
                       id={field.id}
                       value={field.value}
                       selectedLabel={
-                        typeof categoryLabel === "string"
-                          ? categoryLabel
-                          : undefined
+                        isString(categoryLabel) ? categoryLabel : undefined
                       }
                       aria-invalid={field["aria-invalid"]}
                       aria-describedby={field["aria-describedby"]}
@@ -126,103 +248,8 @@ export function ProductFields({
           </FormField>
         </FormGrid>
 
-        {/* Product images */}
-        <FormField name="images" label="آپلود تصویر">
-          {({ field }) => {
-            const currentImages =
-              (field.value as unknown as ImagesWithFile) ?? [];
-
-            const reachedMax = currentImages.length >= MAX_IMAGES;
-            const slotCount = reachedMax
-              ? MAX_IMAGES
-              : currentImages.length + 1;
-
-            return (
-              <>
-                <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
-                  {Array.from({ length: slotCount }).map((_, i) => {
-                    const currentItem = currentImages[i];
-                    const id = !isFile(currentItem) ? currentItem?.id : null;
-                    const removeAtIndex = () => {
-                      field.onChange(
-                        currentImages.filter((_, index) => i !== index),
-                      );
-                    };
-
-                    return (
-                      <div key={i} className="relative w-fit">
-                        <ImageUpload
-                          id={i === 0 ? field.id : undefined}
-                          value={currentItem ?? null}
-                          className="shrink-0"
-                          onRemoveRequest={
-                            id
-                              ? () =>
-                                  setDeleteTarget({
-                                    index: i,
-                                    id,
-                                    onRemoveLocal: removeAtIndex,
-                                  })
-                              : undefined
-                          }
-                          onChange={(v) => {
-                            if (isFile(v)) {
-                              const next = [...currentImages];
-                              next[i] = v;
-                              field.onChange(next);
-                            } else if (v === null) {
-                              removeAtIndex();
-                            }
-                          }}
-                        />
-
-                        {i === 0 && Boolean(currentItem) && (
-                          <Badge
-                            variant="secondary"
-                            className="pointer-events-none absolute right-2 bottom-2 shadow-xs"
-                          >
-                            تصویر اصلی
-                          </Badge>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <span className="text-muted-foreground text-xs">
-                  {toPersianNum(currentImages.length)} از{" "}
-                  {toPersianNum(MAX_IMAGES)}
-                </span>
-
-                {reachedMax && (
-                  <FormFieldError>
-                    به حداکثر تعداد تصویر ({toPersianNum(MAX_IMAGES)} عدد)
-                    رسیده‌اید.
-                  </FormFieldError>
-                )}
-              </>
-            );
-          }}
-        </FormField>
+        <ProductImagesField images={productData?.images} />
       </CardContent>
-
-      <AlertModal
-        open={deleteTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="حذف تصویر محصول"
-        description="آیا از حذف این تصویر ثبت‌شده مطمئن هستید؟"
-        confirmText="حذف کن"
-        cancelText="انصراف"
-        confirmVariant="destructive"
-        loading={removeImage.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          await removeImage.mutateAsync(deleteTarget.id);
-          deleteTarget.onRemoveLocal();
-        }}
-      />
     </Card>
   );
 }
