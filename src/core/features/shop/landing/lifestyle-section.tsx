@@ -35,7 +35,7 @@ export function LifestyleSection() {
         linkText="همه مجموعه‌ها"
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 tablet:grid-cols-3">
         {cards.map((card, i) => (
           <VerticalCard
             key={card.title}
@@ -46,20 +46,20 @@ export function LifestyleSection() {
             contentClassName="bg-secondary group p-5"
             className="rounded-lg"
           >
-            <p className="text-primary font-vazir-bold text-[10px] sm:text-xs">
+            <p className="text-primary font-vazir-bold text-[10px] tablet-sm:text-xs">
               {card.category}
             </p>
 
-            <h3 className="font-vazir-bold text-center text-base sm:text-lg">
+            <h3 className="font-vazir-bold text-center text-base tablet-sm:text-lg">
               {card.title}
             </h3>
 
-            <p className="text-muted-foreground text-2xs text-center leading-relaxed sm:text-xs">
+            <p className="text-muted-foreground text-2xs text-center leading-relaxed tablet-sm:text-xs">
               {card.description}
             </p>
 
             <div className="mt-auto flex items-center justify-between pt-3">
-              <span className="text-foreground/70 text-[10px] sm:text-xs">
+              <span className="text-foreground/70 text-[10px] tablet-sm:text-xs">
                 دیدن مجموعه
                 <span className="text-muted-foreground mx-1">•</span>
                 {toPersianNum(card.count)} انتخاب

@@ -5,18 +5,18 @@ import { Input } from "@/core/components/ui/input";
 
 export function NewsletterSection() {
   return (
-    <div className="border-border bg-secondary grid items-center gap-6 rounded-2xl border p-6 sm:p-8 md:grid-cols-2 md:gap-10 md:p-10">
-      <div className="space-y-2 text-center md:text-right">
+    <div className="border-border bg-secondary grid items-center gap-6 rounded-2xl border p-6 tablet-sm:p-8 tablet:grid-cols-2 tablet:gap-10 tablet:p-10">
+      <div className="space-y-2 text-center tablet:text-right">
         {/* extra bold */}
-        <h2 className="font-vazir-bold text-tertiary-strong text-xl sm:text-2xl">
+        <h2 className="font-vazir-bold text-tertiary-strong text-xl tablet-sm:text-2xl">
           خبرهای خوب، زودتر برای شما
         </h2>
-        <p className="text-muted-foreground text-xs sm:text-sm">
+        <p className="text-muted-foreground text-xs tablet-sm:text-sm">
           از تخفیف‌ها، مجموعه‌های جدید و پیشنهادهای ویژه باخبر شوید.
         </p>
       </div>
 
-      <form className="flex w-full flex-col gap-2 sm:flex-row">
+      <form className="flex w-full flex-col gap-2 tablet-sm:flex-row">
         <div className="relative flex-1">
           <Mail className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2" />
           <Input

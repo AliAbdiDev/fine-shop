@@ -20,7 +20,7 @@ function SearchBar({ className }: { className?: string }) {
           type="button"
           aria-label="جستجوی محصولات"
           className={cn(
-            "text-muted-foreground bg-background border-border hover:bg-accent hover:text-foreground flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm transition-colors md:w-md",
+            "text-muted-foreground bg-background border-border hover:bg-accent hover:text-foreground flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm transition-colors tablet:w-md",
             className,
           )}
         >
@@ -38,7 +38,7 @@ function SearchBar({ className }: { className?: string }) {
 function DesktopHeader({ className }: { className?: string }) {
   return (
     <header className={cn("border-border bg-card border-b", className)}>
-      <div className="shop-section-space mx-auto flex items-center gap-3 pt-2 pb-0 md:gap-6">
+      <div className="shop-section-space mx-auto flex items-center gap-3 pt-2 pb-0 tablet:gap-6">
         <Link href="/" className="w-fit">
           <Logo size="lg" priority type="logo" />
         </Link>
@@ -90,8 +90,8 @@ export function SiteHeader() {
   return (
     <>
       <AnnouncementBar />
-      <DesktopHeader className="max-md:hidden" />
-      <MobileHeader className="md:hidden" />
+      <DesktopHeader className="max-tablet:hidden" />
+      <MobileHeader className="tablet:hidden" />
       <SiteHeaderNav />
     </>
   );

@@ -29,18 +29,18 @@ export default function Layout({ children }: LayoutProps<"/admin">) {
 
   return (
     <SidebarProvider>
-      <div className="hidden md:block">
+      <div className="hidden tablet:block">
         <AppSidebar data={dataPanel} side="right" variant="inset" />
       </div>
 
-      <SidebarInset className="flex min-h-dvh w-full flex-col md:h-[calc(100vh-1rem)] md:overflow-hidden">
+      <SidebarInset className="flex min-h-dvh w-full flex-col tablet:h-[calc(100vh-1rem)] tablet:overflow-hidden">
         <MobileAdminHeader />
 
-        <div className="hidden md:block">
+        <div className="hidden tablet:block">
           <FloatingHeader />
         </div>
 
-        <div className="bg-background w-full flex-1 px-3 py-4 pb-24 md:overflow-y-auto md:px-6 md:py-5">
+        <div className="bg-background w-full flex-1 px-3 py-4 pb-24 tablet:overflow-y-auto tablet:px-6 tablet:py-5">
           {children}
         </div>
 

@@ -70,7 +70,7 @@ export function PanelBreadcrumb({ className }: PanelBreadcrumbProps) {
             breadcrumbs.map((item) => (
               <Fragment key={item.href}>
                 <BreadcrumbItem
-                  className={cn(!item.isLast && "hidden md:inline-flex")}
+                  className={cn(!item.isLast && "hidden tablet:inline-flex")}
                 >
                   {item.isLast ? (
                     <BreadcrumbPage className="truncate">
@@ -83,7 +83,7 @@ export function PanelBreadcrumb({ className }: PanelBreadcrumbProps) {
                   )}
                 </BreadcrumbItem>
                 {!item.isLast && (
-                  <BreadcrumbSeparator className="hidden md:inline-flex" />
+                  <BreadcrumbSeparator className="hidden tablet:inline-flex" />
                 )}
               </Fragment>
             ))

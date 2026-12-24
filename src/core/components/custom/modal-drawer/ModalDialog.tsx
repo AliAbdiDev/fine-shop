@@ -21,11 +21,11 @@ export type ModalDialogProps = BaseOverlayDialogProps & {
 };
 
 const sizeClasses: Record<NonNullable<ModalDialogProps["size"]>, string> = {
-  sm: "sm:max-w-sm",
-  md: "sm:max-w-md",
-  lg: "sm:max-w-lg",
-  xl: "sm:max-w-xl",
-  "2xl": "sm:max-w-3xl",
+  sm: "tablet-sm:max-w-sm",
+  md: "tablet-sm:max-w-md",
+  lg: "tablet-sm:max-w-lg",
+  xl: "tablet-sm:max-w-xl",
+  "2xl": "tablet-sm:max-w-3xl",
 };
 
 export const ModalDialog = ({

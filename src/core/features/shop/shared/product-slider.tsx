@@ -8,6 +8,7 @@ import { Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import { Button } from "@/core/components/ui/button";
+import { BREAKPOINTS } from "@/core/constants/breakpoints";
 
 import type { Swiper as SwiperType } from "swiper";
 
@@ -29,7 +30,7 @@ export function ProductSliderClient({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-vazir-bold text-lg sm:text-xl">{title}</h2>
+        <h2 className="font-vazir-bold text-lg tablet-sm:text-xl">{title}</h2>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -66,10 +67,10 @@ export function ProductSliderClient({
         }}
         onSlideChange={(swiper) => setCurrentSlide(swiper.realIndex)}
         breakpoints={{
-          480: { slidesPerView: 2, spaceBetween: 12 },
-          640: { slidesPerView: 2.3, spaceBetween: 14 },
-          1024: { slidesPerView: 3, spaceBetween: 18 },
-          1280: { slidesPerView: 3.7, spaceBetween: 20 },
+          [BREAKPOINTS["mobile-lg"]]: { slidesPerView: 2, spaceBetween: 12 },
+          [BREAKPOINTS["tablet-sm"]]: { slidesPerView: 2.3, spaceBetween: 14 },
+          [BREAKPOINTS.laptop]: { slidesPerView: 3, spaceBetween: 18 },
+          [BREAKPOINTS.desktop]: { slidesPerView: 3.7, spaceBetween: 20 },
         }}
       >
         {slides.map((child, i) => (

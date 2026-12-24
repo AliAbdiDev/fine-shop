@@ -145,7 +145,7 @@ function ProductCommand({
 
         <CommandInput
           wrapperClassName="flex-1 min-w-0"
-          inputGroupClassName="h-11! md:h-10! md:rounded-lg!"
+          inputGroupClassName="h-11! tablet:h-10! tablet:rounded-lg!"
           className="w-full!"
           value={search}
           onValueChange={setSearch}
@@ -259,7 +259,7 @@ export function ProductCommandDialog({
         sideOffset={-43}
         initialFocus={false}
         className={cn(
-          "w-(--anchor-width) min-w-[18rem] md:w-md",
+          "w-(--anchor-width) min-w-[18rem] tablet:w-md",
           "overflow-hidden p-0",
           className,
         )}

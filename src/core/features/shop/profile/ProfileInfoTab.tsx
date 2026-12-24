@@ -130,7 +130,7 @@ export function ProfileInfoTab() {
             />
 
             <CardHeader className="border-b pb-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
                 <div className="flex w-full items-center gap-4">
                   <FormField
                     name="avatar"
@@ -154,18 +154,18 @@ export function ProfileInfoTab() {
                             }
                           });
                         }}
-                        className="size-16 overflow-visible rounded-full sm:size-20 [&_img]:rounded-full [&>button[aria-label='حذف_تصویر']]:top-0 [&>button[aria-label='حذف_تصویر']]:right-0 [&>button[aria-label='حذف_تصویر']]:p-1 [&>button[aria-label='حذف_تصویر']_svg]:size-3.5 [&>div]:rounded-full [&>svg]:size-5"
+                        className="size-16 overflow-visible rounded-full tablet-sm:size-20 [&_img]:rounded-full [&>button[aria-label='حذف_تصویر']]:top-0 [&>button[aria-label='حذف_تصویر']]:right-0 [&>button[aria-label='حذف_تصویر']]:p-1 [&>button[aria-label='حذف_تصویر']_svg]:size-3.5 [&>div]:rounded-full [&>svg]:size-5"
                       />
                     )}
                   </FormField>
 
                   <div className="flex flex-col gap-1">
-                    <CardTitle className="text-lg sm:text-xl">
+                    <CardTitle className="text-lg tablet-sm:text-xl">
                       {userInfo?.firstName || userInfo?.lastName
                         ? `${userInfo?.firstName ?? ""} ${userInfo?.lastName ?? ""}`.trim()
                         : "حساب کاربری خریدار"}
                     </CardTitle>
-                    <CardDescription className="flex items-center gap-1.5 text-xs sm:text-sm">
+                    <CardDescription className="flex items-center gap-1.5 text-xs tablet-sm:text-sm">
                       <Mail className="size-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">
                         {userInfo?.email || "ایمیل ثبت نشده است"}
@@ -179,7 +179,7 @@ export function ProfileInfoTab() {
             <CardContent className="pt-6">
               <FieldGroup>
                 {/* Personal Information Fields */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
+                <div className="grid grid-cols-1 gap-4 tablet-sm:grid-cols-2 tablet-sm:gap-6">
                   <FormField name="firstName" label="نام">
                     {({ field }) => (
                       <Input
@@ -230,7 +230,7 @@ export function ProfileInfoTab() {
               </FieldGroup>
 
               <CardFooter className="mt-8 flex justify-end gap-3 border-t px-0 pt-6">
-                <FormSubmit className="min-h-11 w-full sm:w-auto">
+                <FormSubmit className="min-h-11 w-full tablet-sm:w-auto">
                   ذخیره تغییرات
                 </FormSubmit>
               </CardFooter>

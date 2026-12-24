@@ -13,7 +13,7 @@ import { MobileBottomNav } from "./MobileBottomNav";
  */
 export function MobileAdminHeader() {
   return (
-    <header className="border-border bg-background/95 sticky top-0 z-20 flex items-center justify-between gap-2 border-b px-3 py-2.5 backdrop-blur-md md:hidden">
+    <header className="border-border bg-background/95 sticky top-0 z-20 flex items-center justify-between gap-2 border-b px-3 py-2.5 backdrop-blur-md tablet:hidden">
       <PanelBreadcrumb className="min-w-0" />
 
       <ButtonLink
@@ -34,7 +34,7 @@ export function MobileAdminHeader() {
  */
 export function MobileAdminNav() {
   return (
-    <div className="md:hidden">
+    <div className="tablet:hidden">
       <MobileBottomNav />
     </div>
   );

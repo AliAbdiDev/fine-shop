@@ -10,11 +10,11 @@ import { seedMockCart, useCart } from "@/core/states/cart";
 
 function CartSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <div className="space-y-4 lg:col-span-8">
+    <div className="grid grid-cols-1 gap-6 laptop:grid-cols-12">
+      <div className="space-y-4 laptop:col-span-8">
         <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
-      <div className="lg:col-span-4">
+      <div className="laptop:col-span-4">
         <Skeleton className="h-80 w-full rounded-2xl" />
       </div>
     </div>
@@ -37,17 +37,17 @@ export default function CartPage() {
     }
   }, [isHydrated, items.length]);
   return (
-    <main className="container mx-auto max-w-7xl px-3 pb-8 sm:px-4 md:pb-12">
+    <main className="container mx-auto max-w-7xl px-3 pb-8 tablet-sm:px-4 tablet:pb-12">
       {!isHydrated ? (
         <CartSkeleton />
       ) : items.length === 0 ? (
         <CartEmptyState />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+        <div className="grid grid-cols-1 items-start gap-6 laptop:grid-cols-12">
+          <div className="laptop:col-span-8">
             <CartItemList />
           </div>
-          <div className="lg:sticky lg:top-24 lg:col-span-4">
+          <div className="laptop:sticky laptop:top-24 laptop:col-span-4">
             <CartSummary />
           </div>
         </div>

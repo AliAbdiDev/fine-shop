@@ -15,7 +15,7 @@ import { SliderSkeleton } from "@/core/features/shop/shared/skeletons/slider-ske
 
 export default function LandingPage() {
   return (
-    <div className="space-y-8 pb-6 sm:space-y-12">
+    <div className="space-y-8 pb-6 tablet-sm:space-y-12">
       <section className="shop-section-space">
         <HeroSection />
       </section>

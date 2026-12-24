@@ -13,7 +13,7 @@ import { ROUTES } from "@/core/constants/misc";
 export function CartEmptyState() {
   return (
     <Card className="mx-auto my-12 max-w-lg border-dashed text-center">
-      <CardContent className="flex flex-col items-center justify-center p-8 sm:p-12">
+      <CardContent className="flex flex-col items-center justify-center p-8 tablet-sm:p-12">
         <div className="bg-muted/60 text-muted-foreground mb-6 flex h-20 w-20 items-center justify-center rounded-full">
           <ShoppingBag className="h-10 w-10 stroke-[1.5]" aria-hidden="true" />
         </div>

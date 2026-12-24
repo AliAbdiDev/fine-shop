@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 
 import { Toaster } from "sonner";
 
-import { BREAKPOINTS, ROUTES } from "@/core/constants/misc";
+import { BREAKPOINTS } from "@/core/constants/breakpoints";
+import { ROUTES } from "@/core/constants/misc";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 
 /**
@@ -13,7 +14,7 @@ import { useIsMobile } from "@/core/hooks/use-mobile";
  */
 export function AppToaster() {
   const pathname = usePathname();
-  const isMobile = useIsMobile(BREAKPOINTS.md);
+  const isMobile = useIsMobile(BREAKPOINTS.tablet);
   const isAdminMobile = Boolean(
     isMobile && pathname?.startsWith(ROUTES.ADMIN),
   );

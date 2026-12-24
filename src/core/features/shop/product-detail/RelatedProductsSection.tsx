@@ -46,7 +46,7 @@ export function RelatedProductsSection({
         </ButtonLink>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 tablet-sm:grid-cols-2 tablet:grid-cols-3 laptop:grid-cols-4">
         {isPending ? (
           <ProductCardSkeletons number={4} />
         ) : (

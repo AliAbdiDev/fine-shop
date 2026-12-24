@@ -39,10 +39,10 @@ function PageSkeleton({ className, ...props }: PageSkeletonProps) {
     >
       {/* Header: title + description + actions + back button */}
       <header className="mb-6 flex w-full items-center justify-between gap-6">
-        <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-1 flex-col gap-4 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
           <div className="flex flex-col gap-2">
-            <Skeleton className="h-6 w-48 max-w-full md:h-7" />
-            <Skeleton className="h-3 w-full max-w-72 md:h-4" />
+            <Skeleton className="h-6 w-48 max-w-full tablet:h-7" />
+            <Skeleton className="h-3 w-full max-w-72 tablet:h-4" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Skeleton className="h-9 w-24" />
@@ -55,7 +55,7 @@ function PageSkeleton({ className, ...props }: PageSkeletonProps) {
       {/* Content */}
       <div className="space-y-4">
         <Skeleton className="h-40 w-full rounded-lg" />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
           <Skeleton className="h-24 w-full rounded-lg" />
           <Skeleton className="h-24 w-full rounded-lg" />
         </div>
@@ -109,7 +109,7 @@ function PageHeader({
       )}
       {...props}
     >
-      <div className="mb-6 flex flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-1 flex-col gap-4 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
         {children}
       </div>
       {goBack && (
@@ -118,7 +118,7 @@ function PageHeader({
           size={"icon-lg"}
           variant={"outline"}
           aria-label="بازگشت"
-          className={"mb-6 min-h-11 min-w-11 sm:size-10"}
+          className={"mb-6 min-h-11 min-w-11 tablet-sm:size-10"}
           onClick={() => {
             router.back();
           }}
@@ -155,7 +155,7 @@ function PageTitle({ className, ...props }: PageTitleProps) {
     <h1
       data-slot="page-title"
       className={cn(
-        "font-vazir-bold text-foreground text-lg tracking-tight md:text-xl",
+        "font-vazir-bold text-foreground text-lg tracking-tight tablet:text-xl",
         className,
       )}
       {...props}
@@ -172,7 +172,7 @@ function PageDescription({ className, ...props }: PageDescriptionProps) {
   return (
     <p
       data-slot="page-description"
-      className={cn("text-muted-foreground text-xs md:text-sm", className)}
+      className={cn("text-muted-foreground text-xs tablet:text-sm", className)}
       {...props}
     />
   );

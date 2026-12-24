@@ -106,7 +106,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute top-1 right-1 rounded-full p-1"
               aria-label="حذف تصویر"
             >
-              <X className="size-7 md:size-6" />
+              <X className="size-7 tablet:size-6" />
             </button>
           )}
         </>

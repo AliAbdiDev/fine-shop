@@ -42,7 +42,7 @@ export function CartItemMobile({
   return (
     <Card
       size="sm"
-      className="ring-foreground/10 gap-0 overflow-hidden rounded-2xl shadow-xs md:hidden"
+      className="ring-foreground/10 gap-0 overflow-hidden rounded-2xl shadow-xs tablet:hidden"
     >
       <CardContent className="flex items-start gap-3 pt-3.5 pb-3">
         <Link

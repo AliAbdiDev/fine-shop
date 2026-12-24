@@ -353,7 +353,7 @@ function InputOTP({
       data-slot="input-otp"
       maxLength={length}
       containerClassName={cn(
-        "group/otp flex w-full mx-auto max-w-3xs sm:max-w-xs items-center has-disabled:opacity-50",
+        "group/otp flex w-full mx-auto max-w-3xs tablet-sm:max-w-xs items-center has-disabled:opacity-50",
         containerClassName,
       )}
       className={className}
@@ -419,8 +419,8 @@ function InputOTPSlot({ index, className, ...props }: InputOTPSlotProps) {
       data-active={isActive || undefined}
       data-filled={char !== null || undefined}
       className={cn(
-        "border-input bg-background relative flex size-9 shrink-0 items-center justify-center md:size-11",
-        "rounded-[16px] border text-base font-medium tabular-nums transition-[color,box-shadow,border-color] md:text-lg",
+        "border-input bg-background relative flex size-9 shrink-0 items-center justify-center tablet:size-11",
+        "rounded-[16px] border text-base font-medium tabular-nums transition-[color,box-shadow,border-color] tablet:text-lg",
         "data-active:border-ring data-active:ring-ring/50 data-active:z-10 data-active:ring-[3px]",
         "group-has-aria-invalid/otp:border-destructive",
         "group-has-aria-invalid/otp:data-active:ring-destructive/20 dark:group-has-aria-invalid/otp:data-active:ring-destructive/40",

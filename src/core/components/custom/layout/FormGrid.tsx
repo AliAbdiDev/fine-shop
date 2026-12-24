@@ -9,8 +9,8 @@ export function FormGrid({
     <div
       className={cn(
         "grid grid-cols-1",
-        "xs:grid-cols-2",
-        "lg:grid-cols-3",
+        "mobile-lg:grid-cols-2",
+        "laptop:grid-cols-3",
         "gap-8",
         className,
       )}

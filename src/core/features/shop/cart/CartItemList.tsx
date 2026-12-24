@@ -70,13 +70,13 @@ export function CartItemList() {
 
   if (items.length === 0) {
     return (
-      <Card className="ring-foreground/10 rounded-2xl p-8 text-center sm:p-12">
+      <Card className="ring-foreground/10 rounded-2xl p-8 text-center tablet-sm:p-12">
         <CardContent className="flex flex-col items-center justify-center gap-4 p-0">
           <div className="bg-muted flex h-20 w-20 items-center justify-center rounded-full">
             <ShoppingBag className="text-muted-foreground h-10 w-10 stroke-[1.5]" />
           </div>
           <div className="space-y-1">
-            <h2 className="font-heading font-vazir-bold text-lg sm:text-xl">
+            <h2 className="font-heading font-vazir-bold text-lg tablet-sm:text-xl">
               سبد خرید شما خالی است
             </h2>
             <p className="text-muted-foreground text-sm">
@@ -92,11 +92,11 @@ export function CartItemList() {
   }
 
   return (
-    <section className="flex flex-col gap-4 sm:gap-5" aria-label="سبد خرید">
+    <section className="flex flex-col gap-4 tablet-sm:gap-5" aria-label="سبد خرید">
       <Card className="ring-foreground/10 rounded-2xl py-0 shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between px-4 py-3.5 sm:px-6">
+        <CardHeader className="flex flex-row items-center justify-between px-4 py-3.5 tablet-sm:px-6">
           <div className="flex items-center gap-2">
-            <CardTitle className="font-heading font-vazir-bold text-base sm:text-lg">
+            <CardTitle className="font-heading font-vazir-bold text-base tablet-sm:text-lg">
               اقلام سبد خرید
             </CardTitle>
             <Badge variant="secondary" className="px-2 text-xs">
@@ -118,7 +118,7 @@ export function CartItemList() {
       </Card>
 
       {/* هر li یک قلم مستقل است و gap-4 / gap-5 بین کارت‌ها فاصله قطعی می‌گذارد */}
-      <ul className="flex flex-col gap-4 sm:gap-5">
+      <ul className="flex flex-col gap-4 tablet-sm:gap-5">
         {items.map((item) => (
           <CartItemRow key={item.id} item={item} />
         ))}

@@ -56,7 +56,7 @@ function ProductGrid({
 }) {
   if (isPending) {
     return (
-      <div className="3xl:grid-cols-4 grid gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+      <div className="3xl:grid-cols-4 grid gap-2 tablet-sm:grid-cols-2 tablet-sm:gap-4 desktop:grid-cols-3">
         <ProductCardSkeletons number={6} />
       </div>
     );
@@ -71,7 +71,7 @@ function ProductGrid({
   }
 
   return (
-    <div className="3xl:grid-cols-4 grid gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+    <div className="3xl:grid-cols-4 grid gap-2 tablet-sm:grid-cols-2 tablet-sm:gap-4 desktop:grid-cols-3">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
@@ -129,11 +129,11 @@ export function ExploreCatalog({
 
   return (
     <div className="mx-auto px-4 pt-1 pb-6">
-      <div className="flex flex-col gap-5 lg:flex-row">
+      <div className="flex flex-col gap-5 laptop:flex-row">
         <FilterSidebar {...filterProps} />
 
         <div className="flex-1 space-y-4">
-          <div className="flex items-center justify-between lg:hidden">
+          <div className="flex items-center justify-between laptop:hidden">
             <MobileFilterTrigger
               onOpen={() => setOpen(true)}
               activeCount={activeCount}

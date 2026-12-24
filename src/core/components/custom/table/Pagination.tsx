@@ -75,8 +75,8 @@ export function Pagination<TData extends RowData>({
   };
 
   return (
-    <div className="border-border flex flex-col-reverse items-center justify-between gap-4 border-t px-3 py-3 text-sm sm:flex-row">
-      <div className="text-muted-foreground flex items-center gap-4 text-xs sm:text-sm">
+    <div className="border-border flex flex-col-reverse items-center justify-between gap-4 border-t px-3 py-3 text-sm tablet-sm:flex-row">
+      <div className="text-muted-foreground flex items-center gap-4 text-xs tablet-sm:text-sm">
         {totalSelectedRows > 0 && (
           <span>{totalSelectedRows} ردیف انتخاب شده</span>
         )}
@@ -111,7 +111,7 @@ export function Pagination<TData extends RowData>({
         </div>
       </div>
 
-      <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex items-center gap-1 tablet-sm:gap-2">
         <button
           onClick={() => table.setPageIndex(0)}
           disabled={!table.getCanPreviousPage()}

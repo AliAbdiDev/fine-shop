@@ -129,7 +129,7 @@ function CheckboxList({
 
                 <span
                   title={option.name}
-                  className="sm:text-2sm truncate text-xs"
+                  className="tablet-sm:text-2sm truncate text-xs"
                 >
                   {option.name}
                 </span>
@@ -349,7 +349,7 @@ export function FilterSidebar(props: FilterSidebarProps) {
   return (
     <aside
       className={cn(
-        "bg-card border-border sticky top-4 hidden h-fit w-79 shrink-0 overflow-hidden rounded-lg border lg:block",
+        "bg-card border-border sticky top-4 hidden h-fit w-79 shrink-0 overflow-hidden rounded-lg border laptop:block",
         props.className,
       )}
     >
@@ -375,7 +375,7 @@ export function MobileFilterTrigger({
       variant="outline"
       size="sm"
       onClick={onOpen}
-      className="gap-2 lg:hidden"
+      className="gap-2 laptop:hidden"
     >
       فیلترها
       {activeCount > 0 && (

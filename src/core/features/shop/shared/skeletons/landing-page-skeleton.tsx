@@ -7,21 +7,21 @@ import { SliderSkeleton } from "./slider-skeleton";
  */
 export function LandingPageSkeleton() {
   return (
-    <div className="space-y-8 pb-6 sm:space-y-12">
+    <div className="space-y-8 pb-6 tablet-sm:space-y-12">
       {/* ── 1. Hero Section ── */}
       <section className="shop-section-space">
         <div className="relative overflow-hidden">
-          <div className="mx-auto grid items-center gap-8 md:grid-cols-2 md:gap-10">
+          <div className="mx-auto grid items-center gap-8 tablet:grid-cols-2 tablet:gap-10">
             {/* Text column */}
-            <div className="flex flex-col items-start gap-4 text-right md:gap-5">
+            <div className="flex flex-col items-start gap-4 text-right tablet:gap-5">
               <div className="flex items-center justify-start gap-2">
                 <Skeleton className="h-0.5 w-5.5 rounded-full" />
                 <Skeleton className="h-3 w-28 rounded-md" />
               </div>
 
               <div className="w-full space-y-2">
-                <Skeleton className="h-7 w-3/4 rounded-md sm:h-9 lg:h-10" />
-                <Skeleton className="h-7 w-1/2 rounded-md sm:h-9 lg:h-10" />
+                <Skeleton className="h-7 w-3/4 rounded-md tablet-sm:h-9 laptop:h-10" />
+                <Skeleton className="h-7 w-1/2 rounded-md tablet-sm:h-9 laptop:h-10" />
               </div>
 
               <div className="w-full max-w-md space-y-1.5">
@@ -29,9 +29,9 @@ export function LandingPageSkeleton() {
                 <Skeleton className="h-3.5 w-4/5 rounded-md" />
               </div>
 
-              <div className="flex w-full gap-1 max-md:pe-1 sm:w-auto sm:gap-3">
-                <Skeleton className="h-11 w-1/2 rounded-full sm:w-32" />
-                <Skeleton className="h-11 w-1/2 rounded-full sm:w-32" />
+              <div className="flex w-full gap-1 max-tablet:pe-1 tablet-sm:w-auto tablet-sm:gap-3">
+                <Skeleton className="h-11 w-1/2 rounded-full tablet-sm:w-32" />
+                <Skeleton className="h-11 w-1/2 rounded-full tablet-sm:w-32" />
               </div>
 
               <div className="mt-1 flex items-center gap-1.5">
@@ -41,7 +41,7 @@ export function LandingPageSkeleton() {
             </div>
 
             {/* Slider column */}
-            <div className="hidden w-full md:block">
+            <div className="hidden w-full tablet:block">
               <div className="bg-muted relative mx-auto aspect-4/3 w-full overflow-hidden rounded-2xl">
                 <Skeleton className="absolute top-4 right-4 h-6 w-28 rounded-full" />
                 <div className="absolute bottom-4 left-4 flex items-center gap-1.5">
@@ -59,17 +59,17 @@ export function LandingPageSkeleton() {
       <section className="shop-section-space">
         <div className="space-y-5">
           <div className="flex items-end justify-between">
-            <Skeleton className="h-5 w-44 rounded-md sm:h-6" />
+            <Skeleton className="h-5 w-44 rounded-md tablet-sm:h-6" />
             <Skeleton className="h-3.5 w-24 rounded-md" />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5 xl:grid-cols-7">
+          <div className="grid grid-cols-2 gap-3 tablet-sm:grid-cols-4 tablet-sm:gap-4 laptop:grid-cols-5 desktop:grid-cols-7">
             {Array.from({ length: 7 }).map((_, i) => (
               <div
                 key={i}
                 className="border-border bg-secondary flex h-41.5 flex-col items-center justify-start gap-3 rounded-2xl border px-3 py-5 text-center shadow-none ring-0"
               >
-                <Skeleton className="h-20 w-20 rounded-xl sm:h-24 sm:w-24" />
+                <Skeleton className="h-20 w-20 rounded-xl tablet-sm:h-24 tablet-sm:w-24" />
                 <div className="flex flex-col items-center gap-1.5">
                   <Skeleton className="h-3.5 w-20 rounded-md" />
                   <Skeleton className="h-2.5 w-14 rounded-md" />
@@ -84,7 +84,7 @@ export function LandingPageSkeleton() {
       <section className="shop-section-space bg-secondary py-5">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <Skeleton className="h-6 w-36 rounded-md sm:h-7" />
+            <Skeleton className="h-6 w-36 rounded-md tablet-sm:h-7" />
             <div className="flex items-center gap-1">
               <Skeleton className="h-8 w-8 rounded-md" />
               <Skeleton className="h-8 w-8 rounded-md" />
@@ -103,7 +103,7 @@ export function LandingPageSkeleton() {
       <section className="shop-section-space bg-card py-5">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <Skeleton className="h-6 w-36 rounded-md sm:h-7" />
+            <Skeleton className="h-6 w-36 rounded-md tablet-sm:h-7" />
             <div className="flex items-center gap-1">
               <Skeleton className="h-8 w-8 rounded-md" />
               <Skeleton className="h-8 w-8 rounded-md" />
@@ -122,11 +122,11 @@ export function LandingPageSkeleton() {
       <section className="shop-section-space">
         <div className="space-y-5">
           <div className="flex items-end justify-between">
-            <Skeleton className="h-5 w-44 rounded-md sm:h-6" />
+            <Skeleton className="h-5 w-44 rounded-md tablet-sm:h-6" />
             <Skeleton className="h-3.5 w-24 rounded-md" />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 tablet:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
@@ -150,11 +150,11 @@ export function LandingPageSkeleton() {
 
       {/* ── 6. Features Section ── */}
       <section className="shop-section-space">
-        <div className="border-border bg-secondary grid grid-cols-2 gap-3 rounded-2xl border p-4 sm:gap-4 sm:p-6 md:grid-cols-4">
+        <div className="border-border bg-secondary grid grid-cols-2 gap-3 rounded-2xl border p-4 tablet-sm:gap-4 tablet-sm:p-6 tablet:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="flex flex-col items-center gap-2 rounded-xl p-3 text-center sm:p-4"
+              className="flex flex-col items-center gap-2 rounded-xl p-3 text-center tablet-sm:p-4"
             >
               <Skeleton className="h-10 w-10 rounded-full" />
               <Skeleton className="h-4 w-24 rounded-md" />
@@ -168,24 +168,24 @@ export function LandingPageSkeleton() {
       <section className="shop-section-space">
         <div className="space-y-12">
           <div className="flex items-end justify-between">
-            <Skeleton className="h-5 w-44 rounded-md sm:h-6" />
+            <Skeleton className="h-5 w-44 rounded-md tablet-sm:h-6" />
             <Skeleton className="h-3.5 w-24 rounded-md" />
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="space-y-1">
-                <Skeleton className="h-7 w-20 rounded-md sm:h-9" />
+                <Skeleton className="h-7 w-20 rounded-md tablet-sm:h-9" />
                 <Skeleton className="h-3 w-24 rounded-md" />
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 tablet:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="border-border bg-secondary space-y-3 rounded-2xl border p-4 sm:p-5"
+                className="border-border bg-secondary space-y-3 rounded-2xl border p-4 tablet-sm:p-5"
               >
                 <div className="flex gap-1">
                   {Array.from({ length: 5 }).map((_, s) => (
@@ -208,15 +208,15 @@ export function LandingPageSkeleton() {
 
       {/* ── 8. Newsletter Section ── */}
       <section className="shop-section-space">
-        <div className="border-border bg-secondary grid items-center gap-6 rounded-2xl border p-6 sm:p-8 md:grid-cols-2 md:gap-10 md:p-10">
-          <div className="space-y-2 text-center md:text-right">
-            <Skeleton className="h-7 w-48 rounded-md sm:h-8" />
+        <div className="border-border bg-secondary grid items-center gap-6 rounded-2xl border p-6 tablet-sm:p-8 tablet:grid-cols-2 tablet:gap-10 tablet:p-10">
+          <div className="space-y-2 text-center tablet:text-right">
+            <Skeleton className="h-7 w-48 rounded-md tablet-sm:h-8" />
             <Skeleton className="h-3.5 w-64 rounded-md" />
           </div>
 
-          <div className="flex w-full flex-col gap-2 sm:flex-row">
+          <div className="flex w-full flex-col gap-2 tablet-sm:flex-row">
             <Skeleton className="h-11 flex-1 rounded-full" />
-            <Skeleton className="h-11 w-full rounded-full sm:w-24" />
+            <Skeleton className="h-11 w-full rounded-full tablet-sm:w-24" />
           </div>
         </div>
       </section>

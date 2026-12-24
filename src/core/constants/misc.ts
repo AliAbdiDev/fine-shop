@@ -4,14 +4,6 @@ import { type LayoutRoutes, type AppRoutes } from "../../../.next/types/routes";
 
 export const BRAND_NAME = 'سرو'
 
-export const BREAKPOINTS = {
-    xs: 480,
-    sm: 640,
-    md: 768,
-    lg: 1024,
-    xl: 1280,
-} as const
-
 export const APP_MODE = {
     isDev: () => process.env.NODE_ENV === 'development',
     isProd: () => process.env.NODE_ENV === 'production',

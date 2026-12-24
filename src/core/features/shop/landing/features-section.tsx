@@ -25,17 +25,17 @@ const features = [
 
 export function FeaturesSection() {
   return (
-    <div className="border-border bg-secondary grid grid-cols-2 gap-3 rounded-2xl border p-4 sm:gap-4 sm:p-6 md:grid-cols-4">
+    <div className="border-border bg-secondary grid grid-cols-2 gap-3 rounded-2xl border p-4 tablet-sm:gap-4 tablet-sm:p-6 tablet:grid-cols-4">
       {features.map(({ icon: Icon, title, desc }) => (
         <div
           key={title}
-          className="flex flex-col items-center gap-2 rounded-xl p-3 text-center sm:p-4"
+          className="flex flex-col items-center gap-2 rounded-xl p-3 text-center tablet-sm:p-4"
         >
           <div className="bg-card/70 flex h-10 w-10 items-center justify-center rounded-full">
             <Icon className="text-primary h-5 w-5" />
           </div>
-          <h3 className="font-vazir-bold text-xs sm:text-sm">{title}</h3>
-          <p className="text-muted-foreground text-2xs leading-relaxed sm:text-xs">
+          <h3 className="font-vazir-bold text-xs tablet-sm:text-sm">{title}</h3>
+          <p className="text-muted-foreground text-2xs leading-relaxed tablet-sm:text-xs">
             {desc}
           </p>
         </div>

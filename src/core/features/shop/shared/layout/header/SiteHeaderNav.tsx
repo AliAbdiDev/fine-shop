@@ -33,10 +33,10 @@ function DesktopNav({
         <DesktopAllCategories categories={categories} />
         <Separator orientation="vertical" className="shrink-0" />
         <div className="flex w-full items-center justify-between">
-          <div className="flex items-center gap-3 overflow-x-auto lg:gap-5">
+          <div className="flex items-center gap-3 overflow-x-auto laptop:gap-5">
             <Link
               href={ROUTES.SHOP as Route}
-              className="text-foreground hover:text-primary text-2xs shrink-0 whitespace-nowrap transition-colors lg:text-xs"
+              className="text-foreground hover:text-primary text-2xs shrink-0 whitespace-nowrap transition-colors laptop:text-xs"
             >
               کل محصولات
             </Link>
@@ -44,7 +44,7 @@ function DesktopNav({
               <Link
                 key={cat.id}
                 href={getCategoryRoute(cat.slug)}
-                className="text-foreground hover:text-primary text-2xs shrink-0 whitespace-nowrap transition-colors lg:text-xs"
+                className="text-foreground hover:text-primary text-2xs shrink-0 whitespace-nowrap transition-colors laptop:text-xs"
               >
                 {cat.name}
               </Link>
@@ -107,12 +107,12 @@ function MobileNav({
 function NavSkeleton() {
   return (
     <>
-      <div className="border-border bg-card shop-section-space border-b py-4 max-md:hidden">
+      <div className="border-border bg-card shop-section-space border-b py-4 max-tablet:hidden">
         <div className="flex items-center gap-4">
           <div className="bg-muted h-9 w-36 animate-pulse rounded-md" />
           <div className="bg-border h-4 w-px shrink-0" />
           <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-3 lg:gap-5">
+            <div className="flex items-center gap-3 laptop:gap-5">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
                   key={i}
@@ -125,7 +125,7 @@ function NavSkeleton() {
         </div>
       </div>
 
-      <div className="border-border bg-card shop-section-space border-b py-4 md:hidden">
+      <div className="border-border bg-card shop-section-space border-b py-4 tablet:hidden">
         <div className="flex items-center justify-between">
           <div className="bg-muted h-9 w-32 animate-pulse rounded-md" />
           <div className="flex items-center gap-4">
@@ -149,8 +149,8 @@ export function SiteHeaderNav() {
 
   return (
     <>
-      <DesktopNav className="max-md:hidden" categories={categories} />
-      <MobileNav className="md:hidden" categories={categories} />
+      <DesktopNav className="max-tablet:hidden" categories={categories} />
+      <MobileNav className="tablet:hidden" categories={categories} />
     </>
   );
 }

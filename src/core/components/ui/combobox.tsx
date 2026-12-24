@@ -226,7 +226,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "recessed bg-input/50 focus-within:border-ring focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40 flex min-h-11 flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl border border-transparent bg-clip-padding px-3 py-2 text-sm transition-[color,box-shadow] duration-200 focus-within:ring-3 has-aria-invalid:ring-3 has-data-[slot=combobox-chip]:px-2 md:min-h-10 md:text-sm",
+        "recessed bg-input/50 focus-within:border-ring focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40 flex min-h-11 flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl border border-transparent bg-clip-padding px-3 py-2 text-sm transition-[color,box-shadow] duration-200 focus-within:ring-3 has-aria-invalid:ring-3 has-data-[slot=combobox-chip]:px-2 tablet:min-h-10 tablet:text-sm",
         className,
       )}
       {...props}
@@ -251,7 +251,7 @@ function ComboboxChip({
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "bg-input text-foreground dark:bg-input/60 flex min-h-9 w-fit items-center justify-center gap-1.5 rounded-2xl px-3 py-1 text-sm font-medium whitespace-nowrap has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-1.5 md:min-h-7 md:gap-1.5 md:px-2.5 md:py-0.5 md:text-xs md:has-data-[slot=combobox-chip-remove]:pe-1",
+        "bg-input text-foreground dark:bg-input/60 flex min-h-9 w-fit items-center justify-center gap-1.5 rounded-2xl px-3 py-1 text-sm font-medium whitespace-nowrap has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-1.5 tablet:min-h-7 tablet:gap-1.5 tablet:px-2.5 tablet:py-0.5 tablet:text-xs tablet:has-data-[slot=combobox-chip-remove]:pe-1",
         onRemove && "cursor-pointer",
         className,
       )}
@@ -284,7 +284,7 @@ function ComboboxChip({
           render={
             <Button variant="ghost" size="icon-xs" aria-label="حذف مورد" />
           }
-          className="-ms-0.5 size-5 opacity-60 hover:opacity-100 aria-disabled:pointer-events-none md:size-4.5"
+          className="-ms-0.5 size-5 opacity-60 hover:opacity-100 aria-disabled:pointer-events-none tablet:size-4.5"
           data-slot="combobox-chip-remove"
         >
           <XIcon className="pointer-events-none" />

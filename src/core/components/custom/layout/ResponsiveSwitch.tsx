@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { isUndefined } from "@sindresorhus/is";
 
-import { BREAKPOINTS } from "@/core/constants/misc";
+import { DEFAULT_MOBILE_BREAKPOINT } from "@/core/constants/breakpoints";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 
 type ResponsiveSwitchProps = {
@@ -22,7 +22,7 @@ export function ResponsiveSwitch({
   mobile,
   desktop,
   fallback = null,
-  breakpoint = BREAKPOINTS.md,
+  breakpoint = DEFAULT_MOBILE_BREAKPOINT,
 }: ResponsiveSwitchProps) {
   const isMobile = useIsMobile(breakpoint);
 

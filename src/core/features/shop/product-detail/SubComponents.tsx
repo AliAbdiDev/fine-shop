@@ -119,7 +119,7 @@ export function ProductMobileCarousel({
   return (
     <section
       aria-label="تصاویر محصول"
-      className="flex flex-col items-center gap-3 lg:hidden"
+      className="flex flex-col items-center gap-3 laptop:hidden"
     >
       {images.length > 0 ? (
         <div
@@ -185,7 +185,7 @@ export function ProductDescription({ description }: { description?: string }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-vazir-bold text-foreground text-lg lg:text-xl">
+      <h2 className="font-vazir-bold text-foreground text-lg laptop:text-xl">
         توضیحات تکمیلی و بررسی تخصصی
       </h2>
       <div className={cn("max-w-prose", !expanded && "relative pb-8")}>
@@ -247,7 +247,7 @@ export function ProductMobileStickyBar({
   onAddToCart,
 }: ProductMobileStickyBarProps) {
   return (
-    <div className="bg-card border-border fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 shadow-lg lg:hidden">
+    <div className="bg-card border-border fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 shadow-lg laptop:hidden">
       <div className="flex items-center justify-between gap-3">
         <Button
           type="button"
@@ -318,7 +318,7 @@ export function ProductPrice({
           )}
         </div>
       )}
-      <span className="font-vazir-bold text-foreground text-2xl tabular-nums lg:text-[28px]">
+      <span className="font-vazir-bold text-foreground text-2xl tabular-nums laptop:text-[28px]">
         {finalPrice != null ? formatPrice(finalPrice) : "ناموجود"}
       </span>
     </div>

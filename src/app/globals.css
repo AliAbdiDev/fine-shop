@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./breakpoints.generated.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -9,7 +10,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --breakpoint-xs: 30rem;
   /* ── typography ── */
   --font-mono: var(--font-mono-stack);
   --font-vazir: var(--vazir-regular);
@@ -222,7 +222,7 @@
 }
 
 @utility shop-section-space {
-  @apply px-5 pb-5 md:px-18;
+  @apply px-5 pb-5 tablet:px-18;
 }
 
 @utility transition-spring-indicator {

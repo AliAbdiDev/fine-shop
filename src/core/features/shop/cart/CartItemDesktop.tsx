@@ -39,13 +39,13 @@ export function CartItemDesktop({
   onRemove,
 }: CartItemViewProps) {
   return (
-    <Card className="ring-foreground/10 hidden overflow-hidden rounded-2xl py-0 shadow-xs md:block">
-      <CardContent className="grid min-w-0 grid-cols-12 items-center gap-3 px-4 py-4 lg:gap-4 lg:px-5 lg:py-5">
+    <Card className="ring-foreground/10 hidden overflow-hidden rounded-2xl py-0 shadow-xs tablet:block">
+      <CardContent className="grid min-w-0 grid-cols-12 items-center gap-3 px-4 py-4 laptop:gap-4 laptop:px-5 laptop:py-5">
         {/* ستون محصول */}
-        <div className="col-span-12 flex min-w-0 items-center gap-3 lg:col-span-5 lg:gap-4">
+        <div className="col-span-12 flex min-w-0 items-center gap-3 laptop:col-span-5 laptop:gap-4">
           <Link
             href="/shop"
-            className="bg-muted relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border transition-opacity hover:opacity-90 lg:h-20 lg:w-20"
+            className="bg-muted relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border transition-opacity hover:opacity-90 laptop:h-20 laptop:w-20"
           >
             {item.image ? (
               <Image
@@ -58,7 +58,7 @@ export function CartItemDesktop({
               />
             ) : (
               <div className="text-muted-foreground flex h-full w-full items-center justify-center">
-                <Package className="h-7 w-7 stroke-[1.5] lg:h-8 lg:w-8" />
+                <Package className="h-7 w-7 stroke-[1.5] laptop:h-8 laptop:w-8" />
               </div>
             )}
           </Link>
@@ -89,9 +89,9 @@ export function CartItemDesktop({
         </div>
 
         {/* ستون قیمت واحد */}
-        <div className="col-span-4 flex min-w-0 flex-col items-center justify-center gap-1 lg:col-span-2">
+        <div className="col-span-4 flex min-w-0 flex-col items-center justify-center gap-1 laptop:col-span-2">
           <div className="flex max-w-full flex-wrap items-baseline justify-center gap-1">
-            <span className="font-vazir-bold text-xs tabular-nums lg:text-sm">
+            <span className="font-vazir-bold text-xs tabular-nums laptop:text-sm">
               {toPersianNum(effectivePrice)}
             </span>
             <span className="text-muted-foreground text-[11px]">تومان</span>
@@ -112,7 +112,7 @@ export function CartItemDesktop({
         </div>
 
         {/* ستون کنترل تعداد */}
-        <div className="col-span-4 flex min-w-0 flex-col items-center justify-center gap-1 lg:col-span-2">
+        <div className="col-span-4 flex min-w-0 flex-col items-center justify-center gap-1 laptop:col-span-2">
           <div className="bg-muted/40 ring-foreground/10 flex shrink-0 items-center rounded-lg p-0.5 ring-1">
             <Button
               type="button"
@@ -150,13 +150,13 @@ export function CartItemDesktop({
         </div>
 
         {/* ستون جمع کل و دکمه حذف */}
-        <div className="col-span-4 flex min-w-0 items-center justify-end gap-2 lg:col-span-3 lg:gap-3">
+        <div className="col-span-4 flex min-w-0 items-center justify-end gap-2 laptop:col-span-3 laptop:gap-3">
           <div className="flex min-w-0 flex-col items-end">
             <div className="flex max-w-full flex-wrap items-baseline justify-end gap-1">
-              <span className="font-vazir-bold text-sm tabular-nums lg:text-base">
+              <span className="font-vazir-bold text-sm tabular-nums laptop:text-base">
                 {toPersianNum(rowTotal)}
               </span>
-              <span className="text-muted-foreground text-[11px] lg:text-xs">
+              <span className="text-muted-foreground text-[11px] laptop:text-xs">
                 تومان
               </span>
             </div>

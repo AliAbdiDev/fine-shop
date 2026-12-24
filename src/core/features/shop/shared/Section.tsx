@@ -25,12 +25,12 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <div className={cn("flex items-end justify-between", className)}>
-      <h2 className="font-vazir-bold text-sm sm:text-xl">{title}</h2>
+      <h2 className="font-vazir-bold text-sm tablet-sm:text-xl">{title}</h2>
 
       {action ?? (
         <Link
           href={href ?? "#"}
-          className="text-primary text-2xs flex items-center gap-1 md:text-xs"
+          className="text-primary text-2xs flex items-center gap-1 tablet:text-xs"
         >
           {linkText}
           <ArrowLeft className="h-3.5 w-3.5" />

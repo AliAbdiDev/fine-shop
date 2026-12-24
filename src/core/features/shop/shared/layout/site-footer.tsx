@@ -54,7 +54,7 @@ export function SiteFooter() {
   return (
     <footer className="bg-tertiary text-tertiary-foreground">
       <div className=" pt-14 pb-7 shop-section-space">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr_1fr_1.3fr]">
+        <div className="grid gap-10 tablet:grid-cols-2 laptop:grid-cols-[1.8fr_1fr_1fr_1fr_1.3fr]">
           {/* Brand column */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -174,7 +174,7 @@ export function SiteFooter() {
         <Separator className="my-8 bg-white/15" />
 
         {/* Bottom section */}
-        <div className="md:text-2xs flex flex-col items-center justify-between gap-2 text-[10px] md:flex-row">
+        <div className="tablet:text-2xs flex flex-col items-center justify-between gap-2 text-[10px] tablet:flex-row">
           <p>{BRAND_NAME} یک فروشگاه مفهومی برای انتخاب‌های تازه</p>
           <p>© ۱۴۰۵ {BRAND_NAME}. همه حقوق محفوظ است.</p>
         </div>

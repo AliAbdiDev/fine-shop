@@ -171,7 +171,7 @@ function OrderCardItem({
     <Card className="border-border bg-card shadow-sm transition-shadow hover:shadow-md">
       {/* Order Header */}
       <CardHeader className="bg-muted/20 border-b pb-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5 font-mono text-sm font-semibold">
               <Hash
@@ -299,22 +299,22 @@ function OrderCardItem({
       </CardContent>
 
       {/* Order Footer with Total and Invoice Action */}
-      <CardFooter className="bg-muted/10 flex flex-col gap-3 border-t py-3 sm:flex-row sm:items-center sm:justify-between">
+      <CardFooter className="bg-muted/10 flex flex-col gap-3 border-t py-3 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
         <div className="flex items-baseline gap-2">
           <span className="text-muted-foreground text-xs">مبلغ کل سفارش:</span>
-          <span className="text-foreground text-sm font-bold sm:text-base">
+          <span className="text-foreground text-sm font-bold tablet-sm:text-base">
             {formatToman(order.totalPrice)}
           </span>
         </div>
 
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full items-center gap-2 tablet-sm:w-auto">
           {/* View Official Invoice in Modal */}
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => onViewInvoice(order)}
-            className="min-h-[38px] w-full cursor-pointer gap-1.5 sm:w-auto"
+            className="min-h-[38px] w-full cursor-pointer gap-1.5 tablet-sm:w-auto"
             aria-label={`مشاهده فاکتور رسمی سفارش ${order.orderNumber}`}
           >
             <Receipt className="size-3.5" aria-hidden="true" />
@@ -371,14 +371,14 @@ export function ProfileOrdersTab() {
       aria-labelledby="profile-orders-heading"
     >
       {/* Header and description */}
-      <div className="border-border bg-card rounded-2xl border p-4 shadow-sm sm:p-6">
+      <div className="border-border bg-card rounded-2xl border p-4 shadow-sm tablet-sm:p-6">
         <h2
           id="profile-orders-heading"
-          className="text-foreground font-vazir-bold text-lg sm:text-xl"
+          className="text-foreground font-vazir-bold text-lg tablet-sm:text-xl"
         >
           سوابق و گزارش سفارش‌ها
         </h2>
-        <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
+        <p className="text-muted-foreground mt-1 text-xs tablet-sm:text-sm">
           مشاهده، پیگیری و دریافت فاکتور رسمی کلیه سفارش‌های ثبت شده در حساب شما
         </p>
 

@@ -71,7 +71,7 @@ function DesktopActions({ showText }: { showText: boolean }) {
   const { isLoading, isSignedIn, userInfo } = useAuthState();
 
   return (
-    <div className="mr-auto flex items-center gap-1 md:gap-3">
+    <div className="mr-auto flex items-center gap-1 tablet:gap-3">
       <ButtonLink
         variant="ghost"
         size={isSignedIn ? "icon" : "default"}
@@ -89,7 +89,7 @@ function DesktopActions({ showText }: { showText: boolean }) {
           <>
             <User2 className="h-5 w-5" aria-hidden />
             {showText && (
-              <span className="text-[13px] max-md:hidden">ورود / ثبت‌نام</span>
+              <span className="text-[13px] max-tablet:hidden">ورود / ثبت‌نام</span>
             )}
           </>
         )}
@@ -104,7 +104,7 @@ function DesktopActions({ showText }: { showText: boolean }) {
       >
         <ShoppingBag className="h-5 w-5" aria-hidden />
         {showText && (
-          <span className="hidden text-[13px] md:inline">سبد خرید</span>
+          <span className="hidden text-[13px] tablet:inline">سبد خرید</span>
         )}
         <CartBadge />
       </Button>

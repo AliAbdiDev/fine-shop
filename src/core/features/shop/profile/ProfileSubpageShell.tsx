@@ -26,7 +26,7 @@ export function ProfileSubpageShell({
   if (!tokenIsHydrated || !userInfoIsHydrated) {
     return (
       <div
-        className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6"
+        className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 py-4 tablet-sm:px-6 tablet-sm:py-6"
         role="status"
         aria-busy="true"
         aria-label="در حال بارگذاری اطلاعات"
@@ -46,7 +46,7 @@ export function ProfileSubpageShell({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 py-4 tablet-sm:px-6 tablet-sm:py-6">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <ButtonLink
@@ -57,7 +57,7 @@ export function ProfileSubpageShell({
           >
             <ArrowRight className="size-4" aria-hidden="true" />
           </ButtonLink>
-          <h1 className="font-vazir-bold text-foreground text-base text-balance sm:text-lg">
+          <h1 className="font-vazir-bold text-foreground text-base text-balance tablet-sm:text-lg">
             {title}
           </h1>
         </div>

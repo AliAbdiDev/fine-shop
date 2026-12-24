@@ -68,8 +68,8 @@ export function ProductDetailContent({
 
   return (
     <>
-      <main className="shop-section-space w-full pt-4 pb-28 lg:py-8">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[55fr_45fr]">
+      <main className="shop-section-space w-full pt-4 pb-28 laptop:py-8">
+        <div className="grid grid-cols-1 items-start gap-8 laptop:grid-cols-[55fr_45fr]">
           {/* Mobile Swipeable Image Carousel */}
           <ProductMobileCarousel
             images={media.images}
@@ -81,13 +81,13 @@ export function ProductDetailContent({
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               {product.categoryLabel && (
-                <div className="text-muted-foreground hidden items-center gap-1 text-xs lg:flex">
+                <div className="text-muted-foreground hidden items-center gap-1 text-xs laptop:flex">
                   <span>{product.categoryLabel}</span>
                   <ChevronLeft className="size-3.5" aria-hidden="true" />
                   <span className="text-foreground">{product.title}</span>
                 </div>
               )}
-              <h1 className="font-vazir-bold text-foreground text-2xl leading-tight text-balance lg:text-4xl">
+              <h1 className="font-vazir-bold text-foreground text-2xl leading-tight text-balance laptop:text-4xl">
                 {product.title}
               </h1>
             </div>
@@ -113,7 +113,7 @@ export function ProductDetailContent({
           </section>
 
           {/* Left Column (45% in RTL): Sticky Purchase Card (Desktop) */}
-          <aside className="hidden w-full lg:sticky lg:top-6 lg:block">
+          <aside className="hidden w-full laptop:sticky laptop:top-6 laptop:block">
             <article className="bg-card border-border flex flex-col gap-6 rounded-2xl border p-6">
               <ProductGallery
                 images={media.images}

@@ -35,7 +35,7 @@ export function SearchInput({
         value={value}
         onValueChange={(val) => onChange(val)}
         placeholder={placeholder}
-        className="min-h-11 w-full pr-10 pl-12 md:min-h-9 md:pl-10"
+        className="min-h-11 w-full pr-10 pl-12 tablet:min-h-9 tablet:pl-10"
       />
       {hasValue && (
         <Button
@@ -44,7 +44,7 @@ export function SearchInput({
           size="icon"
           aria-label="پاک کردن جستجو"
           onClick={() => onChange("")}
-          className="text-muted-foreground hover:text-foreground absolute top-1/2 left-0 size-11 -translate-y-1/2 md:size-9"
+          className="text-muted-foreground hover:text-foreground absolute top-1/2 left-0 size-11 -translate-y-1/2 tablet:size-9"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </Button>

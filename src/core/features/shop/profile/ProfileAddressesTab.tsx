@@ -226,19 +226,19 @@ export function ProfileAddressesTab() {
   return (
     <div className="space-y-6">
       {/* Header section with title and add action button */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
         <div>
-          <h2 className="text-foreground font-vazir-bold text-lg sm:text-xl">
+          <h2 className="text-foreground font-vazir-bold text-lg tablet-sm:text-xl">
             آدرس‌های من
           </h2>
-          <p className="text-muted-foreground text-xs sm:text-sm">
+          <p className="text-muted-foreground text-xs tablet-sm:text-sm">
             مدیریت و ثبت نشانی‌های ارسال سفارش‌ها
           </p>
         </div>
 
         <Button
           onClick={handleOpenCreateDialog}
-          className="gap-2 self-start sm:self-auto"
+          className="gap-2 self-start tablet-sm:self-auto"
         >
           <Plus className="size-4" />
           <span>افزودن آدرس جدید</span>
@@ -254,7 +254,7 @@ export function ProfileAddressesTab() {
           <h3 className="text-foreground text-base font-semibold">
             هنوز آدرسی ثبت نکرده‌اید
           </h3>
-          <p className="text-muted-foreground mt-1 max-w-sm text-xs sm:text-sm">
+          <p className="text-muted-foreground mt-1 max-w-sm text-xs tablet-sm:text-sm">
             برای ثبت سریع‌تر و آسان‌تر سفارش‌ها، می‌توانید نشانی‌های تحویل خود
             را در این بخش اضافه کنید.
           </p>
@@ -265,7 +265,7 @@ export function ProfileAddressesTab() {
         </Card>
       ) : (
         /* Address Cards Grid */
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 laptop:grid-cols-2">
           {addresses.map((address) => (
             <Card
               key={address.id}
@@ -294,7 +294,7 @@ export function ProfileAddressesTab() {
                       )}
                     </div>
                     <div>
-                      <CardTitle className="text-foreground text-sm font-semibold sm:text-base">
+                      <CardTitle className="text-foreground text-sm font-semibold tablet-sm:text-base">
                         {address.title}
                       </CardTitle>
                       <p className="text-muted-foreground text-xs">
@@ -315,7 +315,7 @@ export function ProfileAddressesTab() {
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-3 pb-3 text-xs sm:text-sm">
+              <CardContent className="space-y-3 pb-3 text-xs tablet-sm:text-sm">
                 {/* Full street address details */}
                 <p className="text-foreground leading-relaxed">
                   {address.addressDetail}
@@ -409,7 +409,7 @@ export function ProfileAddressesTab() {
 
       {/* Add / Edit Address Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto tablet-sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
               {editingAddressId ? "ویرایش آدرس" : "افزودن آدرس جدید"}
@@ -427,11 +427,11 @@ export function ProfileAddressesTab() {
             className="pt-2"
           >
             <FieldGroup>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 tablet-sm:grid-cols-2">
                 <FormField
                   name="title"
                   label="عنوان آدرس"
-                  className="sm:col-span-2"
+                  className="tablet-sm:col-span-2"
                 >
                   {({ field }) => (
                     <Input
@@ -483,7 +483,7 @@ export function ProfileAddressesTab() {
                   name="postalCode"
                   label="کد پستی (۱۰ رقم)"
                   normalize={normalizeNumerals}
-                  className="sm:col-span-2"
+                  className="tablet-sm:col-span-2"
                 >
                   {({ field }) => (
                     <Input
@@ -499,7 +499,7 @@ export function ProfileAddressesTab() {
                 <FormField
                   name="addressDetail"
                   label="نشانی دقیق پستی"
-                  className="sm:col-span-2"
+                  className="tablet-sm:col-span-2"
                 >
                   {({ field }) => (
                     <Textarea
@@ -514,7 +514,7 @@ export function ProfileAddressesTab() {
                   name="isDefault"
                   label="این آدرس به عنوان آدرس پیش‌فرض تحویل سفارش تنظیم شود."
                   orientation="horizontal"
-                  className="pt-1 sm:col-span-2"
+                  className="pt-1 tablet-sm:col-span-2"
                 >
                   {({ field }) => (
                     <Checkbox

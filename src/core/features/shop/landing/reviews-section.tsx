@@ -37,21 +37,21 @@ export function ReviewsSection() {
       <div className="grid grid-cols-3 gap-4">
         {stats.map((s) => (
           <div key={s.label} className="text-brand-dark">
-            <p className="font-vazir-bold text-tertiary-strong text-xl sm:text-3xl">
+            <p className="font-vazir-bold text-tertiary-strong text-xl tablet-sm:text-3xl">
               {s.value}
             </p>
-            <p className="text-muted-foreground text-2xs mt-1 sm:text-xs">
+            <p className="text-muted-foreground text-2xs mt-1 tablet-sm:text-xs">
               {s.label}
             </p>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 tablet:grid-cols-3">
         {reviews.map((r) => (
           <div
             key={r.name}
-            className="border-border bg-secondary space-y-3 rounded-2xl border p-4 sm:p-5"
+            className="border-border bg-secondary space-y-3 rounded-2xl border p-4 tablet-sm:p-5"
           >
             <div className="flex gap-0.5">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -65,7 +65,7 @@ export function ReviewsSection() {
                 />
               ))}
             </div>
-            <p className="text-foreground/80 text-xs leading-relaxed sm:text-sm">
+            <p className="text-foreground/80 text-xs leading-relaxed tablet-sm:text-sm">
               {r.text}
             </p>
             <div className="border-border border-t pt-3">

@@ -190,7 +190,7 @@ export function DataTable<TData extends RowData>({
         containerClassName,
       )}
     >
-      <div className="bg-background min-h-[40vh] w-full overflow-auto md:min-h-[56vh]">
+      <div className="bg-background min-h-[40vh] w-full overflow-auto tablet:min-h-[56vh]">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

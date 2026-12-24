@@ -32,7 +32,7 @@ export function CategoriesSection() {
         linkText="همه دسته‌بندی‌ها"
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 tablet-sm:grid-cols-4 tablet-sm:gap-4 laptop:grid-cols-5 desktop:grid-cols-7">
         {items.map((item, i) => (
           <Link key={item.title} href={`/shop`}>
             <Card
@@ -41,7 +41,7 @@ export function CategoriesSection() {
                 "hover:brightness-95",
               )}
             >
-              <div className="relative h-20 w-20 sm:h-24 sm:w-24">
+              <div className="relative h-20 w-20 tablet-sm:h-24 tablet-sm:w-24">
                 <Image
                   src={`/images/landing/cats/cat-${i + 1}.png`}
                   alt={item.title}
@@ -55,10 +55,10 @@ export function CategoriesSection() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <p className="font-vazir-bold text-xs sm:text-[13px]">
+                <p className="font-vazir-bold text-xs tablet-sm:text-[13px]">
                   {item.title}
                 </p>
-                <p className="text-muted-foreground sm:text-2xs text-[10px]">
+                <p className="text-muted-foreground tablet-sm:text-2xs text-[10px]">
                   بیش از {toPersianNum(item.count)} کالا
                 </p>
               </div>

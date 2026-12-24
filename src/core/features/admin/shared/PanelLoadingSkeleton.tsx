@@ -14,10 +14,10 @@ export function PanelLoadingSkeleton({
 }: PanelLoadingSkeletonProps) {
   return (
     <>
-      <div className="md:hidden">
+      <div className="tablet:hidden">
         <MobileListSkeleton count={mobileCount} />
       </div>
-      <div className="hidden md:block">
+      <div className="hidden tablet:block">
         <PageSkeleton />
       </div>
     </>

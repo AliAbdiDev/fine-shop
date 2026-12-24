@@ -3,8 +3,8 @@ import { Skeleton } from "@/core/components/ui/skeleton";
 export function ProductDetailSkeleton() {
   return (
     <div className="bg-background text-foreground min-h-screen">
-      <main className="shop-section-space flex w-full flex-col items-start justify-between gap-12 py-10 lg:flex-row">
-        <section className="w-full lg:w-7/12">
+      <main className="shop-section-space flex w-full flex-col items-start justify-between gap-12 py-10 laptop:flex-row">
+        <section className="w-full laptop:w-7/12">
           <Skeleton className="aspect-square max-h-[500px] w-full rounded-xl" />
           <div className="mt-4 flex gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -12,7 +12,7 @@ export function ProductDetailSkeleton() {
             ))}
           </div>
         </section>
-        <section className="w-full space-y-6 lg:w-5/12">
+        <section className="w-full space-y-6 laptop:w-5/12">
           <div className="space-y-3">
             <Skeleton className="h-8 w-3/4" />
             <Skeleton className="h-4 w-full" />

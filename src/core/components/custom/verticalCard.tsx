@@ -127,7 +127,7 @@ export function VerticalCard({
           )}
         >
           {badge && (
-            <div className="text-destructive text-[10px] font-medium sm:text-xs">
+            <div className="text-destructive text-[10px] font-medium tablet-sm:text-xs">
               {badge}
             </div>
           )}

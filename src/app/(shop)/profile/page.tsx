@@ -22,7 +22,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/core/components/ui/tabs";
-import { BREAKPOINTS, ROUTES } from "@/core/constants/misc";
+import { BREAKPOINTS } from "@/core/constants/breakpoints";
+import { ROUTES } from "@/core/constants/misc";
 import {
   ProfileAddressesTab,
   ProfileInfoTab,
@@ -52,7 +53,7 @@ const MOBILE_PROFILE_LINKS = [
 function ProfileSkeleton() {
   return (
     <div
-      className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 sm:py-8"
+      className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 tablet-sm:py-8"
       role="status"
       aria-busy="true"
       aria-live="polite"
@@ -71,7 +72,7 @@ function ProfileSkeleton() {
       <Card>
         <CardHeader className="flex flex-col gap-3 pb-6">
           <div className="flex items-center gap-4">
-            <Skeleton className="size-16 rounded-full sm:size-20" />
+            <Skeleton className="size-16 rounded-full tablet-sm:size-20" />
             <div className="flex flex-col gap-2">
               <Skeleton className="h-6 w-40" />
               <Skeleton className="h-4 w-56" />
@@ -79,7 +80,7 @@ function ProfileSkeleton() {
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 tablet-sm:grid-cols-2">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
@@ -167,13 +168,13 @@ function MobileProfileMenu({ userInfo }: { userInfo: Partial<User> | null }) {
 /**
  * Buyer Profile Page:
  * - Mobile (< 640px / `sm`): renders lightweight profile overview card + navigation links.
- * - Desktop (>= 640px / `sm` and up): renders the 3-tab interface.
+ * - Desktop (>= 640px / `tablet-sm` and up): renders the 3-tab interface.
  */
 export default function BuyerProfilePage() {
   const tokenIsHydrated = useAuthSelector.useTokenIsHydrated();
   const userInfoIsHydrated = useAuthSelector.useUserInfoIsHydrated();
   const userInfo = useAuthSelector.useUserInfo();
-  const isMobile = useIsMobile(BREAKPOINTS.sm);
+  const isMobile = useIsMobile(BREAKPOINTS["tablet-sm"]);
 
   if (!tokenIsHydrated || !userInfoIsHydrated || isMobile === undefined) {
     return <ProfileSkeleton />;
@@ -182,7 +183,7 @@ export default function BuyerProfilePage() {
   if (isMobile) return <MobileProfileMenu userInfo={userInfo} />;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-3 py-4 sm:px-6 sm:py-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-3 py-4 tablet-sm:px-6 tablet-sm:py-6">
       {/* Hidden top-level heading for screen reader navigation hierarchy */}
       <h1 className="sr-only">پروفایل کاربری و تنظیمات حساب</h1>
 
