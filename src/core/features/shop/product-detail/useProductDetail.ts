@@ -18,7 +18,6 @@ import {
     computeVariantPricing,
     findVariantByAttributes,
     normalizeProductImages,
-    pickDefaultVariant,
     processAttributes,
     type ProcessedAttribute,
     type VariantPricing,
@@ -41,12 +40,10 @@ function useResetOnChange<T>(key: T, reset: () => void) {
     }
 }
 
-function resolveDefaultColorValue(
-    defaultVariant: ProductVariant | null | undefined,
-    colorList?: ProductColorResponse[],
+function resolveInitialColorValue(
+    initialVariant: ProductVariant | null | undefined,
 ): string {
-    if (defaultVariant?.color?.value) return defaultVariant.color.value;
-    return colorList?.[0]?.value ?? "";
+    return initialVariant?.color?.value ?? "";
 }
 
 function findMatchingVariant(
@@ -81,7 +78,7 @@ function useVariantSelection({
     attributeList,
     colorList,
 }: UseVariantSelectionArgs) {
-    const defaultVariant = useMemo(() => pickDefaultVariant(variants), [variants]);
+    const initialVariant = variants?.[0] ?? null;
     const colors = useMemo<ProductColorResponse[]>(
         () => colorList ?? [],
         [colorList],
@@ -89,10 +86,10 @@ function useVariantSelection({
     const hasColorOptions = colors.length > 0;
 
     const [selectedAttrs, setSelectedAttrs] = useState<Record<string, string>>(
-        () => defaultVariant?.attributes ?? {},
+        () => initialVariant?.attributes ?? {},
     );
     const [selectedColor, setSelectedColor] = useState<string>(() =>
-        resolveDefaultColorValue(defaultVariant, colorList),
+        resolveInitialColorValue(initialVariant),
     );
 
     const activeVariant = useMemo(
@@ -134,9 +131,9 @@ function useVariantSelection({
     }, []);
 
     const reset = useCallback(() => {
-        setSelectedAttrs(defaultVariant?.attributes ?? {});
-        setSelectedColor(resolveDefaultColorValue(defaultVariant, colorList));
-    }, [defaultVariant, colorList]);
+        setSelectedAttrs(initialVariant?.attributes ?? {});
+        setSelectedColor(resolveInitialColorValue(initialVariant));
+    }, [initialVariant]);
 
     return {
         selectedAttrs,
@@ -145,7 +142,6 @@ function useVariantSelection({
         colors,
         hasColorOptions,
         activeVariant,
-        defaultVariant,
         attributes,
         allAttrsSelected,
         allOptionsSelected,
@@ -305,11 +301,10 @@ export function useProductDetail({
         colorList: product.colorList,
     });
 
-    /* pricing: display variant (fallback allowed) */
-    const pricingVariant = selection.activeVariant ?? selection.defaultVariant;
+    /* pricing: strictly tied to matched active variant */
     const pricing = useMemo(
-        () => computeVariantPricing(pricingVariant),
-        [pricingVariant],
+        () => computeVariantPricing(selection.activeVariant),
+        [selection.activeVariant],
     );
 
     /* stock / availability: strictly requires a fully matched variant */

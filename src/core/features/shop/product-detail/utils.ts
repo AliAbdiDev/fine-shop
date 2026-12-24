@@ -23,12 +23,6 @@ export type VariantPricing = {
 };
 
 /* ------------------------- variant ------------------------- */
-export function pickDefaultVariant(
-    variants?: ProductVariantResponse[],
-): ProductVariantResponse | null {
-    return variants?.find((v) => v.stock > 0) ?? variants?.[0] ?? null;
-}
-
 export function findVariantByAttributes(
     variants: ProductVariantResponse[] | undefined,
     selected: Record<string, string>,
@@ -83,7 +77,7 @@ export function computeVariantPricing(
     const hasDiscount =
         hasBasePrice &&
         discountedPrice != null &&
-        discountedPrice > 0 &&
+        discountedPrice >= 0 &&
         discountedPrice < basePrice;
 
     const finalPrice = hasDiscount ? discountedPrice : basePrice;

@@ -17,10 +17,13 @@ interface ProductCardProps {
 
 export function ProductCard({ product, priority }: ProductCardProps) {
   const hasBasePrice = product.basePrice != null && product.basePrice > 0;
+  const isOutOfStock =
+    product.isAvailable === false || product.stock <= 0 || !hasBasePrice;
   const hasDiscount =
+    !isOutOfStock &&
     hasBasePrice &&
     product.discountedPrice != null &&
-    product.discountedPrice > 0 &&
+    product.discountedPrice >= 0 &&
     product.discountedPrice < product.basePrice!;
 
   const discountResult = hasDiscount
@@ -43,7 +46,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
         mediaClassName="bg-secondary"
         priority={priority}
         mediaOverlay={
-          discount > 0 ? (
+          !isOutOfStock && discount > 0 ? (
             <Badge
               variant="destructive"
               className="absolute top-2.5 left-2.5 rounded-full px-2 text-xs font-bold"
@@ -59,29 +62,27 @@ export function ProductCard({ product, priority }: ProductCardProps) {
         footer={
           <div className="flex w-full items-end justify-between gap-2">
             <div className="flex flex-col">
-              {hasDiscount && (
-                <span className="text-muted-foreground text-xs line-through">
-                  {toPersianNum(product.basePrice)}
-                </span>
-              )}
-              {finalPrice != null ? (
-                <span className="font-vazir-bold text-base">
-                  {toPersianNum(finalPrice)}
-                  <span className="text-muted-foreground mr-1 text-xs font-normal">
-                    تومان
-                  </span>
-                </span>
+              {isOutOfStock ? (
+                <Badge variant="outline">ناموجود</Badge>
               ) : (
-                <span className="text-muted-foreground text-sm">ناموجود</span>
+                <>
+                  {hasDiscount && (
+                    <span className="text-muted-foreground text-xs line-through">
+                      {toPersianNum(product.basePrice)}
+                    </span>
+                  )}
+                  <span className="font-vazir-bold text-base">
+                    {toPersianNum(finalPrice)}
+                    <span className="text-muted-foreground mr-1 text-xs font-normal">
+                      تومان
+                    </span>
+                  </span>
+                </>
               )}
             </div>
             <AddToCartButton
               product={product}
-              disabled={
-                product.isAvailable === false ||
-                product.stock <= 0 ||
-                !hasBasePrice
-              }
+              disabled={isOutOfStock}
               showToast
             />
           </div>
