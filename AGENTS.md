@@ -13,7 +13,9 @@ This document is the single source of truth for AI agents (Antigravity) working 
 - **State & URL State**: Zustand with `auto-zustand-selectors-hook`, `nuqs` (URL-synced filters/search params)
 - **Forms & Validation**: `react-hook-form`, `@hookform/resolvers`, Zod (`src/core/validation-schema/` for shared schemas, `src/core/contracts/<domain>/schema.ts` for domain form schemas)
 - **Tables & Virtualization**: `@tanstack/react-table`, `@tanstack/react-virtual`
+- **Type Guards & Conditionals**: `@sindresorhus/is` (preferred for runtime type checks and conditional guards)
 - **API Mocking**: MSW (Mock Service Worker) initialized in `src/instrumentation.ts` when `NEXT_PUBLIC_API_MOCKING=true`
+- **Testing**: Vitest (`vitest.config.ts`, pure `node` environment, `src/**/*.test.ts`)
 - **Package Manager**: pnpm
 
 ---
@@ -33,7 +35,7 @@ fine-shop/
 │   │   └── layout.tsx          # Root layout with QueryProvider
 │   ├── core/                   # Shared architectural core
 │   │   ├── components/         # UI primitives (`ui/`), sidebar/nav shell, & compound widgets (`custom/` incl. `layout/`, `modal-drawer/`, `table/`)
-│   │   ├── constants/          # App constants (`misc.ts` with `ROUTES` & `BREAKPOINTS`, `product-attribute-colors.ts`)
+│   │   ├── constants/          # App constants (`breakpoints.json` + `breakpoints.ts` single source of truth, `misc.ts` with `ROUTES`, `product-attribute-colors.ts`)
 │   │   ├── contracts/          # Domain API/form contracts (`product/` with `types.ts`, `schema.ts`, `mappers.ts`, `index.ts`)
 │   │   ├── features/           # Fractal feature modules (`admin/`, `shop/`, `signin/`)
 │   │   ├── hooks/              # Reusable React hooks (`use-mobile`, `useDebounce`, `useHashBackCloset`, `usePaginationQuery`, `useSpringIndicator`, `useUpload`)
@@ -53,7 +55,8 @@ fine-shop/
 ├── eslint.config.mjs           # ESLint rules, import order & architectural boundaries
 ├── next.config.ts              # Next.js configuration
 ├── package.json                # Project dependencies and npm scripts
-└── tsconfig.json               # Path aliases and TS options
+├── tsconfig.json               # Path aliases and TS options
+└── vitest.config.ts            # Vitest configuration (node environment, @/* alias)
 ```
 
 ---
@@ -99,9 +102,21 @@ To prevent backend response changes from breaking UI components, this codebase e
 ### D. State Management & Responsive UI Patterns
 - Global Zustand stores live in `src/core/states/` (`auth.tsx`, `breadcrumb.ts`, `cart.ts`) and are wrapped with `createSelectorHooks` (`auto-zustand-selectors-hook`). Use dedicated selector hooks (e.g. `useAuthSelector.useToken()`, `useAuthSelector.useUser()`) to avoid unnecessary re-renders.
 - Slice-scoped Zustand stores stay colocated inside their consuming feature module (e.g. `useVariantsValidationStore` in `src/core/features/admin/products/product-variants-section/variants-validation-store.ts`).
-- Responsive rendering centralizes viewport thresholds in `BREAKPOINTS` (`src/core/constants/misc.ts`) with `useIsMobile`:
-  - `ModalDrawer` (`src/core/components/custom/modal-drawer/`) renders `DrawerDialog` below `sm` and `ModalDialog` from `sm` upwards.
-  - `ResponsiveSwitch` (`src/core/components/custom/layout/ResponsiveSwitch.tsx`) mounts only the active mobile or desktop subtree to avoid duplicate form/state mounts.
+- **Responsive Breakpoints (Single Source of Truth)**:
+  - `src/core/constants/breakpoints.json` is the sole editable source for all breakpoint pixel thresholds and `defaultMobile` (`"tablet"`, `768px`).
+  - `scripts/sync-breakpoints.mjs` generates `src/app/breakpoints.generated.css` with Tailwind CSS v4 `@theme { --breakpoint-*: initial; ... }`, disabling default raw prefixes (`xs:`, `sm:`, `md:`, `lg:`, `xl:`, `2xl:`). Never edit `src/app/breakpoints.generated.css` directly.
+  - `src/core/constants/breakpoints.ts` exports typed `BREAKPOINTS`, `BreakpointKey`, `ViewportTier`, `DEFAULT_MOBILE_BREAKPOINT_KEY`, `DEFAULT_MOBILE_BREAKPOINT`, and media query helpers (`getMaxWidthQuery`, `getMinWidthQuery`, `getBreakpointQuery`) for hooks and JS widgets (such as Swiper).
+  - Semantic breakpoint contract (industry-standard mobile-first scale, preserving every existing project threshold):
+    - Base (`< 480px`): compact mobile phones
+    - `mobile-lg:` (`480px` / `30rem`, replaces `xs:`) — large / landscape phones
+    - `tablet-sm:` (`640px` / `40rem`, replaces `sm:`) — phablets / compact small tablets
+    - `tablet:` (`768px` / `48rem`, replaces `md:`) — standard tablets (default `useIsMobile` / `ResponsiveSwitch` boundary)
+    - `laptop:` (`1024px` / `64rem`, replaces `lg:`) — laptops & landscape tablets
+    - `desktop:` (`1280px` / `80rem`, replaces `xl:`) — standard desktop monitors
+    - `wide:` (`1536px` / `96rem`, replaces `2xl:`) — large monitors / widescreen
+  - `useIsMobile` (`src/core/hooks/use-mobile.ts`) consumes `DEFAULT_MOBILE_BREAKPOINT` and `getMaxWidthQuery` via `matchMedia` (`mql.matches`, `0.02px` offset) instead of hardcoded numbers or `window.innerWidth`.
+  - `ModalDrawer` (`src/core/components/custom/modal-drawer/`) renders `DrawerDialog` below `tablet-sm` (`640px`) and `ModalDialog` from `tablet-sm` upwards.
+  - `ResponsiveSwitch` (`src/core/components/custom/layout/ResponsiveSwitch.tsx`) defaults to `DEFAULT_MOBILE_BREAKPOINT` (`tablet` / `768px`) and mounts only the active mobile or desktop subtree to avoid duplicate form/state mounts.
 - Storefront explore filters are URL-synced with `nuqs` (`filterSearchParams.ts` exports `nuqs/server` loaders separately from client UI entrypoints).
 
 ### E. Routing & Route Guards
@@ -124,14 +139,18 @@ To prevent backend response changes from breaking UI components, this codebase e
 ## 4. Key Developer Commands
 
 ```bash
-pnpm dev         # Run development server with Turbopack and typegen
-pnpm typegen     # Generate Next.js route types and run tsc --noEmit
-pnpm check       # Run TypeScript compiler check (tsc --noEmit)
-pnpm lint        # Run ESLint validation
-pnpm full-check  # Run tsc and ESLint together
-pnpm build       # Full production build (typegen + tsc + next build)
-pnpm mock-sync   # Sync MSW schema from remote/local definitions
-pnpm mock-init   # Re-initialize public/mockServiceWorker.js
+pnpm dev               # Sync breakpoints CSS, run typegen/tsc, and start dev server with Turbopack
+pnpm typegen            # Generate Next.js route types and run tsc --noEmit
+pnpm check              # Run TypeScript compiler check (tsc --noEmit)
+pnpm lint               # Run ESLint validation
+pnpm full-check         # Check breakpoints sync, tsc, and ESLint together
+pnpm build              # Full production build (breakpoints sync + typegen + tsc + next build)
+pnpm breakpoints-sync   # Regenerate src/app/breakpoints.generated.css from breakpoints.json
+pnpm breakpoints-check  # Verify src/app/breakpoints.generated.css is in sync with breakpoints.json
+pnpm mock-sync          # Sync MSW schema from remote/local definitions
+pnpm mock-init          # Re-initialize public/mockServiceWorker.js
+pnpm test               # Run unit tests once (vitest run)
+pnpm test-watch         # Run unit tests in watch mode (vitest)
 ```
 
 ---
@@ -153,3 +172,7 @@ pnpm mock-init   # Re-initialize public/mockServiceWorker.js
    - When an endpoint sends or returns objects with dynamic user/domain keys (e.g., product variant `attributes`), pass `preserveTransformKeys` in `api.*` options so `transformKeys` does not rewrite those keys.
 6. **No Speculative Dependencies**:
    - Do not install new packages unless strictly required and compatible with React 19 / Next.js 16.
+7. **Semantic Breakpoints Only**:
+   - Never hardcode pixel breakpoints or use raw Tailwind responsive prefixes (`xs:`, `sm:`, `md:`, `lg:`, `xl:`, `2xl:`). Always use the semantic classes (`mobile-lg:`, `tablet-sm:`, `tablet:`, `laptop:`, `desktop:`, `wide:`) and `BREAKPOINTS` from `@/core/constants/breakpoints`. To change thresholds, edit `src/core/constants/breakpoints.json` and run `pnpm breakpoints-sync`.
+8. **Type Checks & Conditionals (`@sindresorhus/is`)**:
+   - Prefer `@sindresorhus/is` guards (e.g. `isNull`, `isUndefined`, `isNullOrUndefined`, `isEmptyString`, `isNumber`, `isPositiveNumber`, `isString`, `isObject`) over manual ad-hoc `typeof` / `null` / `undefined` checks when writing conditionals.
