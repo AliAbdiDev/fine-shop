@@ -1,3 +1,4 @@
+import { isNonEmptyStringAndNotWhitespace, isPositiveNumber } from "@sindresorhus/is";
 import { z } from "zod";
 
 import { maxCharacter, stringSchema } from "@/core/validation-schema/misc";
@@ -41,7 +42,7 @@ const productColorSchema = z.object({
 export const productVariantSchema = z.object({
     id: z.number().optional(),
     basePrice: z.union([z.number(), z.string()]).optional(),
-    discountedPrice: z.union([z.number(), z.string()]).optional(),
+    discountPercent: z.union([z.number(), z.string()]).optional(),
     stock: z.union([z.number(), z.string()]).optional(),
     color: z.number().optional(),
     attributes: z.record(z.string(), z.string()),
@@ -50,7 +51,13 @@ export const productVariantSchema = z.object({
 
 export const productSchema = z.object({
     title: maxCharacter().trim(),
-    category: maxCharacter(),
+    category: maxCharacter().refine(
+        (val) => {
+            const num = Number(val);
+            return isNonEmptyStringAndNotWhitespace(val) && Number.isInteger(num) && isPositiveNumber(num);
+        },
+        "دسته‌بندی انتخاب‌شده معتبر نیست",
+    ),
     categoryLabel: stringSchema.optional(),
     isAvailable: z.boolean(),
     description: maxCharacter(5000).trim().optional(),

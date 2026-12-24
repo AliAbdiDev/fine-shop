@@ -1,5 +1,6 @@
 "use client";
 
+import { isNonEmptyArray } from "@sindresorhus/is";
 import { Controller } from "react-hook-form";
 
 import { NumericField } from "@/core/components/custom/NumericField";
@@ -36,19 +37,19 @@ export function DesktopVariantsTable({
   onAdd,
   onRemove,
 }: VariantsListProps) {
-  const hasColors = colorList.length > 0;
+  const hasColors = isNonEmptyArray(colorList);
 
   return (
     <div className="border-border overflow-hidden rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="min-w-64">ویژگی‌های ترکیب</TableHead>
-            {hasColors && <TableHead className="w-44">رنگ</TableHead>}
-            <TableHead className="w-32">تعداد موجودی</TableHead>
-            <TableHead className="w-44">قیمت پایه (تومان)</TableHead>
-            <TableHead className="w-44">قیمت با تخفیف (تومان)</TableHead>
-            <TableHead className="w-20 text-center">عملیات</TableHead>
+            <TableHead className="min-w-48">ویژگی‌های ترکیب</TableHead>
+            {hasColors && <TableHead className="w-36">رنگ</TableHead>}
+            <TableHead className="w-24">موجودی</TableHead>
+            <TableHead className="w-36">قیمت پایه (تومان)</TableHead>
+            <TableHead className="w-32">تخفیف (٪)</TableHead>
+            <TableHead className="w-16 text-center">عملیات</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -106,16 +107,16 @@ export function DesktopVariantsTable({
 
               <TableCell>
                 <NumericField
-                  value={draftVariant.discountedPrice}
+                  value={draftVariant.discountPercent}
                   onValueChange={(next) =>
-                    onDraftFieldChange("discountedPrice", next)
+                    onDraftFieldChange("discountPercent", next)
                   }
-                  ariaLabel="قیمت با تخفیف (تومان)"
-                  error={draftErrors.discountedPrice}
+                  ariaLabel="درصد تخفیف"
+                  error={draftErrors.discountPercent}
                 >
                   <VariantDiscountBadge
                     basePrice={draftVariant.basePrice}
-                    discountedPrice={draftVariant.discountedPrice}
+                    discountPercent={draftVariant.discountPercent}
                   />
                 </NumericField>
               </TableCell>
@@ -200,14 +201,14 @@ export function DesktopVariantsTable({
                 <TableCell>
                   <NumericField
                     control={control}
-                    name={`variants.${index}.discountedPrice`}
-                    ariaLabel="قیمت با تخفیف (تومان)"
-                    error={rowError?.discountedPrice}
-                    onBlurField={() => onFieldTouch(index, "discountedPrice")}
+                    name={`variants.${index}.discountPercent`}
+                    ariaLabel="درصد تخفیف"
+                    error={rowError?.discountPercent}
+                    onBlurField={() => onFieldTouch(index, "discountPercent")}
                   >
                     <VariantDiscountBadge
                       basePrice={rowValues?.basePrice}
-                      discountedPrice={rowValues?.discountedPrice}
+                      discountPercent={rowValues?.discountPercent}
                     />
                   </NumericField>
                 </TableCell>

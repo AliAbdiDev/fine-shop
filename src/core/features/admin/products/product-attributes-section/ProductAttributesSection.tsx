@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/core/components/ui/card";
+import { MAX_PRODUCT_ATTRIBUTES } from "@/core/contracts/product";
 
 import { AttributeSelectorBar } from "./AttributeSelectorBar";
 import { SelectedAttributesList } from "./SelectedAttributesList";
@@ -53,9 +54,9 @@ export function ProductAttributesSection() {
           <Alert className="border-warning/90 bg-warning/10 text-warning-foreground">
             <AlertTriangleIcon aria-hidden="true" />
             <AlertDescription className="text-current">
-              حداکثر 20 ویژگی داینامیک برای هر محصول مجاز است. اکنون به سقف مجاز
-              رسیده‌اید و برای افزودن ویژگی جدید باید یکی از ویژگی‌های فعلی را
-              حذف کنید.
+              حداکثر {MAX_PRODUCT_ATTRIBUTES} ویژگی داینامیک برای هر محصول
+              مجاز است. اکنون به سقف مجاز رسیده‌اید و برای افزودن ویژگی جدید
+              باید یکی از ویژگی‌های فعلی را حذف کنید.
             </AlertDescription>
           </Alert>
         )}

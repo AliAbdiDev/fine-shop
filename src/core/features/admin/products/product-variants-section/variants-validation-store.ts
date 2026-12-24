@@ -41,7 +41,7 @@ type VariantsValidationStore = {
     colorList: ProductColorOption[],
   ) => boolean;
   setDraftField: (
-    field: "stock" | "basePrice" | "discountedPrice",
+    field: "stock" | "basePrice" | "discountPercent",
     value: string,
   ) => void;
   setDraftColor: (color: EntityId | undefined) => void;

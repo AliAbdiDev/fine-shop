@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { isEmptyArray } from "@sindresorhus/is";
 import { useWatch } from "react-hook-form";
 
 import { notify } from "@/core/components/custom/notify";
@@ -86,7 +87,9 @@ export function useProductAttributesSection() {
     (val: string) => {
       const existing = currentAttributes.find((att) => att.key === val);
       if (!existing && isMaxAttributesReached) {
-        notify.error("حداکثر 20 ویژگی داینامیک برای هر محصول مجاز است.");
+        notify.error(
+          `حداکثر ${MAX_PRODUCT_ATTRIBUTES} ویژگی داینامیک برای هر محصول مجاز است.`,
+        );
         return;
       }
       setSelectedKey(val);
@@ -105,11 +108,13 @@ export function useProductAttributesSection() {
       (att) => att.key === selectedKey,
     );
     if (!isUpdatingExisting && isMaxAttributesReached) {
-      notify.error("حداکثر 20 ویژگی داینامیک برای هر محصول مجاز است.");
+      notify.error(
+        `حداکثر ${MAX_PRODUCT_ATTRIBUTES} ویژگی داینامیک برای هر محصول مجاز است.`,
+      );
       return;
     }
 
-    if (selectedValues.length === 0) {
+    if (isEmptyArray(selectedValues)) {
       notify.error("حداقل یک مقدار برای ویژگی انتخاب کنید.");
       return;
     }
@@ -127,7 +132,7 @@ export function useProductAttributesSection() {
       nextAttributes.length === MAX_PRODUCT_ATTRIBUTES
     ) {
       notify.warning(
-        "به سقف مجاز 20 ویژگی رسیدید؛ امکان افزودن ویژگی پنجم وجود ندارد.",
+        `به سقف مجاز ${MAX_PRODUCT_ATTRIBUTES} ویژگی رسیدید؛ امکان افزودن ویژگی جدید وجود ندارد.`,
       );
     }
 

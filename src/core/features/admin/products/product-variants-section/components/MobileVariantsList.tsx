@@ -1,5 +1,6 @@
 "use client";
 
+import { isNonEmptyArray } from "@sindresorhus/is";
 import { Controller } from "react-hook-form";
 
 import { NumericField } from "@/core/components/custom/NumericField";
@@ -29,7 +30,7 @@ export function MobileVariantsList({
   onAdd,
   onRemove,
 }: VariantsListProps) {
-  const hasColors = colorList.length > 0;
+  const hasColors = isNonEmptyArray(colorList);
 
   return (
     <div className="flex flex-col gap-3">
@@ -99,18 +100,18 @@ export function MobileVariantsList({
           />
 
           <NumericField
-            value={draftVariant.discountedPrice}
+            value={draftVariant.discountPercent}
             onValueChange={(next) =>
-              onDraftFieldChange("discountedPrice", next)
+              onDraftFieldChange("discountPercent", next)
             }
-            id="mobile-draft-variant-discountedPrice"
-            label="قیمت با تخفیف (تومان)"
-            error={draftErrors.discountedPrice}
+            id="mobile-draft-variant-discountPercent"
+            label="درصد تخفیف (٪)"
+            error={draftErrors.discountPercent}
             inputClassName="min-h-11"
           >
             <VariantDiscountBadge
               basePrice={draftVariant.basePrice}
-              discountedPrice={draftVariant.discountedPrice}
+              discountPercent={draftVariant.discountPercent}
             />
           </NumericField>
         </div>
@@ -201,16 +202,16 @@ export function MobileVariantsList({
 
             <NumericField
               control={control}
-              name={`variants.${index}.discountedPrice`}
-              id={`mobile-variant-discountedPrice-${index}`}
-              label="قیمت با تخفیف (تومان)"
-              error={rowError?.discountedPrice}
+              name={`variants.${index}.discountPercent`}
+              id={`mobile-variant-discountPercent-${index}`}
+              label="درصد تخفیف (٪)"
+              error={rowError?.discountPercent}
               inputClassName="min-h-11"
-              onBlurField={() => onFieldTouch(index, "discountedPrice")}
+              onBlurField={() => onFieldTouch(index, "discountPercent")}
             >
               <VariantDiscountBadge
                 basePrice={rowValues?.basePrice}
-                discountedPrice={rowValues?.discountedPrice}
+                discountPercent={rowValues?.discountPercent}
               />
             </NumericField>
           </div>

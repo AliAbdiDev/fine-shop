@@ -1,5 +1,7 @@
 "use client";
 
+import { isNonEmptyArray } from "@sindresorhus/is";
+
 import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
 import { Alert, AlertDescription } from "@/core/components/ui/alert";
 import {
@@ -9,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/core/components/ui/card";
+import { BREAKPOINTS } from "@/core/constants/breakpoints";
 import { useProductVariantsSection } from "@/core/features/admin/products/product-variants-section/useProductVariantsSection";
 
 import { DesktopVariantsTable } from "./DesktopVariantsTable";
@@ -39,8 +42,9 @@ export function ProductVariantsSection() {
       <CardHeader>
         <CardTitle>ترکیب‌ها و قیمت‌گذاری محصول (الزامی)</CardTitle>
         <CardDescription>
-          تعداد موجودی، قیمت پایه و قیمت با تخفیف را برای هر ترکیب ثبت کنید.
-          {attributeList.length > 0
+          تعداد موجودی، قیمت پایه و درصد تخفیف (۱ تا ۱۰۰) را برای هر ترکیب ثبت
+          کنید.
+          {isNonEmptyArray(attributeList)
             ? " با توجه به تعریف ویژگی‌ها، انتخاب تگ ویژگی برای هر ردیف الزامی است."
             : " در صورت نداشتن ویژگی، مقادیر محصول به‌عنوان یک ترکیب ساده ثبت می‌شود."}
         </CardDescription>
@@ -54,6 +58,7 @@ export function ProductVariantsSection() {
         )}
 
         <ResponsiveSwitch
+          breakpoint={BREAKPOINTS.desktop}
           mobile={
             <MobileVariantsList
               control={control}

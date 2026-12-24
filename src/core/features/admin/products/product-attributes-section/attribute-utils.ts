@@ -1,3 +1,5 @@
+import { isNonEmptyArray } from "@sindresorhus/is";
+
 import {
   type ProductAttributeResponse,
   type ProductAttributeValueResponse,
@@ -49,5 +51,5 @@ export function removeAttributeValueFromList(
         ? { ...att, values: att.values.filter((v) => v.value !== valueToRemove) }
         : att,
     )
-    .filter((att) => att.values.length > 0);
+    .filter((att) => isNonEmptyArray(att.values));
 }

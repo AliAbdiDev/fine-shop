@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { isEmptyArray, isEmptyString } from "@sindresorhus/is";
 import { ChevronDownIcon } from "lucide-react";
 
 import { Badge } from "@/core/components/ui/badge";
@@ -49,7 +50,7 @@ function resolveSelectedTagOptions(
   attributeList: AttributeDefinition[],
 ): AttributeTagOption[] {
   return Object.entries(value ?? {})
-    .filter(([, v]) => v !== "")
+    .filter(([, v]) => !isEmptyString(v))
     .map(([attrKey, val]) => {
       const matched = allOptions.find(
         (opt) => opt.attrKey === attrKey && opt.value === val,
@@ -90,7 +91,7 @@ export function VariantAttributesTagInput({
     [value, allOptions, attributeList],
   );
 
-  if (attributeList.length === 0) {
+  if (isEmptyArray(attributeList)) {
     return (
       <Badge variant="outline" className="text-muted-foreground">
         بدون ویژگی (محصول ساده)
@@ -121,7 +122,7 @@ export function VariantAttributesTagInput({
       <ComboboxChips
         ref={anchor}
         aria-invalid={invalid || undefined}
-        className="min-h-11 w-full md:min-h-10"
+        className="min-h-11 w-full tablet:min-h-10"
       >
         <ComboboxValue>
           {(items: AttributeTagOption[]) => (
@@ -145,7 +146,7 @@ export function VariantAttributesTagInput({
                 id={id}
                 aria-label={!id ? "ویژگی‌های ترکیب" : undefined}
                 onBlur={onBlur}
-                placeholder={items.length === 0 ? "انتخاب تگ ویژگی‌ها..." : ""}
+                placeholder={isEmptyArray(items) ? "انتخاب تگ ویژگی‌ها..." : ""}
               />
               <ChevronDownIcon
                 className="text-muted-foreground ms-auto size-4 shrink-0"

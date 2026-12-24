@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { isEmptyArray } from "@sindresorhus/is";
 import { cn } from "cn";
 import { AlertTriangleIcon } from "lucide-react";
 
@@ -41,7 +42,7 @@ export function ProductColorsSection() {
   } = useProductColorsSection();
 
   const anchor = useComboboxAnchor();
-  const isDisabled = isLoadingColors || colorsData.length === 0;
+  const isDisabled = isLoadingColors || isEmptyArray(colorsData);
 
   return (
     <Card>
@@ -79,7 +80,7 @@ export function ProductColorsSection() {
             <ComboboxChips
               ref={anchor}
               className={cn(
-                "min-h-11 md:min-h-10",
+                "min-h-11 tablet:min-h-10",
                 isDisabled && "cursor-not-allowed opacity-50",
               )}
             >
@@ -113,7 +114,7 @@ export function ProductColorsSection() {
                     })}
                     <ComboboxChipsInput
                       id="colors-combobox"
-                      placeholder={values.length === 0 ? "انتخاب رنگ..." : ""}
+                      placeholder={isEmptyArray(values) ? "انتخاب رنگ..." : ""}
                       disabled={isDisabled}
                     />
                   </React.Fragment>

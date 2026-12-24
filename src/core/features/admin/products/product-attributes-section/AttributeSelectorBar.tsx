@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { isEmptyArray } from "@sindresorhus/is";
 import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 
@@ -57,7 +58,7 @@ export function AttributeSelectorBar({
   const isValuesDisabled = !selectedKey || isLoading;
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(12rem,16rem)_1fr_auto]">
+    <div className="tablet:grid-cols-[minmax(12rem,16rem)_1fr_auto] grid grid-cols-1 items-start gap-4">
       <Field>
         <FieldLabel htmlFor="attribute-key-select">نام ویژگی</FieldLabel>
         <SelectField
@@ -73,7 +74,7 @@ export function AttributeSelectorBar({
           }))}
           isLoading={isLoading}
           placeholder="انتخاب ویژگی..."
-          triggerClassName="min-h-11 md:min-h-10"
+          triggerClassName="min-h-11 tablet:min-h-10"
           virtualized
         />
       </Field>
@@ -98,7 +99,7 @@ export function AttributeSelectorBar({
           <ComboboxChips
             ref={anchor}
             className={cn(
-              "min-h-11 md:min-h-10",
+              "tablet:min-h-10 min-h-11",
               isValuesDisabled && "cursor-not-allowed opacity-50",
             )}
           >
@@ -125,7 +126,7 @@ export function AttributeSelectorBar({
                   <ComboboxChipsInput
                     id="attribute-values-combobox"
                     placeholder={
-                      values.length === 0
+                      isEmptyArray(values)
                         ? selectedKey
                           ? "مقادیر را انتخاب کنید..."
                           : "ابتدا نام ویژگی را انتخاب کنید"
@@ -156,7 +157,7 @@ export function AttributeSelectorBar({
         variant="secondary"
         onClick={onAdd}
         disabled={isValuesDisabled}
-        className="min-h-11 w-full md:mt-[1.625rem] md:min-h-10 md:w-auto"
+        className="tablet:mt-6.5 tablet:min-h-10 tablet:w-auto min-h-11 w-full"
       >
         <PlusIcon data-icon="inline-start" />
         افزودن ویژگی

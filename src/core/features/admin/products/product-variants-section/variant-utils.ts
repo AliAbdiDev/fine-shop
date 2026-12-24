@@ -1,9 +1,22 @@
 
 import {
+  isEmptyArray,
+  isEmptyObject,
+  isEmptyString,
+  isInteger,
+  isNonEmptyArray,
+  isNonEmptyObject,
+  isNullOrUndefined,
+  isString,
+  isUndefined,
+} from "@sindresorhus/is";
+
+import {
   type ProductColorOption,
   type ProductFormValues,
 } from "@/core/contracts/product";
 import { type EntityId } from "@/core/types/entities.types";
+import { safeCalculateDiscount } from "@/core/utils/calculate";
 
 export type VariantItemInput = ProductFormValues["variants"][number];
 
@@ -18,7 +31,7 @@ export type VariantRowErrors = {
   attributes?: string;
   stock?: string;
   basePrice?: string;
-  discountedPrice?: string;
+  discountPercent?: string;
 };
 
 export const DUPLICATE_VARIANT_ERROR = "این ترکیب قبلاً ثبت شده است";
@@ -26,7 +39,7 @@ export const DUPLICATE_VARIANT_ERROR = "این ترکیب قبلاً ثبت شد
 export const EMPTY_DRAFT_VARIANT: VariantItemInput = {
   stock: "",
   basePrice: "",
-  discountedPrice: "",
+  discountPercent: "",
   color: undefined,
   attributes: {},
 };
@@ -43,22 +56,22 @@ export function getVariantSignature(
   const attrsPart = Object.entries(attributes ?? {})
     .filter(
       ([key, val]) =>
-        val !== "" &&
+        !isEmptyString(val) &&
         (!allowedValues || Boolean(allowedValues.get(key)?.has(val))),
     )
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([k, v]) => `${k}:${v}`)
     .join("|");
   const colorPart =
-    colorId !== undefined && colorId !== null ? `c:${colorId}` : "";
+    !isNullOrUndefined(colorId) ? `c:${colorId}` : "";
   return [attrsPart, colorPart].filter(Boolean).join("|");
 }
 
 function parseOptionalNumber(raw: unknown): number | undefined {
-  if (raw === undefined || raw === null) return undefined;
-  if (typeof raw === "string") {
+  if (isNullOrUndefined(raw)) return undefined;
+  if (isString(raw)) {
     const trimmed = raw.trim();
-    if (trimmed === "") return undefined;
+    if (isEmptyString(trimmed)) return undefined;
     return Number(trimmed);
   }
   return Number(raw);
@@ -67,7 +80,7 @@ function parseOptionalNumber(raw: unknown): number | undefined {
 function buildAllowedValuesMap(
   attributeList: AttributeDefinition[],
 ): Map<string, Set<string>> | undefined {
-  if (attributeList.length === 0) return undefined;
+  if (isEmptyArray(attributeList)) return undefined;
   return new Map(
     attributeList.map((att) => [
       att.key,
@@ -79,11 +92,11 @@ function buildAllowedValuesMap(
 function buildAllowedColorIds(
   colorList: ProductColorOption[],
 ): Set<EntityId> | undefined {
-  if (colorList.length === 0) return undefined;
+  if (isEmptyArray(colorList)) return undefined;
   const ids = colorList
     .map((c) => c.id)
-    .filter((id): id is EntityId => id !== undefined);
-  return ids.length > 0 ? new Set(ids) : undefined;
+    .filter((id): id is EntityId => !isUndefined(id));
+  return isNonEmptyArray(ids) ? new Set(ids) : undefined;
 }
 
 function validateSingleVariantRow(
@@ -105,7 +118,7 @@ function validateSingleVariantRow(
   const errors: VariantRowErrors = {};
 
   if (hasColors) {
-    if (variant.color === undefined || variant.color === null) {
+    if (isNullOrUndefined(variant.color)) {
       errors.color = "رنگ را انتخاب کنید";
     } else if (allowedColorIds && !allowedColorIds.has(variant.color)) {
       errors.color = "رنگ انتخاب‌شده در لیست رنگ‌های محصول نیست";
@@ -144,9 +157,9 @@ function validateSingleVariantRow(
 
   const stock = parseOptionalNumber(variant.stock);
   if (
-    stock === undefined ||
+    isUndefined(stock) ||
     !Number.isFinite(stock) ||
-    !Number.isInteger(stock) ||
+    !isInteger(stock) ||
     stock < 0
   ) {
     errors.stock = "تعداد موجودی باید عدد صحیح و غیرمنفی باشد";
@@ -154,25 +167,36 @@ function validateSingleVariantRow(
 
   const basePrice = parseOptionalNumber(variant.basePrice);
   if (
-    basePrice === undefined ||
+    isUndefined(basePrice) ||
     !Number.isFinite(basePrice) ||
     basePrice <= 0
   ) {
     errors.basePrice = "قیمت پایه باید عددی معتبر و بزرگتر از صفر باشد";
   }
 
-  const discountedPrice = parseOptionalNumber(variant.discountedPrice);
-  if (discountedPrice !== undefined && discountedPrice !== 0) {
-    if (!Number.isFinite(discountedPrice) || discountedPrice < 0) {
-      errors.discountedPrice = "قیمت با تخفیف باید عددی معتبر و غیرمنفی باشد";
-    } else if (
-      basePrice !== undefined &&
-      Number.isFinite(basePrice) &&
-      basePrice > 0 &&
-      discountedPrice >= basePrice
+  const discountPercent = parseOptionalNumber(variant.discountPercent);
+  if (!isUndefined(discountPercent)) {
+    if (
+      !Number.isFinite(discountPercent) ||
+      !isInteger(discountPercent) ||
+      discountPercent < 1 ||
+      discountPercent > 100
     ) {
-      errors.discountedPrice =
-        "قیمت تخفیف نمی‌تواند مساوی یا بیشتر از قیمت اصلی باشد";
+      errors.discountPercent = "درصد تخفیف باید عدد صحیح بین ۱ تا ۱۰۰ باشد";
+    } else if (
+      !isUndefined(basePrice) &&
+      Number.isFinite(basePrice) &&
+      basePrice > 0
+    ) {
+      const discountResult = safeCalculateDiscount(basePrice, discountPercent);
+      if (
+        !discountResult.success ||
+        discountResult.data.finalPrice < 0 ||
+        discountResult.data.finalPrice >= basePrice
+      ) {
+        errors.discountPercent =
+          "این درصد تخفیف قیمت نهایی معتبری ایجاد نمی‌کند";
+      }
     }
   }
 
@@ -188,10 +212,10 @@ export function buildVariantFromDraft(
 ): VariantItemInput {
   const allowedKeys = new Set(attributeList.map((att) => att.key));
   const cleanAttributes =
-    attributeList.length > 0
+    isNonEmptyArray(attributeList)
       ? Object.fromEntries(
         Object.entries(draft.attributes ?? {}).filter(
-          ([key, val]) => val !== "" && allowedKeys.has(key),
+          ([key, val]) => !isEmptyString(val) && allowedKeys.has(key),
         ),
       )
       : {};
@@ -199,9 +223,9 @@ export function buildVariantFromDraft(
   return {
     stock: Number(draft.stock),
     basePrice: Number(draft.basePrice),
-    discountedPrice:
-      String(draft.discountedPrice ?? "").trim() !== ""
-        ? Number(draft.discountedPrice)
+    discountPercent:
+      !isEmptyString(String(draft.discountPercent ?? "").trim())
+        ? Number(draft.discountPercent)
         : undefined,
     color: draft.color,
     attributes: cleanAttributes,
@@ -215,9 +239,9 @@ export function hasDraftVariantInput(
   draft: VariantItemInput,
   attributeList: AttributeDefinition[],
 ): boolean {
-  const hasStock = String(draft.stock ?? "").trim() !== "";
-  const hasBase = String(draft.basePrice ?? "").trim() !== "";
-  const hasDiscount = String(draft.discountedPrice ?? "").trim() !== "";
+  const hasStock = !isEmptyString(String(draft.stock ?? "").trim());
+  const hasBase = !isEmptyString(String(draft.basePrice ?? "").trim());
+  const hasDiscount = !isEmptyString(String(draft.discountPercent ?? "").trim());
   const allowedValues = buildAllowedValuesMap(attributeList);
   const hasAttrsOrColor =
     getVariantSignature(draft.attributes, draft.color, allowedValues).length >
@@ -235,8 +259,8 @@ export function validateDraftVariant(
   attributeList: AttributeDefinition[],
   colorList: ProductColorOption[],
 ): { errors: VariantRowErrors; isValid: boolean } {
-  const hasAttributes = attributeList.length > 0;
-  const hasColors = colorList.length > 0;
+  const hasAttributes = isNonEmptyArray(attributeList);
+  const hasColors = isNonEmptyArray(colorList);
   const allowedValues = buildAllowedValuesMap(attributeList);
   const allowedColorIds = buildAllowedColorIds(colorList);
   const seenSignatures = new Set<string>();
@@ -258,7 +282,7 @@ export function validateDraftVariant(
 
   return {
     errors,
-    isValid: Object.keys(errors).length === 0,
+    isValid: isEmptyObject(errors),
   };
 }
 
@@ -275,7 +299,7 @@ export function validateVariants(
   rowErrors: Record<number, VariantRowErrors>;
   isValid: boolean;
 } {
-  if (!variants || variants.length === 0) {
+  if (!variants || isEmptyArray(variants)) {
     return {
       rootError: "ثبت حداقل یک ترکیب برای محصول الزامی است",
       rowErrors: {},
@@ -283,8 +307,8 @@ export function validateVariants(
     };
   }
 
-  const hasAttributes = attributeList.length > 0;
-  const hasColors = colorList.length > 0;
+  const hasAttributes = isNonEmptyArray(attributeList);
+  const hasColors = isNonEmptyArray(colorList);
 
   if (!hasAttributes && !hasColors && variants.length > 1) {
     return {
@@ -309,7 +333,7 @@ export function validateVariants(
       seenSignatures,
     });
 
-    if (Object.keys(errors).length > 0) {
+    if (isNonEmptyObject(errors)) {
       rowErrors[index] = errors;
       hasAnyRowError = true;
     }

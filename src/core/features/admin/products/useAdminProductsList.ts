@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { isNullOrUndefined, isNumber } from "@sindresorhus/is";
+
 import { type ProductListItemResponse } from "@/core/contracts/product";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
@@ -47,7 +49,7 @@ export function useAdminProductsList(
   useEffect(() => {
     if (
       !isPending &&
-      typeof totalPages === "number" &&
+      isNumber(totalPages) &&
       totalPages > 0 &&
       page > totalPages
     ) {
@@ -56,7 +58,7 @@ export function useAdminProductsList(
   }, [isPending, totalPages, page, setPagination]);
 
   const confirmDelete = async () => {
-    if (deleteTarget?.id == null) return;
+    if (isNullOrUndefined(deleteTarget?.id)) return;
     const isLastItemOnNonFirstPage = products.length === 1 && page > 1;
     await remove.mutateAsync(deleteTarget.id);
     setDeleteTarget(null);

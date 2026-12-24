@@ -2,6 +2,13 @@
 
 import * as React from "react";
 
+import {
+  isEmptyArray,
+  isNonEmptyArray,
+  isNonEmptyObject,
+  isNullOrUndefined,
+  isUndefined,
+} from "@sindresorhus/is";
 import { useFieldArray, useWatch } from "react-hook-form";
 
 import { notify } from "@/core/components/custom/notify";
@@ -77,7 +84,7 @@ export function useProductVariantsSection() {
   const reset = useVariantsValidationSelector.useReset();
 
   React.useEffect(() => {
-    if (rawWatchedVariants === undefined) return;
+    if (isUndefined(rawWatchedVariants)) return;
     validate(watchedVariants, attributeList, colorList);
     validateDraft(watchedVariants, attributeList, colorList);
   }, [
@@ -98,7 +105,7 @@ export function useProductVariantsSection() {
     const currentDraftAttrs =
       useVariantsValidationStore.getState().draftVariant.attributes ?? {};
     const entries = Object.entries(currentDraftAttrs);
-    if (entries.length === 0) return;
+    if (isEmptyArray(entries)) return;
 
     const allowedValues = new Map(
       attributeList.map((att) => [
@@ -121,10 +128,10 @@ export function useProductVariantsSection() {
   React.useEffect(() => {
     const currentDraftColor =
       useVariantsValidationStore.getState().draftVariant.color;
-    if (currentDraftColor === undefined || currentDraftColor === null) return;
+    if (isNullOrUndefined(currentDraftColor)) return;
 
     const stillValid = colorList.some(
-      (c) => c.id !== undefined && c.id === currentDraftColor,
+      (c) => !isUndefined(c.id) && c.id === currentDraftColor,
     );
     if (!stillValid) {
       setDraftColor(undefined);
@@ -157,7 +164,9 @@ export function useProductVariantsSection() {
   }, [hasDraftInput, form.formState.isDirty, form.formState.isSubmitting]);
 
   const showDraftRow =
-    attributeList.length > 0 || colorList.length > 0 || fields.length === 0;
+    isNonEmptyArray(attributeList) ||
+    isNonEmptyArray(colorList) ||
+    isEmptyArray(fields);
 
   const visibleDraftErrors = React.useMemo(
     () => (showDraftErrors ? draftErrors : {}),
@@ -195,13 +204,13 @@ export function useProductVariantsSection() {
       }
 
       if (
-        errors.discountedPrice &&
-        (showAllErrors || touched?.discountedPrice)
+        errors.discountPercent &&
+        (showAllErrors || touched?.discountPercent)
       ) {
-        next.discountedPrice = errors.discountedPrice;
+        next.discountPercent = errors.discountPercent;
       }
 
-      if (Object.keys(next).length > 0) {
+      if (isNonEmptyObject(next)) {
         visible[idx] = next;
       }
     }
@@ -226,8 +235,8 @@ export function useProductVariantsSection() {
     const latestColors = form.getValues("colorList") ?? [];
 
     if (
-      latestAttributes.length === 0 &&
-      latestColors.length === 0 &&
+      isEmptyArray(latestAttributes) &&
+      isEmptyArray(latestColors) &&
       latestVariants.length >= 1
     ) {
       notify.error("برای محصول بدون ویژگی و رنگ فقط یک ترکیب ساده مجاز است.");
@@ -250,7 +259,7 @@ export function useProductVariantsSection() {
       latestAttributes,
       latestColors,
     );
-    if (latestVariants.length > 0 && !areCommittedRowsValid) {
+    if (isNonEmptyArray(latestVariants) && !areCommittedRowsValid) {
       markAllErrorsVisible();
       notify.error("ابتدا خطاهای ردیف‌های فعلی را برطرف کنید.");
       return;
@@ -279,10 +288,10 @@ export function useProductVariantsSection() {
     watchedVariants,
     rowErrors: visibleRowErrors,
     variantsRootMessage:
-      watchedVariants.length > 0 &&
+      isNonEmptyArray(watchedVariants) &&
         (showAllErrors ||
-          (attributeList.length === 0 &&
-            colorList.length === 0 &&
+          (isEmptyArray(attributeList) &&
+            isEmptyArray(colorList) &&
             watchedVariants.length > 1))
         ? rootError
         : undefined,

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { isObject, isString } from "@sindresorhus/is";
+import { isNull, isNullOrUndefined, isObject, isString } from "@sindresorhus/is";
 
 import { AlertModal } from "@/core/components/custom/AlertModal";
 import { InfiniteSelectField } from "@/core/components/custom/InfiniteSelectField";
@@ -42,7 +42,7 @@ type ProductImageItem = ImagesWithFile[number];
 
 function getImageItemId(item: ProductImageItem | undefined): EntityId | null {
   if (!item || isFile(item)) return null;
-  if (isObject(item) && "id" in item && item.id != null)
+  if (isObject(item) && "id" in item && !isNullOrUndefined(item.id))
     return item.id as EntityId;
 
   return null;
@@ -74,7 +74,7 @@ function ProductImagesField({
 
           return (
             <>
-              <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
+              <div className="grid grid-cols-2 gap-3 tablet-sm:flex tablet-sm:flex-wrap tablet-sm:gap-4">
                 {Array.from({ length: slotCount }).map((_, i) => {
                   const currentItem = currentImages[i];
                   const id = getImageItemId(currentItem);
@@ -91,7 +91,7 @@ function ProductImagesField({
                         value={currentItem ?? null}
                         className="shrink-0"
                         onRemoveRequest={
-                          id !== null
+                          !isNull(id)
                             ? () =>
                                 setDeleteTarget({
                                   index: i,
@@ -105,7 +105,7 @@ function ProductImagesField({
                             const next = [...currentImages];
                             next[i] = v;
                             field.onChange(next);
-                          } else if (v === null) {
+                          } else if (isNull(v)) {
                             removeAtIndex();
                           }
                         }}
@@ -141,7 +141,7 @@ function ProductImagesField({
       </FormField>
 
       <AlertModal
-        open={deleteTarget !== null}
+        open={!isNull(deleteTarget)}
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
@@ -184,7 +184,7 @@ export function ProductFields({
               <Input
                 {...field}
                 placeholder="مثلاً گوشی هوشمند"
-                className="min-h-11 sm:min-h-9"
+                className="min-h-11 tablet-sm:min-h-9"
               />
             )}
           </FormField>
@@ -234,7 +234,7 @@ export function ProductFields({
           <FormField
             name="description"
             label="توضیحات"
-            className="xs:col-span-2 lg:col-span-3"
+            className="mobile-lg:col-span-2 laptop:col-span-3"
           >
             {({ field }) => (
               <Textarea

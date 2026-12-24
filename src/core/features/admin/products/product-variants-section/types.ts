@@ -35,7 +35,7 @@ export type VariantsListProps = {
   draftVariant: VariantItemInput;
   draftErrors: VariantRowErrors;
   onDraftFieldChange: (
-    field: "stock" | "basePrice" | "discountedPrice",
+    field: "stock" | "basePrice" | "discountPercent",
     value: string,
   ) => void;
   onDraftColorChange: (color: number | undefined) => void;

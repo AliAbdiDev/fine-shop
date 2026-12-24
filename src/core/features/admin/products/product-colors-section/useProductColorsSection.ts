@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { isUndefined } from "@sindresorhus/is";
 import { useWatch } from "react-hook-form";
 
 import { useFormApi } from "@/core/components/custom/SmartForm";
@@ -11,6 +12,8 @@ import {
 } from "@/core/contracts/product";
 import { useColors } from "@/core/services/domains/products/products-queries";
 import { type EntityId } from "@/core/types/entities.types";
+
+import { dedupeColorList } from "./color-utils";
 
 type VariantWithColor = { color?: EntityId | null };
 
@@ -42,20 +45,21 @@ export function useProductColorsSection() {
 
     const isColorLocked = React.useCallback(
         (color: ProductColorOption) =>
-            color.id !== undefined && isColorUsedInVariants(variants, color.id),
+            !isUndefined(color.id) && isColorUsedInVariants(variants, color.id),
         [variants],
     );
 
     const handleColorsChange = React.useCallback(
         (next: ProductColorOption[]) => {
+            const uniqueNext = dedupeColorList(next);
             const removed = currentColors.filter(
-                (c) => !next.some((n) => n.value === c.value),
+                (c) => !uniqueNext.some((n) => n.value === c.value),
             );
             for (const color of removed) {
                 if (isColorLocked(color)) return;
             }
 
-            form.setValue("colorList", next, {
+            form.setValue("colorList", uniqueNext, {
                 shouldDirty: true,
                 shouldValidate: true,
             });

@@ -1,5 +1,10 @@
 import is from "@sindresorhus/is";
 
+import {
+    safeCalculateDiscount,
+    safeCalculateDiscountPercent,
+} from "@/core/utils/calculate";
+
 import { type ProductFormValues } from "./schema";
 import {
     type CreateProductVariantPayload,
@@ -11,7 +16,31 @@ import {
 
 export type MapProductDetailToFormOptions = {
     colors?: Array<{ id?: number; value: string }>;
+    categories?: Array<{ label: unknown; value: string }>;
 };
+
+function resolveCategoryId(
+    rawCategory: string,
+    rawLabel: string | undefined,
+    categories?: MapProductDetailToFormOptions["categories"],
+): string {
+    const num = Number(rawCategory);
+    if (rawCategory !== "" && Number.isInteger(num) && num > 0) {
+        return rawCategory;
+    }
+
+    if (categories?.length) {
+        const matched = categories.find(
+            (item) =>
+                typeof item.label === "string" &&
+                (item.label === rawCategory ||
+                    (rawLabel !== undefined && item.label === rawLabel)),
+        );
+        if (matched) return matched.value;
+    }
+
+    return rawCategory;
+}
 
 export function productDetailToForm(
     res: ProductDetailResponse,
@@ -26,7 +55,11 @@ export function productDetailToForm(
 
     return {
         title: res.title,
-        category: res.category,
+        category: resolveCategoryId(
+            res.category,
+            res.categoryLabel,
+            options?.categories,
+        ),
         categoryLabel: res.categoryLabel,
         isAvailable: res.isAvailable,
         description: res.description,
@@ -46,14 +79,26 @@ export function productDetailToForm(
         })),
         variants: res.variants.map((variant) => {
             const basePrice = Number(variant.basePrice ?? 0);
-            const discountedPrice = Number(variant.discountedPrice ?? 0);
+            const hasDiscountedPrice = variant.discountedPrice != null;
+            const discountedPrice = hasDiscountedPrice
+                ? Number(variant.discountedPrice)
+                : NaN;
+            const safeBasePrice = Number.isFinite(basePrice) ? basePrice : 0;
+            const percentResult =
+                safeBasePrice > 0 &&
+                    hasDiscountedPrice &&
+                    Number.isFinite(discountedPrice) &&
+                    discountedPrice >= 0 &&
+                    discountedPrice < safeBasePrice
+                    ? safeCalculateDiscountPercent(safeBasePrice, discountedPrice)
+                    : null;
 
             return {
                 id: variant.id,
-                basePrice: Number.isFinite(basePrice) ? basePrice : 0,
-                discountedPrice:
-                    Number.isFinite(discountedPrice) && discountedPrice > 0
-                        ? discountedPrice
+                basePrice: safeBasePrice,
+                discountPercent:
+                    percentResult?.success && percentResult.data > 0
+                        ? percentResult.data
                         : undefined,
                 stock: Number(variant.stock ?? 0),
                 color: variant.color?.value
@@ -73,7 +118,23 @@ function variantToPayload(
     variant: ProductFormValues["variants"][number],
     allowedAttributeKeys: Set<string>,
 ): CreateProductVariantPayload {
-    const discountNum = Number(variant.discountedPrice);
+    const basePriceNum = Number(variant.basePrice ?? 0);
+    const safeBasePrice = Number.isFinite(basePriceNum) ? basePriceNum : 0;
+    const percentNum = Number(variant.discountPercent);
+    const discountResult =
+        safeBasePrice > 0 &&
+            Number.isFinite(percentNum) &&
+            Number.isInteger(percentNum) &&
+            percentNum >= 1 &&
+            percentNum <= 100
+            ? safeCalculateDiscount(safeBasePrice, percentNum)
+            : null;
+    const finalDiscountedPrice =
+        discountResult?.success &&
+            discountResult.data.finalPrice >= 0 &&
+            discountResult.data.finalPrice < safeBasePrice
+            ? String(discountResult.data.finalPrice)
+            : null;
     const cleanAttributes = Object.fromEntries(
         Object.entries(variant.attributes ?? {}).filter(
             ([key, val]) => !is.emptyString(val) && allowedAttributeKeys.has(key),
@@ -81,10 +142,8 @@ function variantToPayload(
     );
 
     return {
-        basePrice: String(Number(variant.basePrice ?? 0)),
-        discountedPrice: String(
-            Number.isFinite(discountNum) && discountNum > 0 ? discountNum : 0,
-        ),
+        basePrice: String(safeBasePrice),
+        discountedPrice: finalDiscountedPrice,
         stock: Number(variant.stock ?? 0),
         attributes: cleanAttributes,
         color: variant.color ?? 0,

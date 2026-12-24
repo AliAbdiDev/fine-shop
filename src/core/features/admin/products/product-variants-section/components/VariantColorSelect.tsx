@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { isEmptyArray, isNullOrUndefined } from "@sindresorhus/is";
+
 import { ColorSwatchDot } from "@/core/components/custom/ColorSwatchDot";
 import {
   Combobox,
@@ -38,7 +40,7 @@ export function VariantColorSelect({
   const anchor = useComboboxAnchor();
   const selected = React.useMemo(
     () =>
-      value !== undefined && value !== null
+      !isNullOrUndefined(value)
         ? (colorList.find((c) => c.id === value) ?? null)
         : null,
     [colorList, value],
@@ -52,7 +54,7 @@ export function VariantColorSelect({
       value={selected ? [selected] : []}
       onValueChange={(next) => {
         const arr = next as ProductColorOption[];
-        if (arr.length === 0) {
+        if (isEmptyArray(arr)) {
           onChange(undefined);
         } else {
           onChange(arr[arr.length - 1].id);
@@ -65,7 +67,7 @@ export function VariantColorSelect({
       <ComboboxChips
         ref={anchor}
         aria-invalid={invalid || undefined}
-        className="min-h-11 w-full md:min-h-10"
+        className="min-h-11 w-full tablet:min-h-10"
       >
         <ComboboxValue>
           {(values: ProductColorOption[]) => (
@@ -81,7 +83,7 @@ export function VariantColorSelect({
               ))}
               <ComboboxChipsInput
                 id={id}
-                placeholder={values.length === 0 ? "انتخاب رنگ..." : ""}
+                placeholder={isEmptyArray(values) ? "انتخاب رنگ..." : ""}
               />
             </React.Fragment>
           )}

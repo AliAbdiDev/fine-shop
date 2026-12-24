@@ -33,7 +33,7 @@ export type ProductVariantResponse = {
     id: EntityId;
     stock: number;
     basePrice: number;
-    discountedPrice: number;
+    discountedPrice: number | null;
     attributes: Record<string, string>;
     color: ProductColorResponse;
 };
@@ -53,7 +53,7 @@ type ProductResponseBase = {
 
 export type ProductListItemResponse = ProductResponseBase & {
     basePrice: number;
-    discountedPrice: number;
+    discountedPrice: number | null;
 };
 
 export type ProductDetailResponse = ProductResponseBase & {
@@ -64,7 +64,7 @@ export type ProductDetailResponse = ProductResponseBase & {
 //------ Payload Request
 export type CreateProductVariantPayload = {
     basePrice: string;
-    discountedPrice: string;
+    discountedPrice: string | null;
     stock: number;
     attributes: Record<string, string>;
     color: number;

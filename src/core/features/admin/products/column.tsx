@@ -7,6 +7,7 @@ import { type Route } from "next";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
+import { isNullOrUndefined } from "@sindresorhus/is";
 import { MoreHorizontal, PackageMinusIcon, Pen } from "lucide-react";
 
 import { Dropdown } from "@/core/components/custom/Dropdown";
@@ -118,7 +119,7 @@ export const getProductCols = (remove: RemoveMutation) => [
     header: "قیمت پایه",
     cell: (info) => {
       const value = info.getValue();
-      return value != null ? toPersianNum(value) : <TableContentTemp />;
+      return !isNullOrUndefined(value) ? toPersianNum(value) : <TableContentTemp />;
     },
   }),
 
@@ -128,7 +129,7 @@ export const getProductCols = (remove: RemoveMutation) => [
       const discounted = info.getValue();
       const base = info.row.original.basePrice;
 
-      if (discounted == null || base == null || discounted >= base) {
+      if (isNullOrUndefined(discounted) || isNullOrUndefined(base) || discounted >= base) {
         return <TableContentTemp />;
       }
 

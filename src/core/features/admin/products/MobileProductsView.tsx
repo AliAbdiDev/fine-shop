@@ -4,6 +4,7 @@ import { type Route } from "next";
 
 import { useRouter } from "next/navigation";
 
+import { isEmptyArray, isNull, isNullOrUndefined } from "@sindresorhus/is";
 import {
   PackageMinusIcon,
   PackageOpenIcon,
@@ -33,14 +34,20 @@ function MobileProductCard({
   onDeleteRequest: (product: ProductListItemResponse) => void;
   isDeleting: boolean;
 }) {
+  const discountedPrice = product.discountedPrice;
   const hasDiscount =
-    product.discountedPrice != null &&
-    product.basePrice != null &&
-    product.discountedPrice < product.basePrice;
+    !isNullOrUndefined(discountedPrice) &&
+    discountedPrice >= 0 &&
+    !isNullOrUndefined(product.basePrice) &&
+    discountedPrice < product.basePrice;
 
-  const discountResult = hasDiscount
-    ? safeCalculateDiscountPercent(product.basePrice, product.discountedPrice)
-    : null;
+  const discountResult =
+    !isNullOrUndefined(discountedPrice) &&
+    discountedPrice >= 0 &&
+    !isNullOrUndefined(product.basePrice) &&
+    discountedPrice < product.basePrice
+      ? safeCalculateDiscountPercent(product.basePrice, discountedPrice)
+      : null;
   const discountPercent = discountResult?.success ? discountResult.data : 0;
 
   return (
@@ -80,7 +87,7 @@ function MobileProductCard({
                 ٪{toPersianNum(discountPercent)} تخفیف
               </Badge>
             </>
-          ) : product.basePrice != null ? (
+          ) : !isNullOrUndefined(product.basePrice) ? (
             <span className="font-vazir-bold text-foreground text-sm">
               {toPersianNum(product.basePrice)} تومان
             </span>
@@ -167,7 +174,7 @@ export function MobileProductsView() {
 
       {isPending ? (
         <MobileListSkeleton showHeader={false} />
-      ) : products.length === 0 ? (
+      ) : isEmptyArray(products) ? (
         <Card className="rounded-2xl shadow-xs">
           <CardContent className="flex flex-col items-center gap-3 px-4 py-8 text-center">
             <PackageOpenIcon
@@ -221,7 +228,7 @@ export function MobileProductsView() {
       />
 
       <ModalDrawer
-        open={deleteTarget !== null}
+        open={!isNull(deleteTarget)}
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}

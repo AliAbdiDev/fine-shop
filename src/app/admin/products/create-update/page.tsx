@@ -2,8 +2,6 @@
 
 import { useMemo } from "react";
 
-import { usePathname } from "next/navigation";
-
 import {
   Page,
   PageContent,
@@ -37,10 +35,13 @@ export default function ProductPage() {
     });
 
   const title = editMode ? "ویرایش محصول" : "ایجاد محصول";
+  const formKey = editMode
+    ? `edit-${id ?? "invalid"}-${productData?.id ?? "loading"}`
+    : "create";
 
   const defaultValues = useMemo(
-    () => buildDefaultValues(productData, colorsData),
-    [productData, colorsData],
+    () => buildDefaultValues(productData, colorsData, categoriesSelect.options),
+    [productData, colorsData, categoriesSelect.options],
   );
   const { handleSubmit, isSubmitting } = useProductSubmit({ editMode, id });
 
@@ -59,7 +60,7 @@ export default function ProductPage() {
 
       <PageContent>
         <Form
-          key={usePathname()}
+          key={formKey}
           schema={productSchema}
           warnOnUnsavedChanges
           onSubmit={handleSubmit}
@@ -78,7 +79,7 @@ export default function ProductPage() {
           <PageFooter className="pt-6 pb-4">
             <FormSubmit
               loading={isSubmitting}
-              className="min-h-11 w-full sm:min-h-10 sm:w-auto"
+              className="min-h-11 w-full tablet-sm:min-h-10 tablet-sm:w-auto"
             >
               ذخیره محصول
             </FormSubmit>

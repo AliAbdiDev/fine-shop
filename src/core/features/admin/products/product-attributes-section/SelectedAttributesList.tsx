@@ -1,5 +1,6 @@
 "use client";
 
+import { isEmptyArray } from "@sindresorhus/is";
 import { cn } from "cn";
 import { Trash2Icon, XIcon } from "lucide-react";
 
@@ -63,7 +64,7 @@ export function SelectedAttributesList({
   onRemoveAttribute,
   onRemoveValue,
 }: SelectedAttributesListProps) {
-  if (attributes.length === 0) return null;
+  if (isEmptyArray(attributes)) return null;
 
   const mobileList = (
     <div className="flex flex-col gap-3">

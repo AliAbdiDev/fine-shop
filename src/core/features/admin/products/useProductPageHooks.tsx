@@ -2,7 +2,13 @@ import { useCallback } from "react";
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { isNull, isPositiveNumber, isUndefined } from "@sindresorhus/is";
+import {
+  isEmptyArray,
+  isNonEmptyArray,
+  isNull,
+  isPositiveNumber,
+  isUndefined,
+} from "@sindresorhus/is";
 
 import { notify } from "@/core/components/custom/notify";
 import { ROUTES } from "@/core/constants/misc";
@@ -51,7 +57,7 @@ export function useProductData({
   const getProduct = useProductDetail({
     id,
     enabled:
-      editMode && id !== null && categories.isFetched && colors.isFetched,
+      editMode && !isNull(id) && categories.isFetched && colors.isFetched,
   });
 
   return {
@@ -72,9 +78,15 @@ const CREATE_DEFAULT_VALUES: Partial<ProductFormValues> = {
 export function buildDefaultValues(
   productData: ReturnType<typeof useProductData>["productData"],
   colorsData?: ReturnType<typeof useProductData>["colorsData"],
+  categoriesOptions?: ReturnType<
+    typeof useProductData
+  >["categoriesSelect"]["options"],
 ): Partial<ProductFormValues> {
   if (!productData) return CREATE_DEFAULT_VALUES;
-  return productDetailToForm(productData, { colors: colorsData });
+  return productDetailToForm(productData, {
+    colors: colorsData,
+    categories: categoriesOptions,
+  });
 }
 
 /* ---------------------------------- */
@@ -113,7 +125,7 @@ export function resolveVariantSubmission(
   const store = useVariantsValidationStore.getState();
 
   // ۱) هنوز ترکیبی ثبت نشده → ردیف درفت را به‌عنوان اولین ترکیب commit کن.
-  if (submitted.length === 0) {
+  if (isEmptyArray(submitted)) {
     if (!store.validateDraft([], attributes, colors)) {
       store.markDraftErrorsVisible();
       return { error: SUBMISSION_ERRORS.fixErrors };
@@ -156,7 +168,7 @@ export function useProductSubmit({
 
   const uploadImagesIfNeeded = useCallback(
     async (targetId: EntityId, images: File[]) => {
-      if (images.length === 0) return;
+      if (isEmptyArray(images)) return;
 
       const formData = new FormData();
       for (const file of images) {
@@ -197,7 +209,7 @@ export function useProductSubmit({
           const updatePayload = productFormToUpdatePayload(normalizedValues);
           await edit.mutateAsync({ ...updatePayload, images: [] });
 
-          if (images.length > 0) await uploadImagesIfNeeded(id, images);
+          if (isNonEmptyArray(images)) await uploadImagesIfNeeded(id, images);
 
           // router.replace(ROUTES.PRODUCTS);
           return;
@@ -210,7 +222,7 @@ export function useProductSubmit({
         });
         const createdId = createdResponse.data?.id;
 
-        if (!isUndefined(createdId) && images.length > 0) {
+        if (!isUndefined(createdId) && isNonEmptyArray(images)) {
           try {
             await uploadImagesIfNeeded(createdId, images);
           } catch {

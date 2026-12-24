@@ -98,8 +98,11 @@ export function InfiniteSelectField<TValue extends SelectValueType = string>({
       val: unknown,
       eventDetails?: { reason?: string; cancel?: () => void },
     ) => {
-      if (val === null && eventDetails?.reason === "none") {
-        eventDetails.cancel?.();
+      if (
+        (val === null || val === undefined || val === "") &&
+        (eventDetails?.reason === "none" || stringifiedValue !== "")
+      ) {
+        eventDetails?.cancel?.();
         return;
       }
 
@@ -117,7 +120,7 @@ export function InfiniteSelectField<TValue extends SelectValueType = string>({
       }
       onChange?.(converted);
     },
-    [value, defaultValue, onChange],
+    [value, defaultValue, stringifiedValue, onChange],
   );
 
   const [viewport, setViewport] = React.useState<HTMLElement | null>(null);
