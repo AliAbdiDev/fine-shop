@@ -110,17 +110,6 @@ export function deleteProduct(
   });
 }
 
-export function deleteProductImage(
-  id: EntityId,
-  token?: string | null,
-  options?: DeleteRequestOptions,
-) {
-  return api.delete<ProductDetailResponse>(`/product/image/${id}/`, {
-    ...options,
-    token,
-  });
-}
-
 export function fetchProductColors(options?: RequestOptions) {
   return api.get<Array<ProductColorOption>>("/product/color/", options);
 }

@@ -18,7 +18,6 @@ import { type EntityId } from "@/core/types/entities.types";
 import {
   createProduct,
   deleteProduct,
-  deleteProductImage,
   fetchProductAttributes,
   fetchProductColors,
   fetchProductDetailById,
@@ -155,19 +154,6 @@ export const useAttributes = ({ enabled = true }: { enabled?: boolean }) => {
     queryKey: attributeKeys.all(),
     queryFn: async ({ signal }) => unwrap(await fetchProductAttributes({ signal })),
     enabled,
-  });
-};
-
-export const useRemoveImageProduct = () => {
-  const token = useAuthSelector.useToken();
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (id: EntityId) =>
-      unwrap(await deleteProductImage(id, token)),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-    },
   });
 };
 
