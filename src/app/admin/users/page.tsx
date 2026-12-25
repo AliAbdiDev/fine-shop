@@ -34,7 +34,10 @@ import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingS
 import { MobileUsersView } from "@/core/features/admin/users/MobileUsersView";
 import { useDebounce } from "@/core/hooks/useDebounce";
 import { usePaginationQuery } from "@/core/hooks/usePaginationQuery";
-import { useActivateUser, useUsers } from "@/core/services/domains/users/users-queries";
+import {
+  useActivateUser,
+  useUsers,
+} from "@/core/services/domains/users/users-queries";
 import { type User } from "@/core/types/entities.types";
 import { formatPhone, isFile, toPersianNum } from "@/core/utils/helpers";
 import { formatAnyDate } from "@/core/utils/jalali";
@@ -250,9 +253,9 @@ function DesktopUsersView() {
       <PageContent>
         <DataTable
           columns={columns}
-          data={data?.data}
-          pageCount={data?.meta?.totalPages}
-          rowCount={data?.meta?.rowCount}
+          data={data?.data.results}
+          pageCount={data?.data.totalPages}
+          rowCount={data?.data.count}
           isLoading={isPending}
           pagination={{ page, size }}
           onPaginationChange={setPagination}

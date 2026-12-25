@@ -131,7 +131,8 @@ export function MobileProductsView() {
   const router = useRouter();
   const {
     products,
-    meta,
+    totalPages,
+    rowCount,
     searchInput,
     search,
     setSearchInput,
@@ -222,8 +223,8 @@ export function MobileProductsView() {
 
       <MobilePagination
         page={page}
-        pageCount={meta?.totalPages}
-        rowCount={meta?.rowCount}
+        pageCount={totalPages}
+        rowCount={rowCount}
         onPageChange={(nextPage) => setPagination({ page: nextPage })}
       />
 

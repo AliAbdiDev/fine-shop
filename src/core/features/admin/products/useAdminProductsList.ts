@@ -43,8 +43,9 @@ export function useAdminProductsList(
     search: search || undefined,
   });
 
-  const products = data?.data ?? [];
-  const totalPages = data?.meta?.totalPages;
+  const products = data?.data.results ?? [];
+  const totalPages = data?.data.totalPages;
+  const rowCount = data?.data.count;
 
   useEffect(() => {
     if (
@@ -67,7 +68,8 @@ export function useAdminProductsList(
 
   return {
     products,
-    meta: data?.meta,
+    totalPages,
+    rowCount,
     searchInput,
     search,
     setSearchInput,

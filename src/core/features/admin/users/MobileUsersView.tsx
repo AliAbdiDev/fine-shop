@@ -3,12 +3,7 @@
 import { useState } from "react";
 
 import { isNullOrUndefined, isString } from "@sindresorhus/is";
-import {
-  UserCheck2Icon,
-  UserRound,
-  UsersIcon,
-  UserX2Icon,
-} from "lucide-react";
+import { UserCheck2Icon, UserRound, UsersIcon, UserX2Icon } from "lucide-react";
 
 import { ModalDrawer } from "@/core/components/custom/modal-drawer/ModalDrawer";
 import {
@@ -166,7 +161,7 @@ export function MobileUsersView() {
     search: search || undefined,
   });
 
-  const users = data?.data ?? [];
+  const users = data?.data.results ?? [];
   const targetIsActive = Boolean(confirmUser?.isActive);
 
   return (
@@ -177,8 +172,8 @@ export function MobileUsersView() {
             مدیریت کاربران
           </h1>
           <p className="text-muted-foreground text-xs">
-            لیست کاربران به همراه وضعیت دسترسی. کاربران متخلف را می‌توانید
-            مسدود یا دوباره فعال کنید.
+            لیست کاربران به همراه وضعیت دسترسی. کاربران متخلف را می‌توانید مسدود
+            یا دوباره فعال کنید.
           </p>
         </div>
 
@@ -230,8 +225,8 @@ export function MobileUsersView() {
 
       <MobilePagination
         page={page}
-        pageCount={data?.meta?.totalPages}
-        rowCount={data?.meta?.rowCount}
+        pageCount={data?.data.totalPages}
+        rowCount={data?.data.count}
         onPageChange={(nextPage) => setPagination({ page: nextPage })}
       />
 

@@ -29,7 +29,8 @@ function DesktopProductsView() {
   const router = useRouter();
   const {
     products,
-    meta,
+    totalPages,
+    rowCount,
     searchInput,
     setSearchInput,
     page,
@@ -71,8 +72,8 @@ function DesktopProductsView() {
         <DataTable
           columns={columns}
           data={products}
-          pageCount={meta?.totalPages}
-          rowCount={meta?.rowCount}
+          pageCount={totalPages}
+          rowCount={rowCount}
           isLoading={isLoading}
           pagination={{ page, size }}
           onPaginationChange={setPagination}
