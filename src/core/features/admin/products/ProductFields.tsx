@@ -25,15 +25,13 @@ import { Input } from "@/core/components/ui/input";
 import { Switch } from "@/core/components/ui/switch";
 import { Textarea } from "@/core/components/ui/textarea";
 import {
+  type ImagesWithFile,
   type ProductDetailResponse,
   type ProductImageResponse,
 } from "@/core/contracts/product";
 import { type CategoriesSelectResult } from "@/core/services/domains/categories/categories-types";
 import { useRemoveImageProduct } from "@/core/services/domains/products/products-queries";
-import {
-  type EntityId,
-  type ImagesWithFile,
-} from "@/core/types/entities.types";
+import { type EntityId } from "@/core/types/entities.types";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 
 const MAX_IMAGES = 8;

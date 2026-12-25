@@ -10,8 +10,8 @@ import { BadgePercent } from "lucide-react";
 import { Button } from "@/core/components/ui/button";
 import { Separator } from "@/core/components/ui/separator";
 import { getCategoryRoute, ROUTES } from "@/core/constants/misc";
+import { type Categories } from "@/core/contracts/category";
 import { useCategories } from "@/core/services/domains/categories/categories-queries";
-import { type Categorys } from "@/core/types/entities.types";
 
 import { DesktopAllCategories, MobileAllCategories } from "./AllCategories";
 
@@ -20,7 +20,7 @@ function DesktopNav({
   categories,
 }: {
   className?: string;
-  categories: Categorys;
+  categories: Categories;
 }) {
   return (
     <nav
@@ -70,7 +70,7 @@ function MobileNav({
   categories,
 }: {
   className?: string;
-  categories: Categorys;
+  categories: Categories;
 }) {
   return (
     <nav
@@ -145,7 +145,7 @@ export function SiteHeaderNav() {
     return <NavSkeleton />;
   }
 
-  const categories: Categorys = data?.data ?? [];
+  const categories: Categories = data?.data ?? [];
 
   return (
     <>

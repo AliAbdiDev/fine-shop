@@ -24,7 +24,7 @@ import {
   SheetTrigger,
 } from "@/core/components/ui/sheet";
 import { getCategoryRoute, ROUTES } from "@/core/constants/misc";
-import { type Categorys } from "@/core/types/entities.types";
+import { type Categories } from "@/core/contracts/category";
 
 /* ─────────────────────────────────────────────
    Shared trigger
@@ -51,7 +51,7 @@ const ROW_HEIGHT_DESKTOP = 40;
 const ROW_HEIGHT_MOBILE = 48;
 
 interface VirtualizedCategoryListProps {
-  categories: Categorys;
+  categories: Categories;
   /** Height of each row in px. */
   rowHeight: number;
   /** Extra rows rendered above/below the viewport for smooth scrolling. */
@@ -134,7 +134,7 @@ function VirtualizedCategoryList({
 export function DesktopAllCategories({
   categories,
 }: {
-  categories: Categorys;
+  categories: Categories;
 }) {
   const [open, setOpen] = React.useState(false);
   const handleClose = () => setOpen(false);
@@ -165,7 +165,7 @@ export function DesktopAllCategories({
    Mobile: Sheet from bottom
    ───────────────────────────────────────────── */
 
-export function MobileAllCategories({ categories }: { categories: Categorys }) {
+export function MobileAllCategories({ categories }: { categories: Categories }) {
   const [open, setOpen] = React.useState(false);
   const handleClose = () => setOpen(false);
 

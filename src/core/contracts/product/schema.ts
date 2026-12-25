@@ -1,36 +1,15 @@
 import { isNonEmptyStringAndNotWhitespace, isPositiveNumber } from "@sindresorhus/is";
 import { z } from "zod";
 
-import { maxCharacter, stringSchema } from "@/core/validation-schema/misc";
+import { imageFile, maxCharacter, stringSchema } from "@/core/validation-schema/misc";
 
 export const MAX_PRODUCT_ATTRIBUTES = 20;
-const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
-const ACCEPTED_IMAGE_TYPES = [
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/webp",
-];
-
-export const fileImageSchema = z
-    .custom<File>(
-        (val) => typeof File !== "undefined" && val instanceof File,
-        { message: "فایل تصویر معتبر نیست" },
-    )
-    .refine(
-        (file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
-        "فرمت تصویر باید JPG، PNG یا WebP باشد",
-    )
-    .refine(
-        (file) => file.size <= MAX_IMAGE_SIZE_BYTES,
-        "حجم هر تصویر نباید بیشتر از 5 مگابایت باشد",
-    );
 
 const productImageSchema = z.object({
     url: z.url('تصویر نامعتبر است'),
 });
 
-const imageItemSchema = z.union([fileImageSchema, productImageSchema], 'تصویر نامعتبر است');
+const imageItemSchema = z.union([imageFile, productImageSchema], 'تصویر نامعتبر است');
 
 const productColorSchema = z.object({
     id: z.number().optional(),

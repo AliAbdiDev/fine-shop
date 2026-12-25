@@ -16,10 +16,9 @@ import {
 } from "@/core/components/custom/SmartForm";
 import { Input } from "@/core/components/ui/input";
 import { actionSendLoginEmail } from "@/core/services/domains/auth/auth-actions";
-// اضافه شد
-import { emailShema } from "@/core/validation-schema/misc";
+import { emailSchema } from "@/core/validation-schema/misc";
 
-const signinSchema = z.object({ email: emailShema });
+const signinSchema = z.object({ email: emailSchema });
 
 export function SigninForm() {
   const formRef = useRef<FormApi<typeof signinSchema> | null>(null);

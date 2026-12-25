@@ -12,29 +12,31 @@ import {
   PageTitle,
 } from "@/core/components/custom/layout/Page";
 import { ResponsiveSwitch } from "@/core/components/custom/layout/ResponsiveSwitch";
-import { notify } from "@/core/components/custom/notify";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
+import {
+  type UserFormValues,
+  userFormToUpdatePayload,
+  userProfileToForm,
+  userSchema,
+} from "@/core/contracts/user";
 import { MobileProfileView } from "@/core/features/admin/profile/MobileProfileView";
 import { ProfileFields } from "@/core/features/admin/profile/ProfileFields";
 import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
-import { updateProfile } from "@/core/services/domains/profile/profile-actions";
+import { useUpdateProfile } from "@/core/services/domains/profile/profile-queries";
 import { useAuthSelector } from "@/core/states/auth";
-import { formatPhone, toFormData } from "@/core/utils/helpers";
-import { userSchema, type UserTypeSchema } from "@/core/validation-schema/user";
 
 function DesktopProfileView() {
   const defaultValues = useAuthSelector.useUserInfo();
-  const setProf = useAuthSelector.useSetUserInfo();
   const userInfoIsHydrated = useAuthSelector.useUserInfoIsHydrated();
+  const updateProfile = useUpdateProfile();
 
-  async function handleSubmit(values: UserTypeSchema) {
-    const formData = toFormData(values, { fileKeys: ["avatar"] });
-    const r = await updateProfile({ data: formData });
-
-    if (r?.ok) {
-      if (r.data) setProf(r.data);
-      notify.success();
-    } else notify.error(r?.error.code);
+  async function handleSubmit(values: UserFormValues) {
+    const formData = userFormToUpdatePayload(values);
+    try {
+      await updateProfile.mutateAsync(formData);
+    } catch {
+      // Error toast is handled globally by mutationCache.
+    }
   }
 
   return (
@@ -55,12 +57,7 @@ function DesktopProfileView() {
           key={usePathname()}
           schema={userSchema}
           onSubmit={handleSubmit}
-          defaultValues={{
-            ...defaultValues,
-            firstName: defaultValues?.firstName ?? "",
-            lastName: defaultValues?.lastName ?? "",
-            phoneNumber: formatPhone(defaultValues?.phoneNumber),
-          }}
+          defaultValues={userProfileToForm(defaultValues)}
         >
           <ProfileFields />
           <PageFooter>

@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { isObject, isString } from "@sindresorhus/is";
 import { Mail, Phone } from "lucide-react";
 
-import { notify } from "@/core/components/custom/notify";
 import {
   FieldGroup,
   Form,
@@ -23,29 +21,26 @@ import {
   CardTitle,
 } from "@/core/components/ui/card";
 import { Input } from "@/core/components/ui/input";
-import { removeAvatar, updateProfile } from "@/core/services/domains/profile/profile-actions";
+import {
+  resolveAvatarUrl,
+  type UserAvatarValue,
+  userFormToUpdatePayload,
+  type UserProfile,
+  userProfileToForm,
+  userSchema,
+} from "@/core/contracts/user";
+import {
+  useRemoveAvatar,
+  useUpdateProfile,
+} from "@/core/services/domains/profile/profile-queries";
 import { useAuthSelector } from "@/core/states/auth";
-import { type User } from "@/core/types/entities.types";
-import { formatPhone, toFormData } from "@/core/utils/helpers";
-import { userSchema } from "@/core/validation-schema/user";
-
-/** Resolve backend avatar value (URL string or image object) into a URL string. */
-export function resolveAvatarUrl(avatar: unknown): string | undefined {
-  if (isString(avatar)) return avatar || undefined;
-  if (avatar && isObject(avatar) && "url" in avatar) {
-    const url = (avatar as { url?: unknown }).url;
-    return isString(url) && url.trim() ? url : undefined;
-  }
-  return undefined;
-}
+import { formatPhone } from "@/core/utils/helpers";
 
 /** Keep form defaults synchronized when userInfo updates from the backend. */
 function ProfileFormSync({
   userInfo,
-  avatarUrl,
 }: {
-  userInfo: Partial<User> | null;
-  avatarUrl: string | undefined;
+  userInfo: UserProfile | null;
 }) {
   const form = useFormApi<typeof userSchema>();
   const prevUserRef = useRef(userInfo);
@@ -54,13 +49,8 @@ function ProfileFormSync({
     if (!userInfo || prevUserRef.current === userInfo) return;
     prevUserRef.current = userInfo;
 
-    form.reset({
-      firstName: userInfo.firstName || "",
-      lastName: userInfo.lastName || "",
-      phoneNumber: formatPhone(userInfo.phoneNumber) || "",
-      avatar: avatarUrl ?? null,
-    });
-  }, [userInfo, avatarUrl, form]);
+    form.reset(userProfileToForm(userInfo));
+  }, [userInfo, form]);
 
   return null;
 }
@@ -71,9 +61,10 @@ function ProfileFormSync({
  */
 export function ProfileInfoTab() {
   const userInfo = useAuthSelector.useUserInfo();
-  console.log("🚀 ~ ProfileInfoTab ~ userInfo:", userInfo);
-  const setUserInfo = useAuthSelector.useSetUserInfo();
-  const [isRemovingAvatar, setIsRemovingAvatar] = useState(false);
+  const updateProfile = useUpdateProfile({
+    successMessage: "اطلاعات پروفایل با موفقیت ذخیره شد",
+  });
+  const removeAvatar = useRemoveAvatar();
 
   const existingAvatarUrl = resolveAvatarUrl(userInfo?.avatar);
 
@@ -81,18 +72,11 @@ export function ProfileInfoTab() {
   const handleRemoveAvatar = async (): Promise<boolean> => {
     if (!existingAvatarUrl) return true;
 
-    setIsRemovingAvatar(true);
     try {
-      const res = await removeAvatar();
-      if (res?.ok) {
-        if (userInfo) setUserInfo({ ...userInfo, avatar: undefined });
-        notify.success("تصویر پروفایل با موفقیت حذف شد");
-        return true;
-      }
-      notify.error(res?.error?.code);
+      await removeAvatar.mutateAsync();
+      return true;
+    } catch {
       return false;
-    } finally {
-      setIsRemovingAvatar(false);
     }
   };
 
@@ -104,30 +88,19 @@ export function ProfileInfoTab() {
     >
       <Form
         schema={userSchema}
-        defaultValues={{
-          firstName: userInfo?.firstName || "",
-          lastName: userInfo?.lastName || "",
-          phoneNumber: formatPhone(userInfo?.phoneNumber) || "",
-          avatar: existingAvatarUrl ?? null,
-        }}
+        defaultValues={userProfileToForm(userInfo)}
         onSubmit={async (values) => {
-          const formData = toFormData(values, { fileKeys: ["avatar"] });
-          const res = await updateProfile({ data: formData });
-
-          if (res?.ok) {
-            if (res.data) setUserInfo(res.data);
-            notify.success("اطلاعات پروفایل با موفقیت ذخیره شد");
-          } else {
-            notify.error(res?.error?.code);
+          const formData = userFormToUpdatePayload(values);
+          try {
+            await updateProfile.mutateAsync(formData);
+          } catch {
+            // Error toast is handled globally by mutationCache.
           }
         }}
       >
         {(form) => (
           <>
-            <ProfileFormSync
-              userInfo={userInfo}
-              avatarUrl={existingAvatarUrl}
-            />
+            <ProfileFormSync userInfo={userInfo} />
 
             <CardHeader className="border-b pb-6">
               <div className="flex flex-col gap-4 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
@@ -138,10 +111,10 @@ export function ProfileInfoTab() {
                   >
                     {({ field }) => (
                       <ImageUpload
-                        value={(field.value as User["avatar"] | null) ?? null}
+                        value={(field.value as UserAvatarValue | null) ?? null}
                         onChange={field.onChange}
                         maxSize={5 * 1024 * 1024}
-                        isDisabled={isRemovingAvatar}
+                        isDisabled={removeAvatar.isPending}
                         onRemove={() => {
                           void handleRemoveAvatar().then((removed) => {
                             if (removed) {

@@ -8,6 +8,15 @@ export type ProductImageResponse = {
     alt: string;
 };
 
+export type Image = {
+    url: string;
+    alt: string;
+};
+
+export type ImageWithFile = Image | File;
+
+export type ImagesWithFile = Array<ImageWithFile>;
+
 export type ProductColorResponse = {
     value: string;
     label: string;

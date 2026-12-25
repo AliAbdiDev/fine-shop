@@ -44,11 +44,11 @@ import {
 } from "@/core/components/ui/dialog";
 import { Input } from "@/core/components/ui/input";
 import { Textarea } from "@/core/components/ui/textarea";
-import { formatPhone } from "@/core/utils/helpers";
 import {
   addressSchema,
   type AddressTypeSchema,
-} from "@/core/validation-schema/address";
+} from "@/core/contracts/address";
+import { formatPhone } from "@/core/utils/helpers";
 
 /**
  * Address entity interface representing buyer delivery locations.

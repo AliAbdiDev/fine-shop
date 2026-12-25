@@ -22,7 +22,7 @@ description: "API transport, error normalization, key casing, domain service lay
   - `-api.ts` (pure `api.*`, shared client/RSC, runtime-agnostic)
   - `-queries.ts` (`"use client"`, uses `-api.ts` & `-keys.ts`)
   - `-actions.ts` (`"use server"`, Server Actions)
-- Create only needed files: `products/`, `categories/` (`api`, `keys`, `queries`, `types`); `users/` (`api`, `keys`, `queries`); `auth/` (`actions`, `types`); `profile/` (`actions`, `keys`).
+- Create only needed files: `products/`, `categories/` (`api`, `keys`, `queries`, `types`); `users/` (`api`, `keys`, `queries`); `auth/` (`actions`, `types`); `profile/` (`api`, `actions`, `keys`, `queries`).
 - Auth/profile actions store profile in `httpOnly` `user-profile` cookie (`cookieOptions` in `src/core/services/shared/cookies.ts`).
 - Invalidate mutations via `queryClient.invalidateQueries({ queryKey: productKeys.lists() })`. Long-lived caches use `staleTime: Infinity` (`useCategories`, `useColors`, landing sliders via `useProducts`).
 - Runtime boundaries enforced by ESLint `import/no-restricted-paths` (`eslint.config.mjs`).

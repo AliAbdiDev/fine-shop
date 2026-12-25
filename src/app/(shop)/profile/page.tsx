@@ -24,15 +24,14 @@ import {
 } from "@/core/components/ui/tabs";
 import { BREAKPOINTS } from "@/core/constants/breakpoints";
 import { ROUTES } from "@/core/constants/misc";
+import { resolveAvatarUrl, type UserProfile } from "@/core/contracts/user";
 import {
   ProfileAddressesTab,
   ProfileInfoTab,
   ProfileOrdersTab,
-  resolveAvatarUrl,
 } from "@/core/features/shop/profile";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 import { useAuthSelector } from "@/core/states/auth";
-import { type User } from "@/core/types/entities.types";
 
 const MOBILE_PROFILE_LINKS = [
   {
@@ -98,7 +97,7 @@ function ProfileSkeleton() {
 /**
  * Mobile profile overview rendered exclusively below the `sm` (640px) breakpoint.
  */
-function MobileProfileMenu({ userInfo }: { userInfo: Partial<User> | null }) {
+function MobileProfileMenu({ userInfo }: { userInfo: UserProfile | null }) {
   const fullName =
     `${userInfo?.firstName ?? ""} ${userInfo?.lastName ?? ""}`.trim() ||
     "حساب کاربری خریدار";

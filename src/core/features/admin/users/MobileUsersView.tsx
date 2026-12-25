@@ -14,6 +14,7 @@ import {
 import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { Card, CardContent } from "@/core/components/ui/card";
+import { type UserResponse } from "@/core/contracts/user";
 import { MobileListSkeleton } from "@/core/features/admin/shared/mobile/MobileListSkeleton";
 import { MobilePagination } from "@/core/features/admin/shared/mobile/MobilePagination";
 import { SearchInput } from "@/core/features/admin/shared/SearchInput";
@@ -23,11 +24,10 @@ import {
   useActivateUser,
   useUsers,
 } from "@/core/services/domains/users/users-queries";
-import { type User } from "@/core/types/entities.types";
 import { formatPhone, isFile, toPersianNum } from "@/core/utils/helpers";
 import { formatAnyDate } from "@/core/utils/jalali";
 
-function MobileUserAvatar({ user }: { user: User }) {
+function MobileUserAvatar({ user }: { user: UserResponse }) {
   const fullName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
 
   if (isFile(user.avatar) || isNullOrUndefined(user.avatar) || !user.avatar) {
@@ -55,8 +55,8 @@ function MobileUserCard({
   onToggleStatus,
   isPending,
 }: {
-  user: User;
-  onToggleStatus: (user: User) => void;
+  user: UserResponse;
+  onToggleStatus: (user: UserResponse) => void;
   isPending: boolean;
 }) {
   const fullName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
@@ -147,7 +147,7 @@ export function MobileUsersView() {
   const activate = useActivateUser();
 
   const [searchInput, setSearchInput] = useState("");
-  const [confirmUser, setConfirmUser] = useState<User | null>(null);
+  const [confirmUser, setConfirmUser] = useState<UserResponse | null>(null);
   const search = useDebounce(searchInput.trim(), 300);
 
   const { page, size, setPagination } = usePaginationQuery({

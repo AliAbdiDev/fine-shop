@@ -1,7 +1,7 @@
-import { type User } from "@/core/types/entities.types";
+import { type UserResponse } from "@/core/contracts/user";
 
 export type LoginSuccessEnvelope = {
-  data: { user: User };
+  data: { user: UserResponse };
   token: string;
 };
 

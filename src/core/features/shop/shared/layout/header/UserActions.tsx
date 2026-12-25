@@ -16,10 +16,10 @@ import {
   PopoverTrigger,
 } from "@/core/components/ui/popover";
 import { ROUTES } from "@/core/constants/misc";
+import { type UserResponse } from "@/core/contracts/user";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 import { useAuthSelector } from "@/core/states/auth";
 import { useCart } from "@/core/states/cart";
-import { type User } from "@/core/types/entities.types";
 import { toPersianNum } from "@/core/utils/helpers";
 
 /* ─────────────────────────────────────────────
@@ -56,7 +56,7 @@ function CartBadge() {
 const routeDetection = ({
   isSignedIn,
   isSuperuser,
-}: Pick<User, "isSuperuser"> & { isSignedIn: boolean }) => {
+}: Pick<UserResponse, "isSuperuser"> & { isSignedIn: boolean }) => {
   if (!isSignedIn) return ROUTES.SIGNIN;
   if (!isSuperuser) {
     return ROUTES.PROFILE;

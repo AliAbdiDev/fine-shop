@@ -1,4 +1,7 @@
-import { type EntityId, type User } from "@/core/types/entities.types";
+import {
+  type ActivateUserPayload,
+  type UserResponse,
+} from "@/core/contracts/user";
 
 import { api } from "../../configs/api";
 import { type RequestOptions } from "../../configs/fetcher/fetcher.types";
@@ -10,7 +13,7 @@ export function fetchUsers(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.get<PaginatedResponse<User>>("/account/users/", {
+  return api.get<PaginatedResponse<UserResponse>>("/account/users/", {
     ...options,
     params,
     token,
@@ -18,7 +21,7 @@ export function fetchUsers(
 }
 
 export function activateUser(
-  payload: { id: EntityId; isActive: boolean },
+  payload: ActivateUserPayload,
   token?: string | null,
   options?: RequestOptions,
 ) {

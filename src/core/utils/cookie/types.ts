@@ -1,8 +1,8 @@
-import { type User } from "@/core/types/entities.types";
+import { type UserProfile } from "@/core/contracts/user";
 
 export type CookieMap = {
     token: string;
-    'user-profile': Partial<User>;
+    'user-profile': UserProfile;
 }
 
 export type CookieName = keyof CookieMap;

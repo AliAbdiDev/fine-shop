@@ -1,23 +1,19 @@
 "use client";
 
-import { useState } from "react";
-
 import { isString } from "@sindresorhus/is";
 
 import { FormGrid } from "@/core/components/custom/layout/FormGrid";
-import { notify } from "@/core/components/custom/notify";
 import { FormField } from "@/core/components/custom/SmartForm";
 import { ImageUpload } from "@/core/components/custom/UploadFields";
 import { Input } from "@/core/components/ui/input";
-import { removeAvatar } from "@/core/services/domains/profile/profile-actions";
+import { type UserAvatarValue } from "@/core/contracts/user";
+import { useRemoveAvatar } from "@/core/services/domains/profile/profile-queries";
 import { useAuthSelector } from "@/core/states/auth";
-import { type User } from "@/core/types/entities.types";
 import { formatPhone } from "@/core/utils/helpers";
 
 export function ProfileFields() {
   const userInfo = useAuthSelector.useUserInfo();
-  const setUserInfo = useAuthSelector.useSetUserInfo();
-  const [isRemovingAvatar, setIsRemovingAvatar] = useState(false);
+  const removeAvatar = useRemoveAvatar();
 
   const hasSavedAvatar = isString(userInfo?.avatar) && Boolean(userInfo.avatar);
 
@@ -53,27 +49,20 @@ export function ProfileFields() {
       <FormField name="avatar" label="تصویر پروفایل" className="max-w-32">
         {({ field }) => (
           <ImageUpload
-            value={(field.value as User["avatar"]) ?? null}
+            value={(field.value as UserAvatarValue) ?? null}
             onChange={field.onChange}
-            isDisabled={isRemovingAvatar}
+            isDisabled={removeAvatar.isPending}
             onRemove={async () => {
               if (!hasSavedAvatar) {
                 field.onChange(null);
                 return;
               }
 
-              setIsRemovingAvatar(true);
               try {
-                const res = await removeAvatar();
-                if (res?.ok) {
-                  if (userInfo) setUserInfo({ ...userInfo, avatar: undefined });
-                  field.onChange(null);
-                  notify.success("تصویر پروفایل با موفقیت حذف شد");
-                } else {
-                  notify.error(res?.error);
-                }
-              } finally {
-                setIsRemovingAvatar(false);
+                await removeAvatar.mutateAsync();
+                field.onChange(null);
+              } catch {
+                // Error toast is handled globally by mutationCache.
               }
             }}
           />

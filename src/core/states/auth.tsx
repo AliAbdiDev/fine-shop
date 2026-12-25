@@ -6,7 +6,7 @@ import { createSelectorHooks } from "auto-zustand-selectors-hook";
 import { shallow } from "zustand/shallow";
 import { createStore } from "zustand/vanilla";
 
-import { type User } from "../types/entities.types";
+import { type UserProfile } from "@/core/contracts/user";
 
 /* ─────────────────────────────────────────────
    Types
@@ -14,7 +14,7 @@ import { type User } from "../types/entities.types";
 
 type AuthState = {
   token: string | null;
-  userInfo: Partial<User> | null;
+  userInfo: UserProfile | null;
   /** True once the client has been told about `token` at least once. */
   tokenIsHydrated: boolean;
   /** True once the client has been told about `userInfo` at least once. */
@@ -34,7 +34,7 @@ type AuthActions = {
    * Mirror the server-resolved userInfo into the store.
    * Same `undefined` / `null` semantics as `setToken`.
    */
-  setUserInfo: (userInfo: Partial<User> | null | undefined) => void;
+  setUserInfo: (userInfo: UserProfile | null | undefined) => void;
 
   /**
    * One-shot hydration used by `<AuthInitializer />`. Applies both
@@ -43,7 +43,7 @@ type AuthActions = {
    */
   hydrate: (input: {
     token: string | null | undefined;
-    userInfo: Partial<User> | null | undefined;
+    userInfo: UserProfile | null | undefined;
   }) => void;
 
   /**
@@ -161,7 +161,7 @@ export const AuthInitializer = ({
   userInfo,
 }: {
   token?: string | null | undefined;
-  userInfo?: Partial<User> | null | undefined;
+  userInfo?: UserProfile | null | undefined;
 } = {}) => {
   const hydrate = useAuthSelector.useHydrate();
 

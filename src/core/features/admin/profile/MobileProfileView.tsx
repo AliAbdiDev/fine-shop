@@ -1,10 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
 import { isString } from "@sindresorhus/is";
 
-import { notify } from "@/core/components/custom/notify";
 import {
   Form,
   FormField,
@@ -14,18 +11,20 @@ import { ImageUpload } from "@/core/components/custom/UploadFields";
 import { Card, CardContent } from "@/core/components/ui/card";
 import { Field, FieldLabel } from "@/core/components/ui/field";
 import { Input } from "@/core/components/ui/input";
+import {
+  type UserAvatarValue,
+  type UserFormValues,
+  userFormToUpdatePayload,
+  userProfileToForm,
+  userSchema,
+} from "@/core/contracts/user";
 import { MobileListSkeleton } from "@/core/features/admin/shared/mobile/MobileListSkeleton";
 import {
-  removeAvatar,
-  updateProfile,
-} from "@/core/services/domains/profile/profile-actions";
+  useRemoveAvatar,
+  useUpdateProfile,
+} from "@/core/services/domains/profile/profile-queries";
 import { useAuthSelector } from "@/core/states/auth";
-import { type User } from "@/core/types/entities.types";
-import { formatPhone, toFormData } from "@/core/utils/helpers";
-import {
-  userSchema,
-  type UserTypeSchema,
-} from "@/core/validation-schema/user";
+import { formatPhone } from "@/core/utils/helpers";
 
 /**
  * Mobile-first seller profile form with read-only email display, aligned tel input,
@@ -33,9 +32,9 @@ import {
  */
 export function MobileProfileView() {
   const userInfo = useAuthSelector.useUserInfo();
-  const setProf = useAuthSelector.useSetUserInfo();
   const userInfoIsHydrated = useAuthSelector.useUserInfoIsHydrated();
-  const [isRemovingAvatar, setIsRemovingAvatar] = useState(false);
+  const updateProfile = useUpdateProfile();
+  const removeAvatar = useRemoveAvatar();
 
   const hasSavedAvatar = isString(userInfo?.avatar) && Boolean(userInfo.avatar);
 
@@ -43,15 +42,12 @@ export function MobileProfileView() {
     return <MobileListSkeleton count={2} />;
   }
 
-  async function handleSubmit(values: UserTypeSchema) {
-    const formData = toFormData(values, { fileKeys: ["avatar"] });
-    const res = await updateProfile({ data: formData });
-
-    if (res?.ok) {
-      if (res.data) setProf(res.data);
-      notify.success();
-    } else {
-      notify.error(res?.error.code);
+  async function handleSubmit(values: UserFormValues) {
+    const formData = userFormToUpdatePayload(values);
+    try {
+      await updateProfile.mutateAsync(formData);
+    } catch {
+      // Error toast is handled globally by mutationCache.
     }
   }
 
@@ -72,12 +68,7 @@ export function MobileProfileView() {
             schema={userSchema}
             warnOnUnsavedChanges
             onSubmit={handleSubmit}
-            defaultValues={{
-              ...userInfo,
-              firstName: userInfo?.firstName ?? "",
-              lastName: userInfo?.lastName ?? "",
-              phoneNumber: formatPhone(userInfo?.phoneNumber),
-            }}
+            defaultValues={userProfileToForm(userInfo)}
             className="flex flex-col gap-5"
           >
             <Field>
@@ -136,9 +127,9 @@ export function MobileProfileView() {
               {({ field }) => (
                 <div className="flex items-center gap-4">
                   <ImageUpload
-                    value={(field.value as User["avatar"]) ?? null}
+                    value={(field.value as UserAvatarValue) ?? null}
                     onChange={field.onChange}
-                    isDisabled={isRemovingAvatar}
+                    isDisabled={removeAvatar.isPending}
                     className="shrink-0"
                     onRemove={async () => {
                       if (!hasSavedAvatar) {
@@ -146,20 +137,11 @@ export function MobileProfileView() {
                         return;
                       }
 
-                      setIsRemovingAvatar(true);
                       try {
-                        const res = await removeAvatar();
-                        if (res?.ok) {
-                          if (userInfo) {
-                            setProf({ ...userInfo, avatar: undefined });
-                          }
-                          field.onChange(null);
-                          notify.success("تصویر پروفایل با موفقیت حذف شد");
-                        } else {
-                          notify.error(res?.error);
-                        }
-                      } finally {
-                        setIsRemovingAvatar(false);
+                        await removeAvatar.mutateAsync();
+                        field.onChange(null);
+                      } catch {
+                        // Error toast is handled globally by mutationCache.
                       }
                     }}
                   />

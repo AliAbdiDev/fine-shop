@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { type ActivateUserPayload } from "@/core/contracts/user";
 import { useAuthSelector } from "@/core/states/auth";
-import { type EntityId } from "@/core/types/entities.types";
 
 import { activateUser, fetchUsers } from "./users-api";
 import { userKeys } from "./users-keys";
@@ -27,7 +27,7 @@ export const useActivateUser = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload: { id: EntityId; isActive: boolean }) =>
+    mutationFn: async (payload: ActivateUserPayload) =>
       unwrap(await activateUser(payload, token)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() });

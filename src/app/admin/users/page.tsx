@@ -30,6 +30,7 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { Input } from "@/core/components/ui/input";
 import { TableContentTemp } from "@/core/components/ui/table";
+import { type UserResponse } from "@/core/contracts/user";
 import { PanelLoadingSkeleton } from "@/core/features/admin/shared/PanelLoadingSkeleton";
 import { MobileUsersView } from "@/core/features/admin/users/MobileUsersView";
 import { useDebounce } from "@/core/hooks/useDebounce";
@@ -38,7 +39,6 @@ import {
   useActivateUser,
   useUsers,
 } from "@/core/services/domains/users/users-queries";
-import { type User } from "@/core/types/entities.types";
 import { formatPhone, isFile, toPersianNum } from "@/core/utils/helpers";
 import { formatAnyDate } from "@/core/utils/jalali";
 
@@ -46,11 +46,9 @@ const AlertModal = dynamic(
   () => import("@/core/components/custom/AlertModal").then((m) => m.AlertModal),
   { ssr: false },
 );
-const helper = columnHelper<User>();
+const helper = columnHelper<UserResponse>();
 
-type ActivateMutation = ReturnType<typeof useActivateUser>;
-
-function UserAvatar({ user }: { user: User }) {
+function UserAvatar({ user }: { user: UserResponse }) {
   const fullName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
   if (isFile(user.avatar) || isNullOrUndefined(user?.avatar)) {
     return (
@@ -72,7 +70,7 @@ function UserAvatar({ user }: { user: User }) {
 
 /* ---------- دکمه فعال/غیرفعال + مودال تایید ---------- */
 
-export function UserActions({ user }: { user: User }) {
+export function UserActions({ user }: { user: UserResponse }) {
   const activate = useActivateUser();
 
   const [openConfirm, setOpenConfirm] = useState(false);

@@ -1,44 +1,45 @@
 "use server";
 
-import { isNullOrUndefined } from "@sindresorhus/is";
+import { isNull, isNullOrUndefined, isString } from "@sindresorhus/is";
 
-import { type User } from "@/core/types/entities.types";
+import { type UserProfile } from "@/core/contracts/user";
 import { getCookieValue, setCookie } from "@/core/utils/cookie/serverCookie";
 
-import { api } from "../../configs/api";
 import { cookieOptions } from "../../shared/cookies";
 
-export async function updateProfile({ data }: { data: FormData }) {
-  const token = await getCookieValue("token");
+type SafeProfileCookiePatch = Partial<
+  Pick<UserProfile, "firstName" | "lastName" | "phoneNumber" | "avatar">
+>;
 
-  if (isNullOrUndefined(token)) return null;
-  const res = await api.patch<User>("/account/profile/", data, {
-    token,
-    timeout: 30_000,
+/**
+ * Sync only safe, user-editable profile fields into the httpOnly `user-profile` cookie.
+ * Never accepts files/FormData or server-owned privilege fields such as `isSuperuser`.
+ */
+export async function syncProfileCookie(patch: SafeProfileCookiePatch) {
+  const token = await getCookieValue("token");
+  if (isNullOrUndefined(token)) return;
+
+  const currentProfile = await getCookieValue("user-profile");
+  if (!currentProfile) return;
+
+  const nextProfile: UserProfile = { ...currentProfile };
+
+  if (isString(patch.firstName) || isNull(patch.firstName)) {
+    nextProfile.firstName = patch.firstName;
+  }
+  if (isString(patch.lastName) || isNull(patch.lastName)) {
+    nextProfile.lastName = patch.lastName;
+  }
+  if (isString(patch.phoneNumber) || isNull(patch.phoneNumber)) {
+    nextProfile.phoneNumber = patch.phoneNumber;
+  }
+  if (isString(patch.avatar) || isNull(patch.avatar)) {
+    nextProfile.avatar = patch.avatar ?? undefined;
+  }
+
+  await setCookie({
+    name: "user-profile",
+    value: nextProfile,
+    options: cookieOptions,
   });
-  if (res.ok && res.data) {
-    await setCookie({
-      name: "user-profile",
-      value: res.data,
-      options: cookieOptions,
-    });
-  }
-  return res;
-}
-
-export async function removeAvatar() {
-  const token = await getCookieValue("token");
-  if (isNullOrUndefined(token)) return null;
-  const res = await api.delete("/account/profile/avatar/", { token });
-  if (res.ok) {
-    const currentProfile = await getCookieValue("user-profile");
-    if (currentProfile) {
-      await setCookie({
-        name: "user-profile",
-        value: { ...currentProfile, avatar: undefined },
-        options: cookieOptions,
-      });
-    }
-  }
-  return res;
 }

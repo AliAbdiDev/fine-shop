@@ -1,4 +1,4 @@
-import { type Category, type Categorys } from "@/core/types/entities.types";
+import { type Categories, type Category } from "@/core/contracts/category";
 
 import { api } from "../../configs/api";
 import { type RequestOptions } from "../../configs/fetcher/fetcher.types";
@@ -20,7 +20,7 @@ export function fetchCategoriesPage(
 
 export async function fetchAllCategories(
   options?: RequestOptions,
-): Promise<ApiResult<Categorys>> {
+): Promise<ApiResult<Categories>> {
   const first = await fetchCategoriesPage(
     {
       page: 1,
