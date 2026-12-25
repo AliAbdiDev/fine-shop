@@ -2,6 +2,9 @@
 
 import { useMemo } from "react";
 
+import { isNull } from "@sindresorhus/is";
+
+import { AlertModal } from "@/core/components/custom/AlertModal";
 import {
   Page,
   PageContent,
@@ -24,6 +27,7 @@ import {
   useProductSubmit,
 } from "@/core/features/admin/products/useProductPageHooks";
 import { useBreadcrumbLabel } from "@/core/states/breadcrumb";
+import { toPersianNum } from "@/core/utils/helpers";
 
 export default function ProductPage() {
   const { editMode, id } = useProductPageParams();
@@ -43,12 +47,29 @@ export default function ProductPage() {
     () => buildDefaultValues(productData, colorsData, categoriesSelect.options),
     [productData, colorsData, categoriesSelect.options],
   );
-  const { handleSubmit, isSubmitting } = useProductSubmit({ editMode, id });
+  const {
+    handleSubmit,
+    isSubmitting,
+    pendingEdit,
+    confirmEditSubmit,
+    cancelPendingEdit,
+    imageRetryState,
+    retryImageSubmit,
+    declineImageRetry,
+  } = useProductSubmit({
+    editMode,
+    id,
+    initialImages: productData?.images,
+  });
+
+  const removedImagesCount =
+    pendingEdit?.imageChanges.removeImageIds.length ?? 0;
+  const newImagesCount = pendingEdit?.imageChanges.newFiles.length ?? 0;
 
   useBreadcrumbLabel({ route: "/admin/products/create-update", title });
 
   return (
-    <Page isLoading={editMode && id !== null && getProduct.isPending}>
+    <Page isLoading={editMode && !isNull(id) && getProduct.isPending}>
       <PageHeader goBack>
         <PageHeading>
           <PageTitle>{title}</PageTitle>
@@ -67,10 +88,7 @@ export default function ProductPage() {
           defaultValues={defaultValues}
         >
           <div className="flex flex-col gap-6">
-            <ProductFields
-              categoriesSelect={categoriesSelect}
-              productData={productData}
-            />
+            <ProductFields categoriesSelect={categoriesSelect} />
             <ProductAttributesSection />
             <ProductColorsSection />
             <ProductVariantsSection />
@@ -86,6 +104,52 @@ export default function ProductPage() {
           </PageFooter>
         </Form>
       </PageContent>
+
+      <AlertModal
+        open={!isNull(pendingEdit)}
+        onOpenChange={(open) => {
+          if (!open) cancelPendingEdit();
+        }}
+        title="تایید ویرایش محصول"
+        description={
+          <>
+            آیا از ذخیره تغییرات این محصول مطمئن هستید؟
+            {(removedImagesCount > 0 || newImagesCount > 0) && (
+              <>
+                <br />
+                <span className="mt-2 block space-y-1 text-xs">
+                  {removedImagesCount > 0 && (
+                    <span className="text-destructive block font-medium">
+                      هشدار: {toPersianNum(removedImagesCount)} تصویر به صورت
+                      دائمی حذف خواهد شد.
+                    </span>
+                  )}
+                  {newImagesCount > 0 && (
+                    <span className="block">
+                      {toPersianNum(newImagesCount)} تصویر جدید آپلود خواهد شد.
+                    </span>
+                  )}
+                </span>
+              </>
+            )}
+          </>
+        }
+        confirmText="تایید و ذخیره"
+        cancelText="انصراف"
+        loading={isSubmitting}
+        onConfirm={confirmEditSubmit}
+      />
+
+      <AlertModal
+        open={!isNull(imageRetryState)}
+        title="خطا در ثبت تصاویر محصول"
+        description="همه اطلاعات محصول به‌جز تصاویر ثبت شدند و ثبت تصاویر با خطا مواجه شد. آیا مایل به تلاش مجدد برای آپلود تصاویر هستید؟"
+        confirmText="بله، تلاش مجدد"
+        cancelText="خیر، بازگشت به لیست محصولات"
+        loading={isSubmitting}
+        onConfirm={retryImageSubmit}
+        onCancel={declineImageRetry}
+      />
     </Page>
   );
 }

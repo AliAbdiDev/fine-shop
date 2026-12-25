@@ -1,10 +1,9 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 import { useRouter, useSearchParams } from "next/navigation";
 
 import {
   isEmptyArray,
-  isNonEmptyArray,
   isNull,
   isPositiveNumber,
   isUndefined,
@@ -13,11 +12,15 @@ import {
 import { notify } from "@/core/components/custom/notify";
 import { ROUTES } from "@/core/constants/misc";
 import {
+  buildProductImagesFormData,
+  extractProductImageChanges,
   type ProductAttributeResponse,
   productDetailToForm,
   productFormToCreatePayload,
   productFormToUpdatePayload,
   type ProductFormValues,
+  type ProductImageChanges,
+  type ProductImageResponse,
 } from "@/core/contracts/product";
 import {
   buildVariantFromDraft,
@@ -33,6 +36,7 @@ import {
   useUploadProductImage,
 } from "@/core/services/domains/products/products-queries";
 import { type EntityId } from "@/core/types/entities.types";
+import { isFile } from "@/core/utils/helpers";
 
 export function useProductPageParams() {
   const searchParams = useSearchParams();
@@ -113,8 +117,7 @@ function normalizeAttributes(
 }
 
 /**
- * منطق اعتبارسنجی و نرمال‌سازی ترکیب‌ها هنگام submit.
- * عمداً stateless و بدون hook است تا در هر جایی قابل استفاده باشد.
+ * Stateless variant validation and normalization logic executed on form submit.
  */
 export function resolveVariantSubmission(
   values: ProductFormValues,
@@ -124,7 +127,7 @@ export function resolveVariantSubmission(
   const submitted = values.variants ?? [];
   const store = useVariantsValidationStore.getState();
 
-  // ۱) هنوز ترکیبی ثبت نشده → ردیف درفت را به‌عنوان اولین ترکیب commit کن.
+  // 1) No submitted variants yet: validate and commit the draft row as the first variant.
   if (isEmptyArray(submitted)) {
     if (!store.validateDraft([], attributes, colors)) {
       store.markDraftErrorsVisible();
@@ -154,26 +157,38 @@ export function resolveVariantSubmission(
 /* ---------------------------------- */
 /*            Product submit          */
 /* ---------------------------------- */
+type PendingEditState = {
+  values: ProductFormValues;
+  imageChanges: ProductImageChanges;
+};
+
+type ImageRetryState = {
+  id: EntityId;
+  changes: ProductImageChanges;
+};
+
 export function useProductSubmit({
   editMode,
   id,
+  initialImages,
 }: {
   editMode: boolean;
   id: number | null;
+  initialImages?: ReadonlyArray<ProductImageResponse>;
 }) {
   const router = useRouter();
   const create = useCreateProduct();
   const edit = useEditProduct({ id });
   const uploadImages = useUploadProductImage();
 
-  const uploadImagesIfNeeded = useCallback(
-    async (targetId: EntityId, images: File[]) => {
-      if (isEmptyArray(images)) return;
+  const [pendingEdit, setPendingEdit] = useState<PendingEditState | null>(null);
+  const [imageRetryState, setImageRetryState] =
+    useState<ImageRetryState | null>(null);
 
-      const formData = new FormData();
-      for (const file of images) {
-        formData.append("images", file);
-      }
+  const uploadImagesIfNeeded = useCallback(
+    async (targetId: EntityId, changes: ProductImageChanges) => {
+      const formData = buildProductImagesFormData(changes);
+      if (isNull(formData)) return;
 
       await uploadImages.mutateAsync({
         id: targetId,
@@ -199,32 +214,35 @@ export function useProductSubmit({
 
       const images = normalizedValues.images ?? [];
 
-      try {
-        if (editMode) {
-          if (isNull(id)) {
-            notify.error("شناسه محصول برای ویرایش معتبر نیست.");
-            return;
-          }
-
-          const updatePayload = productFormToUpdatePayload(normalizedValues);
-          await edit.mutateAsync({ ...updatePayload, images: [] });
-
-          if (isNonEmptyArray(images)) await uploadImagesIfNeeded(id, images);
-
-          // router.replace(ROUTES.PRODUCTS);
+      if (editMode) {
+        if (isNull(id)) {
+          notify.error("شناسه محصول برای ویرایش معتبر نیست.");
           return;
         }
 
+        const imageChanges = extractProductImageChanges(initialImages, images);
+        setPendingEdit({ values: normalizedValues, imageChanges });
+        return;
+      }
+
+      try {
         const createPayload = productFormToCreatePayload(normalizedValues);
         const createdResponse = await create.mutateAsync({
           ...createPayload,
           images: [],
         });
         const createdId = createdResponse.data?.id;
+        const createImageChanges: ProductImageChanges = {
+          newFiles: images.filter(isFile),
+          removeImageIds: [],
+        };
 
-        if (!isUndefined(createdId) && isNonEmptyArray(images)) {
+        if (
+          !isUndefined(createdId) &&
+          !isNull(buildProductImagesFormData(createImageChanges))
+        ) {
           try {
-            await uploadImagesIfNeeded(createdId, images);
+            await uploadImagesIfNeeded(createdId, createImageChanges);
           } catch {
             notify.error(
               "محصول ایجاد شد اما آپلود تصاویر ناموفق بود. از بخش ویرایش دوباره تلاش کنید.",
@@ -233,17 +251,79 @@ export function useProductSubmit({
             return;
           }
         }
-
-        // router.replace(ROUTES.PRODUCTS);
       } catch {
         /* empty */
       }
     },
-    [create, edit, editMode, id, router, uploadImagesIfNeeded],
+    [create, editMode, id, initialImages, router, uploadImagesIfNeeded],
   );
+
+  const confirmEditSubmit = useCallback(async () => {
+    if (isNull(pendingEdit) || isNull(id)) return;
+
+    const { values: normalizedValues, imageChanges } = pendingEdit;
+
+    try {
+      await edit.mutateAsync(productFormToUpdatePayload(normalizedValues));
+    } catch {
+      // Close the edit confirmation modal so the user can fix form errors.
+      setPendingEdit(null);
+      return;
+    }
+
+    const formData = buildProductImagesFormData(imageChanges);
+    if (!isNull(formData)) {
+      try {
+        await uploadImages.mutateAsync({
+          id,
+          payload: formData,
+        });
+      } catch {
+        // Close confirmation modal and open image retry modal with preserved changes.
+        setPendingEdit(null);
+        setImageRetryState({ id, changes: imageChanges });
+        return;
+      }
+    }
+
+    setPendingEdit(null);
+  }, [edit, id, pendingEdit, uploadImages]);
+
+  const cancelPendingEdit = useCallback(() => {
+    setPendingEdit(null);
+  }, []);
+
+  const retryImageSubmit = useCallback(async () => {
+    if (isNull(imageRetryState)) return;
+
+    const formData = buildProductImagesFormData(imageRetryState.changes);
+    if (isNull(formData)) {
+      setImageRetryState(null);
+      return;
+    }
+
+    await uploadImages.mutateAsync({
+      id: imageRetryState.id,
+      payload: formData,
+    });
+
+    setImageRetryState(null);
+    notify.success("تغییرات تصاویر با موفقیت ثبت شد.");
+  }, [imageRetryState, uploadImages]);
+
+  const declineImageRetry = useCallback(() => {
+    setImageRetryState(null);
+    router.replace(ROUTES.PRODUCTS);
+  }, [router]);
 
   return {
     handleSubmit,
     isSubmitting: create.isPending || edit.isPending || uploadImages.isPending,
+    pendingEdit,
+    confirmEditSubmit,
+    cancelPendingEdit,
+    imageRetryState,
+    retryImageSubmit,
+    declineImageRetry,
   };
 }
