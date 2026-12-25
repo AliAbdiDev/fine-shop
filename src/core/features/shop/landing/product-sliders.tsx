@@ -30,14 +30,16 @@ function ProductSliderSection({
     );
   }
 
-  if (isError || !data?.ok || !data.data?.length) {
+  const products = data?.data.results ?? [];
+
+  if (isError || !products.length) {
     return <div className="hidden" aria-hidden="true" />;
   }
 
   return (
     <SectionSlider tone={tone}>
       <ProductSliderWrapper title={title}>
-        {data.data.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </ProductSliderWrapper>
@@ -64,4 +66,3 @@ export function PopularSlider() {
     />
   );
 }
-

@@ -56,7 +56,7 @@ function ProductGrid({
 }) {
   if (isPending) {
     return (
-      <div className="3xl:grid-cols-4 grid gap-2 tablet-sm:grid-cols-2 tablet-sm:gap-4 desktop:grid-cols-3">
+      <div className="3xl:grid-cols-4 tablet-sm:grid-cols-2 tablet-sm:gap-4 desktop:grid-cols-3 grid gap-2">
         <ProductCardSkeletons number={6} />
       </div>
     );
@@ -71,7 +71,7 @@ function ProductGrid({
   }
 
   return (
-    <div className="3xl:grid-cols-4 grid gap-2 tablet-sm:grid-cols-2 tablet-sm:gap-4 desktop:grid-cols-3">
+    <div className="3xl:grid-cols-4 tablet-sm:grid-cols-2 tablet-sm:gap-4 desktop:grid-cols-3 grid gap-2">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
@@ -125,15 +125,15 @@ export function ExploreCatalog({
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   const filterProps = useCatalogFilterProps();
-  const products = data?.pages.flatMap((page) => page.data) ?? [];
+  const products = data?.pages.flatMap((page) => page.data.results) ?? [];
 
   return (
     <div className="mx-auto px-4 pt-1 pb-6">
-      <div className="flex flex-col gap-5 laptop:flex-row">
+      <div className="laptop:flex-row flex flex-col gap-5">
         <FilterSidebar {...filterProps} />
 
         <div className="flex-1 space-y-4">
-          <div className="flex items-center justify-between laptop:hidden">
+          <div className="laptop:hidden flex items-center justify-between">
             <MobileFilterTrigger
               onOpen={() => setOpen(true)}
               activeCount={activeCount}

@@ -25,7 +25,7 @@ export function RelatedProductsSection({
     ...(category ? { category } : {}),
   });
 
-  const products = (data?.data ?? [])
+  const products = (data?.data.results ?? [])
     .filter((p) => p.id !== currentProductId)
     .slice(0, 4);
 
@@ -46,7 +46,7 @@ export function RelatedProductsSection({
         </ButtonLink>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 tablet-sm:grid-cols-2 tablet:grid-cols-3 laptop:grid-cols-4">
+      <div className="tablet-sm:grid-cols-2 tablet:grid-cols-3 laptop:grid-cols-4 grid grid-cols-1 gap-4">
         {isPending ? (
           <ProductCardSkeletons number={4} />
         ) : (

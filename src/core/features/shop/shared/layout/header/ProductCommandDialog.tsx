@@ -36,9 +36,7 @@ export interface ProductCommandDialogProps {
   onSelect?: (product: ProductListItemResponse) => void;
   trigger?: React.ReactNode;
 
-  /** تعداد آیتم در هر صفحه (default: 20) */
   pageSize?: number;
-  /** تاخیر دیبانس سرچ به میلی‌ثانیه (default: 350) */
   debounceMs?: number;
   className?: string;
 }
@@ -108,7 +106,7 @@ function ProductCommand({
   );
 
   const products = React.useMemo(
-    () => data?.pages.flatMap((page) => page.data) ?? [],
+    () => data?.pages.flatMap((page) => page.data.results) ?? [],
     [data],
   );
 
@@ -259,7 +257,7 @@ export function ProductCommandDialog({
         sideOffset={-43}
         initialFocus={false}
         className={cn(
-          "w-(--anchor-width) min-w-[18rem] tablet:w-md",
+          "tablet:w-md w-(--anchor-width) min-w-[18rem]",
           "overflow-hidden p-0",
           className,
         )}
