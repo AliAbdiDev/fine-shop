@@ -14,6 +14,7 @@ import {
   type DeleteRequestOptions,
   type RequestOptions,
 } from "../../configs/fetcher/fetcher.types";
+import { type PaginatedResponse } from "../../configs/fetcher/types/contract.types";
 import { type ListParams } from "../../shared/keys";
 
 const ATTRIBUTE_PRESERVE_KEYS = ["attributes"] as const;
@@ -22,7 +23,7 @@ export function fetchProducts(
   params: ListParams | (Omit<ListParams, "page"> & { page?: number }),
   options?: RequestOptions,
 ) {
-  return api.get<Array<ProductListItemResponse>>("/product/", {
+  return api.get<PaginatedResponse<ProductListItemResponse>>("/product/", {
     ...options,
     params,
   });
@@ -33,7 +34,7 @@ export function fetchProductsBySort(
   pageSize = 6,
   options?: RequestOptions,
 ) {
-  return api.get<Array<ProductListItemResponse>>("/product/", {
+  return api.get<PaginatedResponse<ProductListItemResponse>>("/product/", {
     ...options,
     params: { sort, pageSize },
   });

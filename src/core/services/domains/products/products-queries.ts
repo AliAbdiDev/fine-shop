@@ -123,7 +123,10 @@ export function useInfiniteProducts(
     queryFn: async ({ pageParam = 1, signal }) =>
       unwrap(await fetchProducts({ ...params, page: pageParam }, { signal })),
     initialPageParam: 1,
-    getNextPageParam: (lastPage) => lastPage.meta?.next ?? undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.data.page < lastPage.data.totalPages
+        ? lastPage.data.page + 1
+        : undefined,
     ...options,
   });
 }

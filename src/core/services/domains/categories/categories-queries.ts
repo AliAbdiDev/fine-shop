@@ -20,8 +20,11 @@ export function useCategoriesInfiniteSelect(
       const success = unwrap(res);
 
       return {
-        items: success.data,
-        nextPage: success.meta?.next ?? null,
+        items: success.data.results,
+        nextPage:
+          success.data.page < success.data.totalPages
+            ? success.data.page + 1
+            : null,
       };
     },
     getNextPageParam: (last) => last.nextPage,

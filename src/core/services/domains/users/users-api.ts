@@ -1,7 +1,8 @@
-import { type EntityId, type Users } from "@/core/types/entities.types";
+import { type EntityId, type User } from "@/core/types/entities.types";
 
 import { api } from "../../configs/api";
 import { type RequestOptions } from "../../configs/fetcher/fetcher.types";
+import { type PaginatedResponse } from "../../configs/fetcher/types/contract.types";
 import { type ListParams } from "../../shared/keys";
 
 export function fetchUsers(
@@ -9,7 +10,7 @@ export function fetchUsers(
   token?: string | null,
   options?: RequestOptions,
 ) {
-  return api.get<Users>("/account/users/", {
+  return api.get<PaginatedResponse<User>>("/account/users/", {
     ...options,
     params,
     token,
