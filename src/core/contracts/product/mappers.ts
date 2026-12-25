@@ -4,11 +4,13 @@ import {
     safeCalculateDiscount,
     safeCalculateDiscountPercent,
 } from "@/core/utils/calculate";
+import { isFile, toFormData } from "@/core/utils/helpers";
 
 import { type ProductFormValues } from "./schema";
 import {
     type CreateProductVariantPayload,
     type ProductDetailResponse,
+    type ProductImageResponse,
     type ProductPayload,
     type UpdateProductPayload,
     type UpdateProductVariantPayload,
@@ -63,6 +65,11 @@ export function productDetailToForm(
         categoryLabel: res.categoryLabel,
         isAvailable: res.isAvailable,
         description: res.description,
+        images: res.images.map((img) => ({
+            id: img.id,
+            url: img.url,
+            alt: img.alt,
+        })),
         attributeList: res.attributeList.map((attr) => ({
             key: attr.key,
             label: attr.label,
@@ -150,15 +157,11 @@ function variantToPayload(
     };
 }
 
-function buildBasePayload(
-    values: ProductFormValues,
-    options?: MapProductFormPayloadOptions,
-) {
+function buildBasePayload(values: ProductFormValues) {
     return {
         title: values.title,
         description: is.undefined(values.description) ? "" : values.description,
         category: Number(values.category),
-        images: is.undefined(options?.images) ? [] : options.images,
         isAvailable: values.isAvailable,
     };
 }
@@ -172,7 +175,8 @@ export function productFormToCreatePayload(
     );
 
     return {
-        ...buildBasePayload(values, options),
+        ...buildBasePayload(values),
+        images: is.undefined(options?.images) ? [] : options.images,
         variants: values.variants.map((variant) =>
             variantToPayload(variant, allowedKeys),
         ),
@@ -181,17 +185,79 @@ export function productFormToCreatePayload(
 
 export function productFormToUpdatePayload(
     values: ProductFormValues,
-    options?: MapProductFormPayloadOptions,
+    _options?: MapProductFormPayloadOptions,
 ): UpdateProductPayload {
     const allowedKeys = new Set(
         (values.attributeList ?? []).map((att) => att.key),
     );
 
     return {
-        ...buildBasePayload(values, options),
+        ...buildBasePayload(values),
         variants: values.variants.map((variant): UpdateProductVariantPayload => {
             const base = variantToPayload(variant, allowedKeys);
             return is.undefined(variant.id) ? base : { ...base, id: variant.id };
         }),
     };
+}
+
+export type ProductImageChanges = {
+    newFiles: Array<File>;
+    removeImageIds: Array<number>;
+};
+
+export function isExistingProductImage(
+    item: unknown,
+): item is ProductImageResponse {
+    return (
+        !isFile(item) &&
+        is.object(item) &&
+        "id" in item &&
+        is.number(item.id) &&
+        Number.isInteger(item.id) &&
+        is.positiveNumber(item.id)
+    );
+}
+
+export function extractProductImageChanges(
+    initialImages?: ReadonlyArray<ProductImageResponse>,
+    currentImages?: ReadonlyArray<unknown>,
+): ProductImageChanges {
+    const keptIds = new Set<number>();
+    const newFiles: Array<File> = [];
+
+    for (const item of currentImages ?? []) {
+        if (isFile(item)) {
+            newFiles.push(item);
+        } else if (isExistingProductImage(item)) {
+            keptIds.add(item.id);
+        }
+    }
+
+    const removedIdSet = new Set<number>();
+    for (const img of initialImages ?? []) {
+        if (isExistingProductImage(img) && !keptIds.has(img.id)) {
+            removedIdSet.add(img.id);
+        }
+    }
+
+    return {
+        newFiles,
+        removeImageIds: Array.from(removedIdSet),
+    };
+}
+
+export function buildProductImagesFormData(
+    changes: ProductImageChanges,
+): FormData | null {
+    if (is.emptyArray(changes.newFiles) && is.emptyArray(changes.removeImageIds)) {
+        return null;
+    }
+
+    return toFormData(
+        {
+            images: changes.newFiles,
+            removeImageIds: changes.removeImageIds,
+        },
+        { fileKeys: ["images"] },
+    );
 }

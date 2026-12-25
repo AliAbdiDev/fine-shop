@@ -92,7 +92,7 @@ export type ProductPayload = {
     isAvailable: boolean;
 };
 
-export type UpdateProductPayload = Omit<ProductPayload, "variants"> & {
+export type UpdateProductPayload = Omit<ProductPayload, "variants" | "images"> & {
     variants: Array<UpdateProductVariantPayload>;
     removeImageIds?: Array<number>;
 };

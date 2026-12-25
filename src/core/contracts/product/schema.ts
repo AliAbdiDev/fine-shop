@@ -6,7 +6,9 @@ import { imageFile, maxCharacter, stringSchema } from "@/core/validation-schema/
 export const MAX_PRODUCT_ATTRIBUTES = 20;
 
 const productImageSchema = z.object({
-    url: z.url('تصویر نامعتبر است'),
+    id: z.number().int().positive("شناسه تصویر نامعتبر است"),
+    url: z.url("تصویر نامعتبر است"),
+    alt: z.string().optional(),
 });
 
 const imageItemSchema = z.union([imageFile, productImageSchema], 'تصویر نامعتبر است');
