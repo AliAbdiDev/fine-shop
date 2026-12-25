@@ -2,9 +2,10 @@ import axios, { type InternalAxiosRequestConfig } from "axios";
 
 import { transformKeys } from "@/core/utils/helpers";
 
-import { contractToClient } from "./fetcher/adapters";
+import { normalizeApiError } from "./error/normalizeError";
 import { createApi } from "./fetcher/fetcher";
 import { isPlainData, readToken, shouldTransform } from "./fetcher/helper";
+import { createApiError } from "./fetcher/unwrap";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -99,11 +100,10 @@ axiosInstance.interceptors.response.use(
       });
     }
 
-    return Promise.reject(error);
+    return Promise.reject(createApiError(normalizeApiError(error)));
   },
 );
 
 export const api = createApi({
   client: axiosInstance,
-  defaultAdapter: contractToClient,
 });

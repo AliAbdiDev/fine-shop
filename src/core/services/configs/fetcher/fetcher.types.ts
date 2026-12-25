@@ -25,7 +25,7 @@ export type RequestBody =
   | null;
 
 /**
- * Request configuration options extending AxiosRequestConfig without positional method/url/adapter fields.
+ * Request configuration options extending AxiosRequestConfig without positional method/url fields.
  */
 export type FetcherOptions = Omit<
   AxiosRequestConfig,
