@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 import { type Route } from "next";
 
@@ -18,6 +18,8 @@ import {
 import { ROUTES } from "@/core/constants/misc";
 import { type UserResponse } from "@/core/contracts/user";
 import { useIsMobile } from "@/core/hooks/use-mobile";
+import { fetchSessionStatus } from "@/core/services/domains/auth/auth-api";
+import { type SessionStatus } from "@/core/services/domains/auth/auth-types";
 import { useAuthSelector } from "@/core/states/auth";
 import { useCart } from "@/core/states/cart";
 import { toPersianNum } from "@/core/utils/helpers";
@@ -29,10 +31,51 @@ function useAuthState() {
   const token = useAuthSelector.useToken();
   const tokenIsHydrated = useAuthSelector.useTokenIsHydrated();
   const userInfo = useAuthSelector.useUserInfo();
+  const resetAuth = useAuthSelector.useReset();
+  const tokenRef = useRef(token);
+  const [session, setSession] = useState<SessionStatus | null>(null);
+
+  useEffect(() => {
+    tokenRef.current = token;
+  }, [token]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchSessionStatus(controller.signal)
+      .then((data) => {
+        if (!data) {
+          setSession({ isSignedIn: false, isSuperuser: false });
+          return;
+        }
+        // Clear any stale client auth state after logout redirects back to the shop.
+        if (!data.isSignedIn && tokenRef.current) {
+          resetAuth();
+        }
+        setSession(data);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        setSession({ isSignedIn: false, isSuperuser: false });
+      });
+
+    return () => controller.abort();
+  }, [resetAuth]);
+
+  if (tokenIsHydrated) {
+    return {
+      isLoading: false,
+      isSignedIn: Boolean(token),
+      isSuperuser: Boolean(userInfo?.isSuperuser),
+    };
+  }
+
   return {
-    isLoading: !tokenIsHydrated,
-    isSignedIn: tokenIsHydrated && Boolean(token),
-    userInfo,
+    isLoading: session === null,
+    isSignedIn: Boolean(session?.isSignedIn),
+    isSuperuser: Boolean(session?.isSuperuser),
   };
 }
 
@@ -68,7 +111,7 @@ const routeDetection = ({
    Desktop: inline actions
    ───────────────────────────────────────────── */
 function DesktopActions({ showText }: { showText: boolean }) {
-  const { isLoading, isSignedIn, userInfo } = useAuthState();
+  const { isLoading, isSignedIn, isSuperuser } = useAuthState();
 
   return (
     <div className="mr-auto flex items-center gap-1 tablet:gap-3">
@@ -77,7 +120,7 @@ function DesktopActions({ showText }: { showText: boolean }) {
         size={isSignedIn ? "icon" : "default"}
         aria-label={isSignedIn ? "حساب کاربری" : "ورود / ثبت‌نام"}
         href={routeDetection({
-          isSuperuser: userInfo?.isSuperuser,
+          isSuperuser,
           isSignedIn,
         })}
         loading={isLoading}

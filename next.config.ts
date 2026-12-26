@@ -4,8 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   serverExternalPackages: ['msw', '@mswjs/interceptors'],
   images: {
-    formats: ['image/avif', 'image/webp'],
-    qualities: [75, 85, 100],
+    formats: ['image/webp'],
+    qualities: [75, 85],
+    maximumDiskCacheSize: 500 * 1024 * 1024, // 500 MB cap
+    minimumCacheTTL: 86400,
     remotePatterns: [
       {
         protocol: 'https',

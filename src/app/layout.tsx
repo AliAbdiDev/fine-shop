@@ -9,8 +9,6 @@ import { AppToaster } from "@/core/components/custom/AppToaster";
 import { TooltipProvider } from "@/core/components/ui/tooltip";
 import { MswProvider } from "@/core/mocks/configs/MswProvider";
 import QueryProvider from "@/core/services/configs/query/QueryProvider";
-import { AuthInitializer } from "@/core/states/auth";
-import { getCookieValue } from "@/core/utils/cookie/serverCookie";
 
 import { Suspense } from "react";
 
@@ -76,9 +74,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <TooltipProvider>
           <MswProvider>
-            <Suspense fallback={null}>
-              <AuthSeverWrraper />
-            </Suspense>
             <QueryProvider>
               <AppErrorBoundary>
                 <NuqsAdapter>{children}</NuqsAdapter>
@@ -92,14 +87,4 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </body>
     </html>
   );
-}
-
-async function AuthSeverWrraper() {
-  const token = await getCookieValue("token");
-  const userProfile = token?.trim()
-    ? await getCookieValue("user-profile")
-    : null;
-  const userInfo = token?.trim() ? (userProfile ?? undefined) : null;
-
-  return <AuthInitializer token={token} userInfo={userInfo} />;
 }

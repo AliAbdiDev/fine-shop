@@ -68,9 +68,10 @@ export function Logo({
       <Image
         src={types[type]}
         alt={alt}
-        width={300}
-        height={100}
-        priority={priority}
+        width={64}
+        height={64}
+        sizes="64px"
+        preload={priority}
         quality={quality}
         draggable={false}
         className="h-full w-fit object-cover object-center"

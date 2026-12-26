@@ -13,3 +13,8 @@ export type LoginOtpValues = {
   otp: string;
   email: string;
 };
+
+export type SessionStatus = {
+  isSignedIn: boolean;
+  isSuperuser: boolean;
+};

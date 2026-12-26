@@ -103,8 +103,7 @@ export function VerticalCard({
             fill
             sizes={sizes}
             className={cn("object-cover", imageClassName)}
-            loading={priority ? "eager" : "lazy"}
-            priority={priority}
+            {...(priority ? { preload: true } : { loading: "lazy" })}
             quality={75}
           />
         ) : (

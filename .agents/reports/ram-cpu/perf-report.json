@@ -1,0 +1,128 @@
+{
+  "runId": "d09abe23-76e4-4e61-a317-a332139eaaf1",
+  "generatedAt": "2026-12-25T14:44:32.487Z",
+  "gitHead": "41497c8ddefc6e9cc6bc4b55b9162f0014df005d",
+  "workingTreeCleanBefore": false,
+  "thresholds": {
+    "heapDeltaMB": 15,
+    "arrayBuffersDeltaMB": 15,
+    "rssDeltaMB": 30,
+    "idleCpuDeltaMs": 80,
+    "p95LatencyMs": 1500,
+    "maxError5xxCount": 0
+  },
+  "metrics": {
+    "baseline": {
+      "timestamp": "2026-12-25T14:43:21.026Z",
+      "pid": 13012,
+      "uptimeSec": 3.92,
+      "rssMB": 151.32,
+      "heapUsedMB": 55.09,
+      "heapTotalMB": 93.84,
+      "arrayBuffersMB": 0.72,
+      "externalMB": 4.36,
+      "cpuUserMs": 4359,
+      "cpuSystemMs": 500,
+      "activeHandlesCount": 5,
+      "activeRequestsCount": 0,
+      "gcExposed": true
+    },
+    "afterWave1": {
+      "timestamp": "2026-12-25T14:43:45.286Z",
+      "pid": 13012,
+      "uptimeSec": 28.18,
+      "rssMB": 384.3,
+      "heapUsedMB": 248.4,
+      "heapTotalMB": 314.56,
+      "arrayBuffersMB": 0.72,
+      "externalMB": 4.36,
+      "cpuUserMs": 30578,
+      "cpuSystemMs": 1078,
+      "activeHandlesCount": 14,
+      "activeRequestsCount": 0,
+      "gcExposed": true
+    },
+    "afterWave2": {
+      "timestamp": "2026-12-25T14:44:12.663Z",
+      "pid": 13012,
+      "uptimeSec": 55.55,
+      "rssMB": 527.42,
+      "heapUsedMB": 434.14,
+      "heapTotalMB": 455.81,
+      "arrayBuffersMB": 0.72,
+      "externalMB": 4.36,
+      "cpuUserMs": 60140,
+      "cpuSystemMs": 1515,
+      "activeHandlesCount": 4,
+      "activeRequestsCount": 0,
+      "gcExposed": true
+    },
+    "afterIdle": {
+      "timestamp": "2026-12-25T14:44:18.760Z",
+      "pid": 13012,
+      "uptimeSec": 61.64,
+      "rssMB": 527.48,
+      "heapUsedMB": 434.08,
+      "heapTotalMB": 455.81,
+      "arrayBuffersMB": 0.72,
+      "externalMB": 4.36,
+      "cpuUserMs": 64578,
+      "cpuSystemMs": 1515,
+      "activeHandlesCount": 4,
+      "activeRequestsCount": 0,
+      "gcExposed": true
+    }
+  },
+  "loadStats": {
+    "warmup": {
+      "completed": 50,
+      "errors": 0
+    },
+    "wave1": {
+      "totalRequests": 646,
+      "status5xx": 0,
+      "networkErrors": 0,
+      "p50LatencyMs": 294.82,
+      "p95LatencyMs": 431.45,
+      "p99LatencyMs": 483.17
+    },
+    "wave2": {
+      "totalRequests": 611,
+      "status5xx": 0,
+      "networkErrors": 0,
+      "p50LatencyMs": 297.31,
+      "p95LatencyMs": 515.26,
+      "p99LatencyMs": 715.13
+    }
+  },
+  "routes": {
+    "source": "auto-discovery",
+    "staticRoutes": [
+      "/",
+      "/cart",
+      "/shop"
+    ],
+    "dynamicRoutes": [
+      "/",
+      "/shop"
+    ]
+  },
+  "deltas": {
+    "wave1ToWave2HeapMB": 185.74,
+    "wave1ToWave2ArrayBuffersMB": 0,
+    "wave1ToWave2RssMB": 143.12,
+    "idleCpuDeltaMs": 4438,
+    "activeHandlesDrift": -1,
+    "p95LatencyMs": 515.26,
+    "error5xxCount": 0,
+    "exitCode": 1
+  },
+  "verdict": "FAIL",
+  "failedChecks": [
+    "wave1ToWave2HeapMB (185.74 MB) > 15 MB",
+    "wave1ToWave2RssMB (143.12 MB) > 30 MB",
+    "idleCpuDeltaMs (4438 ms) > 80 ms"
+  ],
+  "profileSummaryGenerated": true,
+  "sha256": "77bb4752fc1184c49f862f5d28a4df6d548a58e79ea77e8642d54dbce5de7bcc"
+}

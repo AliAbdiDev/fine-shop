@@ -13,7 +13,8 @@ const makeQueryClient = () =>
     defaultOptions: {
       queries: {
         staleTime: 60_000,
-        gcTime: 5 * 60_000,
+        // Keep server gcTime infinite so TanStack Query never schedules 5-min timers during SSR.
+        gcTime: environmentManager.isServer() ? Infinity : 5 * 60_000,
         retry: 1,
         refetchOnWindowFocus: false,
       },
