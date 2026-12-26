@@ -247,6 +247,7 @@ export function useImageUpload({
             handleFileChange,
             handleRemove,
             handleRetry,
+            processFile,
             triggerPicker: () => inputRef.current?.click(),
         },
         dropzoneProps: {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   isNull,
   isNullOrUndefined,
@@ -11,11 +13,15 @@ import {
 import { InfiniteSelectField } from "@/core/components/custom/InfiniteSelectField";
 import { FormGrid } from "@/core/components/custom/layout/FormGrid";
 import {
+  OptimizedImageUpload,
+  type OptimizationTone,
+  type OptimizationUxFeedback,
+} from "@/core/components/custom/OptimizedImageUpload";
+import {
   FormField,
   FormFieldError,
   FormWatch,
 } from "@/core/components/custom/SmartForm";
-import { ImageUpload } from "@/core/components/custom/UploadFields";
 import { Badge } from "@/core/components/ui/badge";
 import {
   Card,
@@ -35,6 +41,14 @@ import { type CategoriesSelectResult } from "@/core/services/domains/categories/
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 
 const MAX_IMAGES = 8;
+const MAX_PRODUCT_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
+const OPTIMIZATION_TONE_CLASS: Record<OptimizationTone, string> = {
+  neutral: "text-muted-foreground",
+  info: "text-muted-foreground",
+  success: "text-emerald-600 dark:text-emerald-400",
+  warning: "text-amber-600 dark:text-amber-400",
+};
 
 const fileSlotTokens = new WeakMap<File, number>();
 let nextFileSlotToken = 0;
@@ -69,6 +83,9 @@ function getImageSlotKey(
 }
 
 function ProductImagesField() {
+  const [lastFeedback, setLastFeedback] =
+    useState<OptimizationUxFeedback | null>(null);
+
   return (
     <FormField name="images" label="آپلود تصویر">
       {({ field }) => {
@@ -93,10 +110,13 @@ function ProductImagesField() {
 
                 return (
                   <div key={slotKey} className="relative w-fit">
-                    <ImageUpload
+                    <OptimizedImageUpload
                       id={i === 0 ? field.id : undefined}
                       value={currentItem ?? null}
-                      className="shrink-0"
+                      preset="product"
+                      maxSize={MAX_PRODUCT_IMAGE_SIZE_BYTES}
+                      onOptimizationFeedback={setLastFeedback}
+                      onRemoveFeedback={() => setLastFeedback(null)}
                       onChange={(v) => {
                         if (isFile(v)) {
                           const next = [...currentImages];
@@ -121,10 +141,18 @@ function ProductImagesField() {
               })}
             </div>
 
-            <span className="text-muted-foreground text-xs">
-              {toPersianNum(currentImages.length)} از{" "}
-              {toPersianNum(MAX_IMAGES)}
-            </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <span className="text-muted-foreground">
+                {toPersianNum(currentImages.length)} از{" "}
+                {toPersianNum(MAX_IMAGES)}
+              </span>
+
+              {lastFeedback && (
+                <span className={OPTIMIZATION_TONE_CLASS[lastFeedback.tone]}>
+                  {lastFeedback.message}
+                </span>
+              )}
+            </div>
 
             {reachedMax && (
               <FormFieldError>
