@@ -41,3 +41,6 @@ Single source of truth for AI agents in this repo. Detailed domain rules live in
 - `feature-architecture.md` (`glob`): Zustand, `nuqs`, `ROUTES`/`proxy.ts`, fractal slices, ESLint boundaries.
 - `context7-docs.md` (`model_decision`): Context7 MCP workflow and token-saving rules for package docs.
 - `ram-cpu-auditor-invariant.md` (`model_decision`): Next.js RAM/CPU audit invariants.
+
+## 6. On-Demand Skills (`.agents/skills/`)
+- `spec-harness`: gated 6-doc Persian spec/task generator + validator (`.agents/skills/spec-harness/SKILL.md`).
