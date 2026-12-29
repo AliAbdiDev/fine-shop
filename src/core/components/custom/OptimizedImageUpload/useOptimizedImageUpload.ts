@@ -39,29 +39,34 @@ export interface OptimizationUxFeedback {
   readonly message: string;
 }
 
+export const OPTIMIZING_MESSAGE = "در حال بهینه‌سازی تصویر...";
+
+export const ORIGINAL_IMAGE_LOADED_MESSAGE =
+  "تصویر با نسخه اصلی بارگذاری شد.";
+
 export const OPTIMIZATION_SKIPPED_MESSAGES: Record<
   SkippedReason,
   { readonly tone: OptimizationTone; readonly message: string }
 > = {
   ALREADY_OPTIMIZED: {
     tone: "info",
-    message: "این تصویر از قبل بهینه بود و بدون تغییر استفاده شد.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   ANIMATED_IMAGE: {
     tone: "info",
-    message: "برای حفظ انیمیشن، فایل متحرک بدون تغییر استفاده شد.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   VECTOR_SVG: {
     tone: "info",
-    message: "فایل SVG برداری است و بدون افت کیفیت حفظ شد.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   GENERATION_LOSS_GUARD: {
     tone: "info",
-    message: "حجم تصویر بسیار کم بود؛ برای حفظ کیفیت، نسخه اصلی انتخاب شد.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   BLOAT_GUARD: {
     tone: "info",
-    message: "نسخه اصلی کم‌حجم‌تر بود، بنابراین فایل اصلی حفظ شد.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
 };
 
@@ -103,84 +108,71 @@ export const OPTIMIZATION_FALLBACK_MESSAGES: Record<
 > = {
   RUNTIME_UNSUPPORTED: {
     tone: "info",
-    message:
-      "بهینه‌سازی خودکار در این مرورگر در دسترس نیست؛ فایل اصلی استفاده می‌شود.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   INVALID_INPUT: {
-    tone: "warning",
-    message: "فایل انتخاب‌شده معتبر نیست؛ لطفاً یک تصویر سالم انتخاب کنید.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   FILE_UNREADABLE: {
-    tone: "warning",
-    message:
-      "خواندن اطلاعات تصویر برای بهینه‌سازی ممکن نشد؛ فایل اصلی استفاده می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   INVALID_IMAGE: {
-    tone: "warning",
-    message: "ساختار تصویر قابل شناسایی نبود؛ فایل اصلی بررسی می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   UNSUPPORTED_FORMAT: {
     tone: "info",
-    message:
-      "این فرمت تصویر پشتیبانی بهینه‌سازی ندارد؛ فایل اصلی بدون تغییر ارسال می‌شود.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   HEIC_UNSUPPORTED: {
-    tone: "warning",
-    message:
-      "مرورگر شما از تبدیل فرمت HEIC پشتیبانی نمی‌کند؛ فایل اصلی استفاده می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   IMAGE_TOO_LARGE: {
-    tone: "warning",
-    message:
-      "ابعاد یا حجم تصویر بالاتر از سقف بهینه‌سازی است؛ فایل اصلی بررسی می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   CSP_BLOCKED: {
-    tone: "warning",
-    message:
-      "محدودیت امنیتی مرورگر اجازه بهینه‌سازی نداد؛ فایل اصلی استفاده می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   WASM_DISABLED_LOCKDOWN: {
     tone: "info",
-    message:
-      "حالت امنیتی مرورگر پردازش پیشرفته را بسته است؛ فایل اصلی استفاده می‌شود.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   WORKER_FAILED: {
-    tone: "warning",
-    message:
-      "پردازش پس‌زمینه دچار مشکل شد؛ فایل اصلی بدون تغییر استفاده می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   TIMEOUT: {
-    tone: "warning",
-    message:
-      "بهینه‌سازی بیش از حد طول کشید و متوقف شد؛ فایل اصلی استفاده می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   ABORTED: {
-    tone: "neutral",
-    message: "بهینه‌سازی تصویر لغو شد.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   CIRCUIT_OPEN: {
     tone: "info",
-    message:
-      "بهینه‌سازی خودکار موقتاً متوقف است؛ فایل اصلی بدون تغییر استفاده می‌شود.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   OPTIMIZER_DISPOSED: {
-    tone: "neutral",
-    message: "عملیات بهینه‌سازی متوقف شد.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   DECODE_FAILED: {
-    tone: "warning",
-    message:
-      "باز کردن تصویر برای فشرده‌سازی ناموفق بود؛ فایل اصلی استفاده می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   ENCODE_FAILED: {
-    tone: "warning",
-    message:
-      "ساخت نسخه بهینه‌شده ممکن نشد؛ فایل اصلی بدون تغییر استفاده می‌شود.",
+    tone: "info",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
   SILENT_PNG_PREVENTED: {
     tone: "info",
-    message:
-      "برای جلوگیری از افزایش حجم در این مرورگر، فایل اصلی تصویر حفظ شد.",
+    message: ORIGINAL_IMAGE_LOADED_MESSAGE,
   },
 };
 
@@ -199,30 +191,10 @@ export function getOptimizationUxFeedback(
   result: OptimizeResult,
 ): OptimizationUxFeedback {
   if (result.status === "optimized") {
-    const savedPercent = formatOptimizationSavingsPercent(
-      result.metrics.originalBytes,
-      result.metrics.optimizedBytes,
-    );
-    const percentLabel = toPersianNum(savedPercent);
-
-    if (result.metrics.usedJpegFallback) {
-      return {
-        phase: "optimized",
-        tone: "success",
-        message:
-          savedPercent > 0
-            ? `تصویر با فرمت JPEG بهینه‌سازی شد (${percentLabel}% کاهش حجم).`
-            : "تصویر با فرمت JPEG آماده آپلود شد.",
-      };
-    }
-
     return {
       phase: "optimized",
       tone: "success",
-      message:
-        savedPercent > 0
-          ? `تصویر بهینه‌سازی شد (${percentLabel}% کاهش حجم).`
-          : "تصویر با موفقیت بهینه‌سازی شد.",
+      message: "",
     };
   }
 

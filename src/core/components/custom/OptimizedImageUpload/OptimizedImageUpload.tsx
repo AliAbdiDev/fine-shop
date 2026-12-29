@@ -2,8 +2,6 @@
 
 import * as React from "react";
 
-import Image from "next/image";
-
 import { cn } from "cn";
 import { Camera, Loader2, RefreshCw, X } from "lucide-react";
 
@@ -96,12 +94,11 @@ export const OptimizedImageUpload: React.FC<OptimizedImageUploadProps> = ({
     >
       {previewUrl ? (
         <>
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={previewUrl}
             alt="Preview"
-            fill
-            sizes="128px"
-            className="object-cover"
+            className="absolute inset-0 size-full object-cover"
             loading="lazy"
           />
 

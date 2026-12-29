@@ -71,7 +71,7 @@ function SearchBar({ className }: { className?: string }) {
           type="button"
           aria-label="جستجوی محصولات"
           className={cn(
-            "text-muted-foreground bg-background border-border hover:bg-accent hover:text-foreground flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm transition-colors tablet:w-md",
+            "text-muted-foreground bg-background border-border hover:bg-accent hover:text-foreground flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm transition-colors tablet:max-w-md",
             className,
           )}
         >
@@ -91,10 +91,12 @@ function DesktopHeader({
   return (
     <header className={cn("border-border bg-card border-b", className)}>
       <div className="shop-section-space mx-auto flex items-center gap-3 pt-2 pb-0 tablet:gap-6">
-        <Link href="/" className="w-fit">
+        <Link href="/" className="w-fit shrink-0">
           <Logo size="lg" priority type="logo" />
         </Link>
-        <SearchBar className="flex-1" />
+        <div className="min-w-0 flex-1">
+          <SearchBar />
+        </div>
         <UserActions showText authState={authState} cartBadge={cartBadge} />
       </div>
     </header>

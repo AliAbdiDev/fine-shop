@@ -1,4 +1,10 @@
-import { type SessionStatus } from "./auth-types";
+import {
+  type LoginEmailValues,
+  type LoginOtpValues,
+  type LoginSuccessEnvelope,
+  type SessionStatus,
+} from "./auth-types";
+import { api } from "../../configs/api";
 
 /**
  * Fetches minimal session flags from the local Next.js Route Handler using native `fetch`
@@ -15,4 +21,16 @@ export async function fetchSessionStatus(
   if (!res.ok) return null;
 
   return (await res.json()) as SessionStatus;
+}
+
+export function sendLoginEmail({ email }: LoginEmailValues) {
+  return api.post<LoginSuccessEnvelope>("/account/login/", { email });
+}
+
+export function sendLoginOtp({ otp, email }: LoginOtpValues) {
+  return api.post<LoginSuccessEnvelope>("/account/otp/", { otp, email });
+}
+
+export function logoutRequest(token: string) {
+  return api.post("/account/logout/", undefined, { token });
 }

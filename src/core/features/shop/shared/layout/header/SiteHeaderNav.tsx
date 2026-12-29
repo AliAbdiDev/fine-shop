@@ -32,8 +32,8 @@ function DesktopNav({
       <div className="flex items-center gap-4">
         <DesktopAllCategories categories={categories} />
         <Separator orientation="vertical" className="shrink-0" />
-        <div className="flex w-full items-center justify-between">
-          <div className="laptop:gap-5 flex items-center gap-3 overflow-x-auto">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+          <div className="laptop:gap-5 flex min-w-0 items-center gap-3 overflow-x-auto">
             <Link
               href={ROUTES.SHOP as Route}
               className="text-foreground hover:text-primary text-2xs laptop:text-xs shrink-0 whitespace-nowrap transition-colors"

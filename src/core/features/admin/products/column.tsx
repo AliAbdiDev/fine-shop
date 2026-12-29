@@ -25,8 +25,11 @@ const helper = columnHelper<ProductListItemResponse>();
 
 type RemoveMutation = ReturnType<typeof useRemoveProduct>;
 
-const AlertModal = dynamic(
-  () => import("@/core/components/custom/AlertModal").then((m) => m.AlertModal),
+const ModalDrawer = dynamic(
+  () =>
+    import("@/core/components/custom/modal-drawer/ModalDrawer").then(
+      (m) => m.ModalDrawer,
+    ),
   { ssr: false },
 );
 
@@ -75,9 +78,11 @@ export function ProductActions({
         }
       />
 
-      <AlertModal
+      <ModalDrawer
         open={openRemove}
         onOpenChange={setOpenRemove}
+        size="md"
+        showClose={false}
         title="حذف محصول"
         description={
           <>
@@ -88,7 +93,7 @@ export function ProductActions({
         confirmText="حذف کن"
         cancelText="انصراف"
         confirmVariant="destructive"
-        loading={remove.isPending}
+        confirmLoading={remove.isPending}
         onConfirm={() => {
           if (!product.id) return;
           remove.mutate(product.id);

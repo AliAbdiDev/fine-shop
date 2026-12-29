@@ -87,7 +87,7 @@ describe("useOptimizedImageUpload helpers", () => {
     const webpFeedback = getOptimizationUxFeedback(webpResult);
     expect(webpFeedback.phase).toBe("optimized");
     expect(webpFeedback.tone).toBe("success");
-    expect(webpFeedback.message).toContain("۶۰%");
+    expect(webpFeedback.message).toBe("");
 
     const jpegResult: OptimizeResult = {
       ...webpResult,
@@ -105,8 +105,7 @@ describe("useOptimizedImageUpload helpers", () => {
     const jpegFeedback = getOptimizationUxFeedback(jpegResult);
     expect(jpegFeedback.phase).toBe("optimized");
     expect(jpegFeedback.tone).toBe("success");
-    expect(jpegFeedback.message).toContain("JPEG");
-    expect(jpegFeedback.message).toContain("۵۰%");
+    expect(jpegFeedback.message).toBe("");
   });
 
   it("maps every SkippedReason to a non-empty Persian UX message", () => {

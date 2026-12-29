@@ -1,13 +1,20 @@
 "use client";
 
+import { useState } from "react";
+
 import { isString } from "@sindresorhus/is";
 
+import {
+  OptimizedImageUpload,
+  type OptimizationTone,
+  type OptimizationUxFeedback,
+} from "@/core/components/custom/OptimizedImageUpload";
+import { PhoneInput } from "@/core/components/custom/PhoneInput";
 import {
   Form,
   FormField,
   FormSubmit,
 } from "@/core/components/custom/SmartForm";
-import { ImageUpload } from "@/core/components/custom/UploadFields";
 import { Card, CardContent } from "@/core/components/ui/card";
 import { Field, FieldLabel } from "@/core/components/ui/field";
 import { Input } from "@/core/components/ui/input";
@@ -26,6 +33,29 @@ import {
 import { useAuthSelector } from "@/core/states/auth";
 import { formatPhone } from "@/core/utils/helpers";
 
+const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024;
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(
+  /\/$/,
+  "",
+);
+
+function withApiBaseUrl(value: UserAvatarValue | null): UserAvatarValue | null {
+  if (!isString(value) || !value.trim()) return value;
+  if (/^(https?:|blob:|data:)/i.test(value)) return value;
+  if (!API_BASE_URL) return value;
+  return `${API_BASE_URL}${value.startsWith("/") ? "" : "/"}${value}`;
+}
+
+const OPTIMIZATION_TONE_CLASS: Record<OptimizationTone, string> = {
+  neutral: "text-muted-foreground",
+  info: "text-muted-foreground",
+  success: "text-emerald-600 dark:text-emerald-400",
+  warning: "text-amber-600 dark:text-amber-400",
+};
+
+const AVATAR_UPLOAD_CLASS_NAME =
+  "tablet-sm:size-20 size-16 overflow-visible rounded-full [&_img]:rounded-full [&>button[aria-label='حذف_تصویر']]:top-0 [&>button[aria-label='حذف_تصویر']]:right-0 [&>button[aria-label='حذف_تصویر']]:p-1 [&>button[aria-label='حذف_تصویر']_svg]:size-3.5 [&>div]:rounded-full [&>svg]:size-5";
+
 /**
  * Mobile-first seller profile form with read-only email display, aligned tel input,
  * full-width error messages, and 44px touch targets.
@@ -35,6 +65,8 @@ export function MobileProfileView() {
   const userInfoIsHydrated = useAuthSelector.useUserInfoIsHydrated();
   const updateProfile = useUpdateProfile();
   const removeAvatar = useRemoveAvatar();
+  const [lastFeedback, setLastFeedback] =
+    useState<OptimizationUxFeedback | null>(null);
 
   const hasSavedAvatar = isString(userInfo?.avatar) && Boolean(userInfo.avatar);
 
@@ -113,12 +145,10 @@ export function MobileProfileView() {
               normalize={formatPhone}
             >
               {({ field }) => (
-                <Input
+                <PhoneInput
                   {...field}
-                  value={field.value}
-                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                  type="tel"
-                  className="min-h-11 text-right"
+                  value={field.value ?? ""}
+                  className="min-h-11"
                 />
               )}
             </FormField>
@@ -126,23 +156,31 @@ export function MobileProfileView() {
             <FormField name="avatar" label="تصویر پروفایل">
               {({ field }) => (
                 <div className="flex items-center gap-4">
-                  <ImageUpload
-                    value={(field.value as UserAvatarValue) ?? null}
+                  <OptimizedImageUpload
+                    value={withApiBaseUrl(
+                      (field.value as UserAvatarValue | null) ?? null,
+                    )}
                     onChange={field.onChange}
+                    preset="avatar"
+                    maxSize={MAX_AVATAR_SIZE_BYTES}
                     isDisabled={removeAvatar.isPending}
-                    className="shrink-0"
-                    onRemove={async () => {
+                    onOptimizationFeedback={setLastFeedback}
+                    onRemoveFeedback={() => setLastFeedback(null)}
+                    className={AVATAR_UPLOAD_CLASS_NAME}
+                    onRemove={() => {
                       if (!hasSavedAvatar) {
                         field.onChange(null);
                         return;
                       }
 
-                      try {
-                        await removeAvatar.mutateAsync();
-                        field.onChange(null);
-                      } catch {
-                        // Error toast is handled globally by mutationCache.
-                      }
+                      void removeAvatar
+                        .mutateAsync()
+                        .then(() => {
+                          field.onChange(null);
+                        })
+                        .catch(() => {
+                          // Error toast is handled globally by mutationCache.
+                        });
                     }}
                   />
                   <div className="flex flex-col gap-1 text-xs">
@@ -152,6 +190,13 @@ export function MobileProfileView() {
                     <span className="text-muted-foreground">
                       برای انتخاب یا تعویض عکس روی کادر کنار ضربه بزنید.
                     </span>
+                    {lastFeedback?.message && (
+                      <p
+                        className={`text-xs ${OPTIMIZATION_TONE_CLASS[lastFeedback.tone]}`}
+                      >
+                        {lastFeedback.message}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}

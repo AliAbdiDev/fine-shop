@@ -101,13 +101,17 @@ export const ModalDialog = ({
       />
     ) : null);
 
+  const hasBody = Boolean(children);
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger render={trigger as React.ReactElement} />}
 
       <DialogContent showCloseButton={showClose} className={sizeClasses[size]}>
         {(title || description) && (
-          <DialogHeader className="border-border border-b pb-4">
+          <DialogHeader
+            className={hasBody ? "border-border border-b pb-4" : undefined}
+          >
             {title && <DialogTitle>{title}</DialogTitle>}
             {description && (
               <DialogDescription className="pt-0.5">
@@ -117,10 +121,12 @@ export const ModalDialog = ({
           </DialogHeader>
         )}
 
-        <div className="py-2">{children}</div>
+        {hasBody && <div className="py-2">{children}</div>}
 
         {resolvedFooter && (
-          <DialogFooter className="border-border border-t pt-4">
+          <DialogFooter
+            className={hasBody ? "border-border border-t pt-4" : undefined}
+          >
             {resolvedFooter}
           </DialogFooter>
         )}

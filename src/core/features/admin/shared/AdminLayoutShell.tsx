@@ -29,11 +29,9 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="hidden tablet:block">
-        <AppSidebar data={dataPanel} side="right" variant="inset" />
-      </div>
+      <AppSidebar data={dataPanel} side="right" variant="floating" />
 
-      <SidebarInset className="flex min-h-dvh w-full flex-col tablet:h-[calc(100vh-1rem)] tablet:overflow-hidden">
+      <SidebarInset className="flex min-h-dvh w-full flex-col tablet:h-dvh tablet:overflow-hidden">
         <MobileAdminHeader />
 
         <div className="hidden tablet:block">

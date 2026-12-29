@@ -9,9 +9,9 @@ const ACCEPTED_IMAGE_TYPES = [
 ];
 
 export const emailSchema = z
-  .email({ error: "ایمیل وارد شده نامعتبر است" })
-  .lowercase()
-  .trim();
+  .string()
+  .trim()
+  .pipe(z.email({ error: "ایمیل وارد شده نامعتبر است" }));
 
 export const stringSchema = z.string("لطفا مقداری را وارد کنید").trim();
 

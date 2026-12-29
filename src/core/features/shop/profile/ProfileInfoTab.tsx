@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Mail, Phone } from "lucide-react";
+import { LogOut, Mail } from "lucide-react";
 
+import { ModalDrawer } from "@/core/components/custom/modal-drawer/ModalDrawer";
+import { notify } from "@/core/components/custom/notify";
+import {
+  OptimizedImageUpload,
+  type OptimizationTone,
+  type OptimizationUxFeedback,
+} from "@/core/components/custom/OptimizedImageUpload";
+import { PhoneInput } from "@/core/components/custom/PhoneInput";
 import {
   FieldGroup,
   Form,
@@ -11,7 +19,7 @@ import {
   FormSubmit,
   useFormApi,
 } from "@/core/components/custom/SmartForm";
-import { ImageUpload } from "@/core/components/custom/UploadFields";
+import { Button } from "@/core/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,14 +29,15 @@ import {
   CardTitle,
 } from "@/core/components/ui/card";
 import { Input } from "@/core/components/ui/input";
+import { Separator } from "@/core/components/ui/separator";
 import {
-  resolveAvatarUrl,
   type UserAvatarValue,
   userFormToUpdatePayload,
   type UserProfile,
   userProfileToForm,
   userSchema,
 } from "@/core/contracts/user";
+import { actionLogout } from "@/core/services/domains/auth/auth-actions";
 import {
   useRemoveAvatar,
   useUpdateProfile,
@@ -36,12 +45,28 @@ import {
 import { useAuthSelector } from "@/core/states/auth";
 import { formatPhone } from "@/core/utils/helpers";
 
+const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024;
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(
+  /\/$/,
+  "",
+);
+
+function withApiBaseUrl(value: UserAvatarValue | null): UserAvatarValue | null {
+  if (typeof value !== "string" || !value.trim()) return value;
+  if (/^(https?:|blob:|data:)/i.test(value)) return value;
+  if (!API_BASE_URL) return value;
+  return `${API_BASE_URL}${value.startsWith("/") ? "" : "/"}${value}`;
+}
+
+const OPTIMIZATION_TONE_CLASS: Record<OptimizationTone, string> = {
+  neutral: "text-muted-foreground",
+  info: "text-muted-foreground",
+  success: "text-emerald-600 dark:text-emerald-400",
+  warning: "text-amber-600 dark:text-amber-400",
+};
+
 /** Keep form defaults synchronized when userInfo updates from the backend. */
-function ProfileFormSync({
-  userInfo,
-}: {
-  userInfo: UserProfile | null;
-}) {
+function ProfileFormSync({ userInfo }: { userInfo: UserProfile | null }) {
   const form = useFormApi<typeof userSchema>();
   const prevUserRef = useRef(userInfo);
 
@@ -66,26 +91,24 @@ export function ProfileInfoTab() {
   });
   const removeAvatar = useRemoveAvatar();
 
-  const existingAvatarUrl = resolveAvatarUrl(userInfo?.avatar);
+  const [lastFeedback, setLastFeedback] =
+    useState<OptimizationUxFeedback | null>(null);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
-  // Delete saved avatar on the server when user removes it from ImageUpload
-  const handleRemoveAvatar = async (): Promise<boolean> => {
-    if (!existingAvatarUrl) return true;
-
-    try {
-      await removeAvatar.mutateAsync();
-      return true;
-    } catch {
-      return false;
+  const handleLogout = async () => {
+    const res = await actionLogout();
+    if (res && !res.ok) {
+      notify.error(res.error.code);
     }
   };
 
   return (
-    <Card
-      className="border-border bg-card shadow-sm"
-      role="region"
-      aria-label="اطلاعات حساب کاربری"
-    >
+    <div className="space-y-8">
+      <Card
+        className="border-border bg-card shadow-sm"
+        role="region"
+        aria-label="اطلاعات حساب کاربری"
+      >
       <Form
         schema={userSchema}
         defaultValues={userProfileToForm(userInfo)}
@@ -103,47 +126,50 @@ export function ProfileInfoTab() {
             <ProfileFormSync userInfo={userInfo} />
 
             <CardHeader className="border-b pb-6">
-              <div className="flex flex-col gap-4 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
+              <div className="tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between flex flex-col gap-4">
                 <div className="flex w-full items-center gap-4">
                   <FormField
                     name="avatar"
                     className="w-auto min-w-16 shrink-0 *:w-auto"
                   >
                     {({ field }) => (
-                      <ImageUpload
-                        value={(field.value as UserAvatarValue | null) ?? null}
+                      <OptimizedImageUpload
+                        value={withApiBaseUrl(
+                          (field.value as UserAvatarValue | null) ?? null,
+                        )}
                         onChange={field.onChange}
-                        maxSize={5 * 1024 * 1024}
+                        preset="avatar"
+                        maxSize={MAX_AVATAR_SIZE_BYTES}
                         isDisabled={removeAvatar.isPending}
+                        onOptimizationFeedback={setLastFeedback}
+                        onRemoveFeedback={() => setLastFeedback(null)}
                         onRemove={() => {
-                          void handleRemoveAvatar().then((removed) => {
-                            if (removed) {
-                              form.resetField("avatar", { defaultValue: null });
-                            } else {
-                              form.setValue(
-                                "avatar",
-                                existingAvatarUrl ?? null,
-                              );
-                            }
-                          });
+                          form.resetField("avatar", { defaultValue: null });
                         }}
-                        className="size-16 overflow-visible rounded-full tablet-sm:size-20 [&_img]:rounded-full [&>button[aria-label='حذف_تصویر']]:top-0 [&>button[aria-label='حذف_تصویر']]:right-0 [&>button[aria-label='حذف_تصویر']]:p-1 [&>button[aria-label='حذف_تصویر']_svg]:size-3.5 [&>div]:rounded-full [&>svg]:size-5"
+                        className="tablet-sm:size-20 size-16 overflow-visible rounded-full [&_img]:rounded-full [&>button[aria-label='حذف_تصویر']]:top-0 [&>button[aria-label='حذف_تصویر']]:right-0 [&>button[aria-label='حذف_تصویر']]:p-1 [&>button[aria-label='حذف_تصویر']_svg]:size-3.5 [&>div]:rounded-full [&>svg]:size-5"
                       />
                     )}
                   </FormField>
 
                   <div className="flex flex-col gap-1">
-                    <CardTitle className="text-lg tablet-sm:text-xl">
+                    <CardTitle className="tablet-sm:text-xl text-lg">
                       {userInfo?.firstName || userInfo?.lastName
                         ? `${userInfo?.firstName ?? ""} ${userInfo?.lastName ?? ""}`.trim()
                         : "حساب کاربری خریدار"}
                     </CardTitle>
-                    <CardDescription className="flex items-center gap-1.5 text-xs tablet-sm:text-sm">
+                    <CardDescription className="tablet-sm:text-sm flex items-center gap-1.5 text-xs">
                       <Mail className="size-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">
                         {userInfo?.email || "ایمیل ثبت نشده است"}
                       </span>
                     </CardDescription>
+                    {lastFeedback?.message && (
+                      <p
+                        className={`text-xs ${OPTIMIZATION_TONE_CLASS[lastFeedback.tone]}`}
+                      >
+                        {lastFeedback.message}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -152,7 +178,7 @@ export function ProfileInfoTab() {
             <CardContent className="pt-6">
               <FieldGroup>
                 {/* Personal Information Fields */}
-                <div className="grid grid-cols-1 gap-4 tablet-sm:grid-cols-2 tablet-sm:gap-6">
+                <div className="tablet-sm:grid-cols-2 tablet-sm:gap-6 grid grid-cols-1 gap-4">
                   <FormField name="firstName" label="نام">
                     {({ field }) => (
                       <Input
@@ -181,29 +207,14 @@ export function ProfileInfoTab() {
                     normalize={formatPhone}
                   >
                     {({ field }) => (
-                      <div className="relative">
-                        <Input
-                          {...field}
-                          value={field.value ?? ""}
-                          placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                          type="tel"
-                          dir="ltr"
-                          className="pl-9 text-right"
-                          autoComplete="tel"
-                          aria-label="شماره تماس تلفن همراه"
-                        />
-                        <Phone
-                          className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                          aria-hidden="true"
-                        />
-                      </div>
+                      <PhoneInput {...field} value={field.value ?? ""} />
                     )}
                   </FormField>
                 </div>
               </FieldGroup>
 
               <CardFooter className="mt-8 flex justify-end gap-3 border-t px-0 pt-6">
-                <FormSubmit className="min-h-11 w-full tablet-sm:w-auto">
+                <FormSubmit className="tablet-sm:w-auto min-h-11 w-full">
                   ذخیره تغییرات
                 </FormSubmit>
               </CardFooter>
@@ -211,6 +222,46 @@ export function ProfileInfoTab() {
           </>
         )}
       </Form>
-    </Card>
+      </Card>
+
+      <Separator />
+
+      <section
+        className="tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between flex flex-col gap-3 px-1"
+        aria-label="خروج از حساب کاربری"
+      >
+        <div className="space-y-1">
+          <h3 className="text-foreground text-sm font-medium">
+            خروج از حساب کاربری
+          </h3>
+          <p className="text-muted-foreground text-xs">
+            با خروج از حساب، برای ثبت سفارش جدید نیاز به ورود دوباره خواهید داشت.
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setIsLogoutOpen(true)}
+          className="text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive tablet-sm:w-auto min-h-10 w-full shrink-0"
+        >
+          <LogOut className="size-4" aria-hidden="true" />
+          خروج از حساب
+        </Button>
+      </section>
+
+      <ModalDrawer
+        open={isLogoutOpen}
+        onOpenChange={setIsLogoutOpen}
+        size="md"
+        showClose={false}
+        title="خروج از حساب کاربری"
+        description="آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟"
+        confirmText="خروج از حساب"
+        cancelText="انصراف"
+        confirmVariant="destructive"
+        onConfirm={handleLogout}
+      />
+    </div>
   );
 }

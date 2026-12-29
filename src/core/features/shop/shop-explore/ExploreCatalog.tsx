@@ -30,6 +30,7 @@ import {
   ProductCard,
   ProductCardSkeletons,
 } from "@/core/features/shop/shared/card/ProductCard";
+import { useScrollToTop } from "@/core/hooks/useScrollToTop";
 import { useCategories } from "@/core/services/domains/categories/categories-queries";
 import { useInfiniteProducts } from "@/core/services/domains/products/products-queries";
 
@@ -122,7 +123,7 @@ export function ExploreCatalog({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToTop = useScrollToTop();
 
   const filterProps = useCatalogFilterProps();
   const products = data?.pages.flatMap((page) => page.data.results) ?? [];

@@ -4,7 +4,6 @@ import { useMemo } from "react";
 
 import { isNull } from "@sindresorhus/is";
 
-import { AlertModal } from "@/core/components/custom/AlertModal";
 import {
   Page,
   PageContent,
@@ -14,6 +13,7 @@ import {
   PageHeading,
   PageTitle,
 } from "@/core/components/custom/layout/Page";
+import { ModalDrawer } from "@/core/components/custom/modal-drawer/ModalDrawer";
 import { Form, FormSubmit } from "@/core/components/custom/SmartForm";
 import { productSchema } from "@/core/contracts/product";
 import { ProductAttributesSection } from "@/core/features/admin/products/product-attributes-section/ProductAttributesSection";
@@ -105,11 +105,13 @@ export default function ProductPage() {
         </Form>
       </PageContent>
 
-      <AlertModal
+      <ModalDrawer
         open={!isNull(pendingEdit)}
         onOpenChange={(open) => {
           if (!open) cancelPendingEdit();
         }}
+        size="md"
+        showClose={false}
         title="تایید ویرایش محصول"
         description={
           <>
@@ -136,17 +138,22 @@ export default function ProductPage() {
         }
         confirmText="تایید و ذخیره"
         cancelText="انصراف"
-        loading={isSubmitting}
+        confirmLoading={isSubmitting}
         onConfirm={confirmEditSubmit}
       />
 
-      <AlertModal
+      <ModalDrawer
         open={!isNull(imageRetryState)}
+        onOpenChange={(open) => {
+          if (!open) declineImageRetry();
+        }}
+        size="md"
+        showClose={false}
         title="خطا در ثبت تصاویر محصول"
         description="همه اطلاعات محصول به‌جز تصاویر ثبت شدند و ثبت تصاویر با خطا مواجه شد. آیا مایل به تلاش مجدد برای آپلود تصاویر هستید؟"
         confirmText="بله، تلاش مجدد"
         cancelText="خیر، بازگشت به لیست محصولات"
-        loading={isSubmitting}
+        confirmLoading={isSubmitting}
         onConfirm={retryImageSubmit}
         onCancel={declineImageRetry}
       />

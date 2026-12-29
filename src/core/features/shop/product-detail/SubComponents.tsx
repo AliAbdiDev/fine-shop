@@ -19,6 +19,7 @@ import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/core/components/ui/radio-group";
 import { type ProductColorResponse } from "@/core/contracts/product";
+import { useScrollToTop } from "@/core/hooks/useScrollToTop";
 
 import { cn } from "cn";
 
@@ -119,7 +120,7 @@ export function ProductMobileCarousel({
   return (
     <section
       aria-label="تصاویر محصول"
-      className="flex flex-col items-center gap-3 laptop:hidden"
+      className="laptop:hidden flex flex-col items-center gap-3"
     >
       {images.length > 0 ? (
         <div
@@ -180,12 +181,18 @@ export function ProductMobileCarousel({
 
 export function ProductDescription({ description }: { description?: string }) {
   const [expanded, setExpanded] = useState(false);
+  const scrollToTop = useScrollToTop("smooth", 350);
 
   if (!description) return null;
 
+  const handleToggle = () => {
+    setExpanded((prev) => !prev);
+    if (expanded) scrollToTop();
+  };
+
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-vazir-bold text-foreground text-lg laptop:text-xl">
+      <h2 className="font-vazir-bold text-foreground laptop:text-xl text-lg">
         توضیحات تکمیلی و بررسی تخصصی
       </h2>
       <div className={cn("max-w-prose", !expanded && "relative pb-8")}>
@@ -209,7 +216,7 @@ export function ProductDescription({ description }: { description?: string }) {
             variant="ghost"
             size="sm"
             aria-expanded={expanded}
-            onClick={() => setExpanded((prev) => !prev)}
+            onClick={handleToggle}
             className="text-primary hover:bg-primary/10 hover:text-primary gap-1 rounded-full"
           >
             <span>{expanded ? "کمتر" : "بیشتر"}</span>
@@ -247,7 +254,7 @@ export function ProductMobileStickyBar({
   onAddToCart,
 }: ProductMobileStickyBarProps) {
   return (
-    <div className="bg-card border-border fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 shadow-lg laptop:hidden">
+    <div className="bg-card border-border laptop:hidden fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 shadow-lg">
       <div className="flex items-center justify-between gap-3">
         <Button
           type="button"
@@ -318,7 +325,7 @@ export function ProductPrice({
           )}
         </div>
       )}
-      <span className="font-vazir-bold text-foreground text-2xl tabular-nums laptop:text-[28px]">
+      <span className="font-vazir-bold text-foreground laptop:text-[28px] text-2xl tabular-nums">
         {finalPrice != null ? formatPrice(finalPrice) : "ناموجود"}
       </span>
     </div>

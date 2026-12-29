@@ -14,11 +14,15 @@ import {
 } from "@/core/utils/cookie/serverCookie";
 
 import {
+  logoutRequest,
+  sendLoginEmail,
+  sendLoginOtp,
+} from "./auth-api";
+import {
   type LoginEmailValues,
   type LoginOtpValues,
   type LoginSuccessEnvelope,
 } from "./auth-types";
-import { api } from "../../configs/api";
 import { type ApiResult } from "../../configs/fetcher/types/client.types";
 import { cookieOptions } from "../../shared/cookies";
 
@@ -29,9 +33,7 @@ export const getTokenFromCookie = async () => {
 export async function actionSendLoginEmail({
   email,
 }: LoginEmailValues): Promise<ApiResult<LoginSuccessEnvelope>> {
-  const res = await api.post<LoginSuccessEnvelope>("/account/login/", {
-    email,
-  });
+  const res = await sendLoginEmail({ email });
 
   if (!res.ok) return res;
 
@@ -43,10 +45,7 @@ export async function actionSendLoginOtpAction({
   otp,
   email,
 }: LoginOtpValues): Promise<ApiResult<LoginSuccessEnvelope>> {
-  const res = await api.post<LoginSuccessEnvelope>("/account/otp/", {
-    otp,
-    email,
-  });
+  const res = await sendLoginOtp({ otp, email });
 
   if (!res.ok) return res;
 
@@ -80,7 +79,7 @@ export async function actionSendLoginOtpAction({
 export const actionLogout = async () => {
   const token = await getCookieValue("token");
   if (isNullOrUndefined(token)) return;
-  const res = await api.post("/account/logout/", undefined, { token });
+  const res = await logoutRequest(token);
 
   if (res.ok || res.status === 401) {
     await deleteCookie("token");

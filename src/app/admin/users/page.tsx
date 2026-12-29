@@ -42,8 +42,11 @@ import {
 import { formatPhone, isFile, toPersianNum } from "@/core/utils/helpers";
 import { formatAnyDate } from "@/core/utils/jalali";
 
-const AlertModal = dynamic(
-  () => import("@/core/components/custom/AlertModal").then((m) => m.AlertModal),
+const ModalDrawer = dynamic(
+  () =>
+    import("@/core/components/custom/modal-drawer/ModalDrawer").then(
+      (m) => m.ModalDrawer,
+    ),
   { ssr: false },
 );
 const helper = columnHelper<UserResponse>();
@@ -96,9 +99,11 @@ export function UserActions({ user }: { user: UserResponse }) {
         )}
       </Button>
 
-      <AlertModal
+      <ModalDrawer
         open={openConfirm}
         onOpenChange={setOpenConfirm}
+        size="md"
+        showClose={false}
         title={isActive ? "مسدود کردن کاربر" : "فعال کردن کاربر"}
         description={
           isActive ? (
@@ -115,7 +120,7 @@ export function UserActions({ user }: { user: UserResponse }) {
         confirmText={isActive ? "مسدود کن" : "فعال کن"}
         cancelText="انصراف"
         confirmVariant={isActive ? "destructive" : "default"}
-        loading={isPending}
+        confirmLoading={isPending}
         onConfirm={() => {
           if (!user.id || isNullOrUndefined(user.isActive)) return;
           activate.mutate({ id: user.id, isActive: !user.isActive });

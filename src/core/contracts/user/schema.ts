@@ -17,14 +17,14 @@ export const userSchema = z
     avatar: z.union([
       z.undefined(),
       z.null(),
-      z.url("لطفا تصویری معتبر آپلود کنید"),
+      z.string("لطفا تصویری معتبر آپلود کنید"),
       imageFile,
     ]),
   }) satisfies z.ZodType<
-  Override<
-    Omit<UserResponse, "email">,
-    { avatar?: UserResponse["avatar"] | undefined | null }
-  >
->;
+    Override<
+      Omit<UserResponse, "email">,
+      { avatar?: UserResponse["avatar"] | undefined | null }
+    >
+  >;
 
 export type UserFormValues = z.infer<typeof userSchema>;

@@ -154,14 +154,16 @@ export const DrawerDialog = ({
           <DrawerTitle className="sr-only">جزئیات</DrawerTitle>
         )}
 
-        <div
-          className={cn(
-            "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4",
-            !hasHeader && showClose && "pt-12",
-          )}
-        >
-          {children}
-        </div>
+        {children && (
+          <div
+            className={cn(
+              "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4",
+              !hasHeader && showClose && "pt-12",
+            )}
+          >
+            {children}
+          </div>
+        )}
 
         {resolvedFooter && (
           <DrawerFooter className="border-border border-t px-4 pt-4 pb-4">

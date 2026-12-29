@@ -15,7 +15,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 
-import { AlertModal } from "@/core/components/custom/AlertModal";
+import { ModalDrawer } from "@/core/components/custom/modal-drawer/ModalDrawer";
 import { notify } from "@/core/components/custom/notify";
 import {
   FieldGroup,
@@ -396,9 +396,11 @@ export function ProfileAddressesTab() {
       )}
 
       {/* Delete confirmation modal */}
-      <AlertModal
+      <ModalDrawer
         open={Boolean(deletingAddressId)}
         onOpenChange={(open) => !open && setDeletingAddressId(null)}
+        size="md"
+        showClose={false}
         title="حذف آدرس"
         description="آیا از حذف این آدرس اطمینان دارید؟ این عملیات قابل بازگشت نخواهد بود."
         confirmText="حذف آدرس"
