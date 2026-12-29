@@ -1,5 +1,6 @@
 import { http, HttpResponse, type RequestHandler } from 'msw'
 
+import { cartOverrides } from './cart-handlers'
 import { handleWithOpenApi } from './engine'
 
 export const BASE = (
@@ -23,6 +24,8 @@ function errorBody(code: string, message: string, details: unknown = null) {
  * documented path.
  */
 const overrides: RequestHandler[] = [
+    ...cartOverrides,
+
     /**
      * Diagnostic probe. Exists ONLY when MSW is active, so a 200 here
      * is hard proof that requests are being intercepted.

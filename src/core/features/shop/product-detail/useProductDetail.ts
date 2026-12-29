@@ -3,18 +3,27 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { isNumber } from "@sindresorhus/is";
+
+import { CART_UX_COPY } from "@/core/contracts/cart";
 import {
     type ProductColorResponse,
     type ProductDetailResponse,
 } from "@/core/contracts/product";
+import { useCartController } from "@/core/features/shop/shared/cart-sync";
 import useHashBackClose from "@/core/hooks/useHashBackCloset";
-import { useCart } from "@/core/states/cart";
 import type { EntityId } from "@/core/types/entities.types";
-import { showAddToCartToast } from "@/core/utils/cart-toast";
-import { isFile } from "@/core/utils/helpers";
+import {
+    showAddToCartToast,
+    showCartErrorToast,
+    showCartWarningToast,
+} from "@/core/utils/cart-toast";
 
 import {
-    buildCartItemId,
+    resolveAddToCartErrorMessage,
+    resolveAddToCartQuantity,
+} from "./cart-add-utils";
+import {
     computeVariantPricing,
     findVariantByAttributes,
     normalizeProductImages,
@@ -217,15 +226,12 @@ function useAddToCartAction({
     canAdd,
     onAddToCart,
 }: UseAddToCartActionArgs) {
-    const { addItem } = useCart();
+    const { getItemQuantity, setItemQuantity } = useCartController();
     const [justAdded, setJustAdded] = useState(false);
+    const isAddingRef = useRef(false);
 
     const handleAddToCart = useCallback(() => {
         if (!canAdd || pricing.basePrice == null) return;
-
-        const mergedAttrs = selectedColor
-            ? { ...selectedAttrs, color: selectedColor }
-            : selectedAttrs;
 
         if (onAddToCart) {
             onAddToCart({
@@ -235,40 +241,55 @@ function useAddToCartAction({
                 attributes: selectedAttrs,
                 color: selectedColor || undefined,
             });
-        } else if (product.id != null) {
-            const firstImage = Array.isArray(product.images)
-                ? product.images[0]
-                : undefined;
-            const imageUrl =
-                firstImage && !isFile(firstImage) ? firstImage.url : undefined;
-
-            addItem({
-                id: buildCartItemId(product.id, purchaseVariant, mergedAttrs),
-                productId: product.id,
-                variantId: purchaseVariant?.id,
-                name: product.title,
-                image: imageUrl,
-                basePrice: pricing.basePrice,
-                discountedPrice: pricing.discountedPrice ?? undefined,
-                quantity,
-                attributes:
-                    Object.keys(mergedAttrs).length > 0 ? mergedAttrs : undefined,
-            });
+            showAddToCartToast();
+            setJustAdded(true);
+            return;
         }
 
-        showAddToCartToast();
-        setJustAdded(true);
+        if (!isNumber(purchaseVariant?.id)) return;
+        if (isAddingRef.current) return;
+
+        const variantId = purchaseVariant.id;
+        const nextQuantity = resolveAddToCartQuantity(
+            getItemQuantity(variantId),
+            quantity,
+        );
+
+        isAddingRef.current = true;
+        void setItemQuantity(variantId, nextQuantity)
+            .then((result) => {
+                if (!result.ok) {
+                    showCartErrorToast(resolveAddToCartErrorMessage(result.code));
+                    return;
+                }
+
+                const matchedItem = result.snapshot?.items.find(
+                    (item) => item.variantId === variantId,
+                );
+                if (matchedItem?.warningCode === "CART_ITEM_STOCK_CLAMPED") {
+                    showCartWarningToast(CART_UX_COPY.CART_ITEM_STOCK_CLAMPED);
+                } else {
+                    showAddToCartToast();
+                }
+                setJustAdded(true);
+            })
+            .catch(() => {
+                showCartErrorToast(resolveAddToCartErrorMessage(undefined));
+            })
+            .finally(() => {
+                isAddingRef.current = false;
+            });
     }, [
         canAdd,
         pricing.basePrice,
-        pricing.discountedPrice,
         onAddToCart,
-        product,
+        product.id,
         purchaseVariant,
         quantity,
         selectedAttrs,
         selectedColor,
-        addItem,
+        getItemQuantity,
+        setItemQuantity,
     ]);
 
     useEffect(() => {

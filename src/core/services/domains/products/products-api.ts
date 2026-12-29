@@ -55,7 +55,7 @@ export function fetchProductDetailById(id: EntityId, options?: RequestOptions) {
 }
 
 export function fetchProductAttributes(options?: RequestOptions) {
-  return api.get<Array<ProductAttributeResponse>>("/product/types/", options);
+  return api.get<PaginatedResponse<ProductAttributeResponse>>("/product/types/", options);
 }
 
 export function createProduct(

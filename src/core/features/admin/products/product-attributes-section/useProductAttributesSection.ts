@@ -41,7 +41,7 @@ function isAttributeValueUsedInVariants(
 export function useProductAttributesSection() {
   const form = useFormApi<typeof productSchema>();
   const { data, isPending } = useAttributes({ enabled: true });
-  const attributesData = data?.data ?? [];
+  const attributesData = data?.data.results ?? [];
 
   const [selectedKey, setSelectedKey] = React.useState<string | null>(null);
   const [selectedValues, setSelectedValues] = React.useState<

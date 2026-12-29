@@ -17,11 +17,11 @@ import {
 } from "@/core/components/ui/popover";
 import { ROUTES } from "@/core/constants/misc";
 import { type UserResponse } from "@/core/contracts/user";
+import { useCartController } from "@/core/features/shop/shared/cart-sync";
 import { useIsMobile } from "@/core/hooks/use-mobile";
 import { fetchSessionStatus } from "@/core/services/domains/auth/auth-api";
 import { type SessionStatus } from "@/core/services/domains/auth/auth-types";
 import { useAuthSelector } from "@/core/states/auth";
-import { useCart } from "@/core/states/cart";
 import { toPersianNum } from "@/core/utils/helpers";
 
 /* ─────────────────────────────────────────────
@@ -80,18 +80,31 @@ function useAuthState() {
 }
 
 function CartBadge() {
-  const { totalItems, isHydrated } = useCart();
+  const {
+    headerTotalQuantity,
+    isSignedIn,
+    isGuestHydrated,
+    isSessionLoading,
+  } = useCartController();
 
-  if (!isHydrated || totalItems <= 0) {
+  if (!isSignedIn && !isGuestHydrated) {
+    return null;
+  }
+
+  if (isSessionLoading && headerTotalQuantity <= 0) {
+    return null;
+  }
+
+  if (headerTotalQuantity <= 0) {
     return null;
   }
 
   return (
     <Badge
       variant="default"
-      className="font-vazir-bold size-4.5 justify-center rounded-full px-1 text-[10px] leading-none"
+      className="font-vazir-bold h-4.5 min-w-4.5 shrink-0 justify-center rounded-full px-1 text-[10px] leading-none tabular-nums"
     >
-      {toPersianNum(totalItems)}
+      {toPersianNum(headerTotalQuantity)}
     </Badge>
   );
 }

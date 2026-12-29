@@ -29,6 +29,16 @@ description: >-
    - (c) the last ADR filename to compute the next sequential number (`NNN`),
    - (d) any file explicitly `@`-mentioned by the user.
 5. **Black-Box Scripts:** Execute `.agents/skills/spec-harness/scripts/validate-specs.mjs` directly (or with `--help`). NEVER read the script's source code into context.
+6. **No Task Checkboxes:** Never use Markdown checkboxes (`- [ ]`) in `backend-tasks.md`, `frontend-tasks.md`, or `test-tasks.md`; use plain bullets (`-`) because tasks are moved to GitHub Projects separately.
+7. **RTL-Safe Line Starts:** Every prose line, heading, bullet, and table row in generated Persian docs MUST start with a Persian word (excluding YAML frontmatter, fenced code blocks, horizontal rules, and table separator rows) to preserve RTL layout in Obsidian and VS Code.
+8. **Outcome-Driven Backend Specs:** In `backend-requirements.md` and `backend-tasks.md`, specify ONLY observable outputs, API contracts, and business invariants; never prescribe internal DB tables, column names, ORM models, shared service structures, transactions, or cron/management-command mechanisms.
+9. **Explain Every New Data Field:** Whenever a document introduces a field not present in the existing contract/model, add a dedicated table explaining (a) what the field is, (b) how it differs from similar existing fields, and (c) why it is necessary.
+10. **Minimal Inline Backticks in Prose:** Avoid wrapping every field name, type, value, or number in inline backticks inside Persian sentences or bullets (causes cramped, hard-to-read RTL pill clutter in Obsidian/VS Code); reserve backticks for code blocks, HTTP endpoints, and identifiers only when strictly needed.
+11. **Self-Contained Backend Requirements & Optional Backend Tasks:** Write `backend-requirements.md` so the backend developer needs ONLY `backend-requirements.md` and `test-tasks.md` (include a brief summary of core domain rules and exact definitions/triggers for every status/warning code directly inside it; treat ADR/domain links as optional references). Explicitly mark `backend-tasks.md` as optional suggested tasks from the team lead.
+12. **Blank Line Between List Items:** Always leave a blank line between consecutive bullet items (`- ...`) and consecutive numbered list items (`1. ...`, `2. ...`, including indented sub-lists) in generated documents for readability in Obsidian and VS Code.
+13. **Opening Mental-Model Section (ایجاد ذهنیت):** Start substantive specs (especially `backend-requirements.md` and domain docs) with a concise `## ایجاد ذهنیت` section that states the author's core perspective and defines critical or potentially ambiguous terms (e.g., catalog, snapshot, idempotent, default variant) so readers share the same mental model from line one.
+14. **Plain Language Across All Docs:** Write every section in simple, clear, everyday technical Persian understandable on the first read — avoid opaque phrasing or unnecessary jargon.
+15. **Per-API Context & Intent:** In `backend-requirements.md`, start every operation with plain-language `کجا و چرا استفاده می‌شود` (when/where it is called and why it exists) and `چه کسی می‌تواند صدا بزند` (access rule in simple words).
 
 #### Communication & Question Clarity Protocol (Mandatory)
 Whenever communicating with the user or asking questions in Phase 1 (or mid-execution), strictly follow these rules:

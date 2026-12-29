@@ -38,12 +38,12 @@ type RawAttrValue =
   | string
   | number
   | {
-      name?: string;
-      label?: string;
-      slug?: string;
-      value?: string;
-      count?: number;
-    };
+    name?: string;
+    label?: string;
+    slug?: string;
+    value?: string;
+    count?: number;
+  };
 
 interface AttributeGroup {
   key: string;
@@ -192,7 +192,7 @@ export function useCatalogFilterProps() {
   const { data: attributesData } = useAttributes({ enabled: true });
 
   return useMemo(() => {
-    const attributes = extractAttributeArray(attributesData);
+    const attributes = extractAttributeArray(attributesData?.data.results);
 
     const colors: ColorOption[] = pickValues(
       attributes,
@@ -222,5 +222,5 @@ export function useCatalogFilterProps() {
       sizes,
       maxPrice: 10_000_000,
     };
-  }, [attributesData]);
+  }, [attributesData?.data.results]);
 }

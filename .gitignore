@@ -42,3 +42,5 @@ next-env.d.ts
 
 git-report.txt
 /portable-output
+
+.tmp/

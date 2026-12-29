@@ -8,8 +8,6 @@ import { type ProductListItemResponse } from "@/core/contracts/product";
 import { safeCalculateDiscountPercent } from "@/core/utils/calculate";
 import { isFile, toPersianNum } from "@/core/utils/helpers";
 
-import { AddToCartButton } from "./AddToCartButton";
-
 interface ProductCardProps {
   product: ProductListItemResponse;
   priority?: boolean;
@@ -60,31 +58,24 @@ export function ProductCard({ product, priority }: ProductCardProps) {
         headerClassName="p-3.5 pb-1"
         footerClassName="p-3.5 pt-0"
         footer={
-          <div className="flex w-full items-end justify-between gap-2">
-            <div className="flex flex-col">
-              {isOutOfStock ? (
-                <Badge variant="outline">ناموجود</Badge>
-              ) : (
-                <>
-                  {hasDiscount && (
-                    <span className="text-muted-foreground text-xs line-through">
-                      {toPersianNum(product.basePrice)}
-                    </span>
-                  )}
-                  <span className="font-vazir-bold text-base">
-                    {toPersianNum(finalPrice)}
-                    <span className="text-muted-foreground mr-1 text-xs font-normal">
-                      تومان
-                    </span>
+          <div className="flex w-full flex-col items-start">
+            {isOutOfStock ? (
+              <Badge variant="outline">ناموجود</Badge>
+            ) : (
+              <>
+                {hasDiscount && (
+                  <span className="text-muted-foreground text-xs line-through">
+                    {toPersianNum(product.basePrice)}
                   </span>
-                </>
-              )}
-            </div>
-            <AddToCartButton
-              product={product}
-              disabled={isOutOfStock}
-              showToast
-            />
+                )}
+                <span className="font-vazir-bold text-base">
+                  {toPersianNum(finalPrice)}
+                  <span className="text-muted-foreground mr-1 text-xs font-normal">
+                    تومان
+                  </span>
+                </span>
+              </>
+            )}
           </div>
         }
       />
@@ -97,9 +88,8 @@ export const ProductCardSkeleton = () => (
     <Skeleton className="aspect-4/3 h-60 w-full rounded-md" />
     <Skeleton className="h-4 w-3/4" />
     <Skeleton className="h-3 w-1/2" />
-    <div className="flex items-center justify-between pt-2">
+    <div className="flex items-center pt-2">
       <Skeleton className="h-4 w-1/3" />
-      <Skeleton className="size-9 rounded-md" />
     </div>
   </div>
 );

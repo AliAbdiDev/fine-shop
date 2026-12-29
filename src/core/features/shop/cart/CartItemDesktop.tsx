@@ -1,25 +1,39 @@
 "use client";
 
+import { type Route } from "next";
+
 import Image from "next/image";
 import Link from "next/link";
 
-import { Minus, Package, Plus, Trash2 } from "lucide-react";
+import { cn } from "cn";
+import { Package, Trash2 } from "lucide-react";
 
 import { Badge } from "@/core/components/ui/badge";
 import { Button } from "@/core/components/ui/button";
-import { Card, CardContent } from "@/core/components/ui/card";
-import { type CartItem } from "@/core/states/cart";
+import { ROUTES } from "@/core/constants/misc";
+import {
+  CART_UX_COPY,
+  type CartItemResponse,
+} from "@/core/contracts/cart";
 import { toPersianNum } from "@/core/utils/helpers";
 
-interface CartItemViewProps {
-  item: CartItem;
+import {
+  CartColorSwatch,
+  CartDiscountBadge,
+  CartUnavailableBadge,
+} from "./CartColorSwatch";
+import { CartInlineAlert } from "./CartInlineAlert";
+import { CartQuantityStepper } from "./CartQuantityStepper";
+
+export interface CartItemViewProps {
+  item: CartItemResponse;
+  displayQuantity: number;
   effectivePrice: number;
   hasDiscount: boolean;
   discountPercent: number;
-  rowTotal: number;
-  maxStock: number;
-  isMinQuantity: boolean;
-  isMaxQuantity: boolean;
+  isUnavailable: boolean;
+  isStockClamped: boolean;
+  isRemoving: boolean;
   onIncrement: () => void;
   onDecrement: () => void;
   onRemove: () => void;
@@ -27,153 +41,191 @@ interface CartItemViewProps {
 
 export function CartItemDesktop({
   item,
+  displayQuantity,
   effectivePrice,
   hasDiscount,
   discountPercent,
-  rowTotal,
-  maxStock,
-  isMinQuantity,
-  isMaxQuantity,
+  isUnavailable,
+  isStockClamped,
+  isRemoving,
   onIncrement,
   onDecrement,
   onRemove,
 }: CartItemViewProps) {
+  const productHref = `${ROUTES.SHOP}/${item.productId}` as Route;
+  const attributeEntries = Object.entries(item.attributes ?? {});
+  const hasMeta = Boolean(item.color) || attributeEntries.length > 0;
+  const isMaxReached =
+    !isUnavailable &&
+    Number.isFinite(item.stock) &&
+    item.stock > 0 &&
+    displayQuantity >= item.stock;
+
   return (
-    <Card className="ring-foreground/10 hidden overflow-hidden rounded-2xl py-0 shadow-xs tablet:block">
-      <CardContent className="grid min-w-0 grid-cols-12 items-center gap-3 px-4 py-4 laptop:gap-4 laptop:px-5 laptop:py-5">
-        {/* ستون محصول */}
-        <div className="col-span-12 flex min-w-0 items-center gap-3 laptop:col-span-5 laptop:gap-4">
-          <Link
-            href="/shop"
-            className="bg-muted relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border transition-opacity hover:opacity-90 laptop:h-20 laptop:w-20"
-          >
-            {item.image ? (
-              <Image
-                src={item.image}
-                alt={item.name}
-                fill
-                className="object-cover"
-                sizes="80px"
-                unoptimized
-              />
-            ) : (
-              <div className="text-muted-foreground flex h-full w-full items-center justify-center">
-                <Package className="h-7 w-7 stroke-[1.5] laptop:h-8 laptop:w-8" />
-              </div>
-            )}
-          </Link>
+    <article
+      className={cn(
+        "bg-card hidden rounded-2xl border p-5 shadow-xs tablet:block",
+        isUnavailable ? "border-destructive/30" : "border-border",
+      )}
+    >
+      <div className="flex items-start gap-4">
+        <Link
+          href={productHref}
+          className={cn(
+            "bg-muted border-border relative size-24 shrink-0 overflow-hidden rounded-xl border transition-opacity hover:opacity-90",
+            isUnavailable && "opacity-60 grayscale",
+          )}
+        >
+          {item.image?.url ? (
+            <Image
+              src={item.image.url}
+              alt={item.image.alt || item.title}
+              fill
+              className="object-cover"
+              sizes="96px"
+              unoptimized
+            />
+          ) : (
+            <div className="text-muted-foreground flex h-full w-full items-center justify-center">
+              <Package className="size-8 stroke-[1.5]" aria-hidden="true" />
+            </div>
+          )}
+        </Link>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <Link
-              href="/shop"
-              className="hover:text-primary font-heading font-vazir-bold line-clamp-2 min-w-0 text-sm wrap-break-word transition-colors"
-            >
-              {item.name}
-            </Link>
-
-            {item.attributes && Object.keys(item.attributes).length > 0 && (
-              <div className="flex min-w-0 flex-wrap gap-1.5">
-                {Object.entries(item.attributes).map(([key, value]) => (
-                  <Badge
-                    key={key}
-                    variant="secondary"
-                    className="max-w-full truncate px-2 py-0.5 text-[11px]"
-                  >
-                    <span className="text-muted-foreground ml-1">{key}:</span>
-                    <span className="truncate">{value}</span>
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ستون قیمت واحد */}
-        <div className="col-span-4 flex min-w-0 flex-col items-center justify-center gap-1 laptop:col-span-2">
-          <div className="flex max-w-full flex-wrap items-baseline justify-center gap-1">
-            <span className="font-vazir-bold text-xs tabular-nums laptop:text-sm">
-              {toPersianNum(effectivePrice)}
-            </span>
-            <span className="text-muted-foreground text-[11px]">تومان</span>
-          </div>
-          {hasDiscount && (
-            <div className="flex flex-wrap items-center justify-center gap-1">
-              <span className="text-muted-foreground text-[11px] tabular-nums line-through">
-                {toPersianNum(item.basePrice)}
-              </span>
-              <Badge
-                variant="destructive"
-                className="rounded-full px-1.5 py-0 text-[10px]"
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <Link
+                href={productHref}
+                className={cn(
+                  "font-vazir-bold line-clamp-2 text-base leading-snug transition-colors",
+                  isUnavailable
+                    ? "text-muted-foreground"
+                    : "text-foreground hover:text-primary",
+                )}
               >
-                {toPersianNum(discountPercent)}٪
-              </Badge>
+                {item.title}
+              </Link>
+
+              {isUnavailable ? (
+                <CartUnavailableBadge />
+              ) : hasDiscount ? (
+                <CartDiscountBadge percent={discountPercent} />
+              ) : null}
             </div>
-          )}
-        </div>
-
-        {/* ستون کنترل تعداد */}
-        <div className="col-span-4 flex min-w-0 flex-col items-center justify-center gap-1 laptop:col-span-2">
-          <div className="bg-muted/40 ring-foreground/10 flex shrink-0 items-center rounded-lg p-0.5 ring-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 rounded-md"
-              onClick={onIncrement}
-              disabled={isMaxQuantity}
-              aria-label="افزایش تعداد"
-            >
-              <Plus className="h-3.5 w-3.5" />
-            </Button>
-
-            <span className="font-vazir-bold min-w-7 text-center text-sm tabular-nums">
-              {toPersianNum(item.quantity)}
-            </span>
 
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-md"
-              onClick={onDecrement}
-              disabled={isMinQuantity}
-              aria-label="کاهش تعداد"
+              onClick={onRemove}
+              loading={isRemoving}
+              aria-label={`حذف ${item.title} از سبد خرید`}
+              className={cn(
+                "size-9 shrink-0 rounded-xl",
+                isUnavailable
+                  ? "bg-destructive/10 text-destructive hover:bg-destructive/20"
+                  : "text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
+              )}
             >
-              <Minus className="h-3.5 w-3.5" />
+              <Trash2 className="size-4" aria-hidden="true" />
             </Button>
           </div>
-          {isMaxQuantity && Number.isFinite(maxStock) && (
-            <span className="text-destructive text-center text-[10px]">
-              حداکثر موجودی ({toPersianNum(maxStock)})
+
+          {hasMeta && (
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {item.color && <CartColorSwatch color={item.color} />}
+
+              {item.color && attributeEntries.length > 0 && (
+                <span aria-hidden="true" className="text-border text-xs">
+                  |
+                </span>
+              )}
+
+              {attributeEntries.map(([key, value]) => (
+                <Badge
+                  key={key}
+                  variant="secondary"
+                  className="max-w-full rounded-full px-2.5 py-0.5 text-xs font-normal"
+                >
+                  <span className="text-muted-foreground">{key}:</span>
+                  <span className="truncate">{value}</span>
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="border-border mt-4 flex items-center justify-between gap-4 border-t pt-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <CartQuantityStepper
+            quantity={displayQuantity}
+            maxStock={item.stock}
+            disabled={isUnavailable || isRemoving}
+            isUnavailable={isUnavailable}
+            itemTitle={item.title}
+            onIncrement={onIncrement}
+            onDecrement={onDecrement}
+          />
+
+          {isMaxReached && !isStockClamped && (
+            <span className="text-muted-foreground text-xs">
+              حداکثر موجودی ({toPersianNum(item.stock)})
             </span>
           )}
         </div>
 
-        {/* ستون جمع کل و دکمه حذف */}
-        <div className="col-span-4 flex min-w-0 items-center justify-end gap-2 laptop:col-span-3 laptop:gap-3">
-          <div className="flex min-w-0 flex-col items-end">
-            <div className="flex max-w-full flex-wrap items-baseline justify-end gap-1">
-              <span className="font-vazir-bold text-sm tabular-nums laptop:text-base">
-                {toPersianNum(rowTotal)}
-              </span>
-              <span className="text-muted-foreground text-[11px] laptop:text-xs">
-                تومان
-              </span>
+        {isUnavailable ? (
+          <span className="text-destructive text-xs font-medium">
+            {CART_UX_COPY.UNAVAILABLE_EXCLUDED}
+          </span>
+        ) : (
+          <div className="flex items-center gap-4">
+            <div className="flex flex-col items-end gap-0.5 text-xs">
+              <span className="text-muted-foreground">قیمت واحد</span>
+              <div className="flex items-baseline gap-1.5">
+                {hasDiscount && (
+                  <span className="text-muted-foreground tabular-nums line-through">
+                    {toPersianNum(item.basePrice)}
+                  </span>
+                )}
+                <span
+                  className={cn(
+                    "font-vazir-bold tabular-nums",
+                    hasDiscount ? "text-primary" : "text-foreground",
+                  )}
+                >
+                  {toPersianNum(effectivePrice)}
+                </span>
+                <span className="text-muted-foreground">تومان</span>
+              </div>
+            </div>
+
+            <span aria-hidden="true" className="bg-border h-8 w-px" />
+
+            <div className="flex flex-col items-end gap-0.5">
+              <span className="text-muted-foreground text-xs">جمع کالا</span>
+              <div className="flex items-baseline gap-1">
+                <span className="font-vazir-bold text-foreground text-lg tabular-nums">
+                  {toPersianNum(item.lineTotal)}
+                </span>
+                <span className="text-muted-foreground text-xs">تومان</span>
+              </div>
             </div>
           </div>
+        )}
+      </div>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-9 w-9 shrink-0 rounded-lg"
-            onClick={onRemove}
-            aria-label="حذف از سبد خرید"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      {isUnavailable ? (
+        <CartInlineAlert variant="danger" className="mt-4">
+          {CART_UX_COPY.CART_ITEM_UNAVAILABLE}
+        </CartInlineAlert>
+      ) : isStockClamped ? (
+        <CartInlineAlert variant="warning" className="mt-4">
+          {CART_UX_COPY.CART_ITEM_STOCK_CLAMPED}
+        </CartInlineAlert>
+      ) : null}
+    </article>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CartAuthSync } from "@/core/features/shop/shared/cart-sync";
 import { SiteHeader } from "@/core/features/shop/shared/layout/header/site-header";
 import { SiteFooter } from "@/core/features/shop/shared/layout/site-footer";
 
@@ -15,6 +16,7 @@ export default function RootLayout({
 }) {
   return (
     <>
+      <CartAuthSync />
       <SiteHeader />
       <main className="mx-auto min-h-screen w-full py-8">{children}</main>
       <SiteFooter />
