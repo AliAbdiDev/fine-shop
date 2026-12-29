@@ -38,7 +38,7 @@ export const useCreateProduct = () => {
     mutationFn: async (payload: ProductPayload) =>
       unwrap(await createProduct(payload, token)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: productKeys.list.queryKey });
     },
     meta: {
       toastMessage: (error) => {
@@ -70,9 +70,11 @@ export function useEditProduct({ id }: { id: EntityId | null }) {
       return unwrap(await updateProduct(id, payload, token));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: productKeys.list.queryKey });
       if (isId) {
-        queryClient.invalidateQueries({ queryKey: productKeys.detail(id) });
+        queryClient.invalidateQueries({
+          queryKey: productKeys.detail(id).queryKey,
+        });
       }
     },
   });
@@ -91,9 +93,9 @@ export const useUploadProductImage = () => {
       payload: FormData;
     }) => unwrap(await uploadProductImage(id, payload, token)),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: productKeys.list.queryKey });
       queryClient.invalidateQueries({
-        queryKey: productKeys.detail(variables.id),
+        queryKey: productKeys.detail(variables.id).queryKey,
       });
     },
     meta: {
@@ -107,7 +109,7 @@ export function useProducts(
   options?: { staleTime?: number },
 ) {
   return useQuery({
-    queryKey: productKeys.list(params),
+    queryKey: productKeys.list._ctx.page(params).queryKey,
     queryFn: async ({ signal }) => unwrap(await fetchProducts(params, { signal })),
     ...options,
   });
@@ -118,7 +120,7 @@ export function useInfiniteProducts(
   options?: { enabled?: boolean; gcTime?: number },
 ) {
   return useInfiniteQuery({
-    queryKey: productKeys.infinite(params),
+    queryKey: productKeys.list._ctx.infinite(params).queryKey,
     queryFn: async ({ pageParam = 1, signal }) =>
       unwrap(await fetchProducts({ ...params, page: pageParam }, { signal })),
     initialPageParam: 1,
@@ -140,7 +142,7 @@ export function useProductDetail({
   const isId = isNumber(id);
 
   return useQuery({
-    queryKey: isId ? productKeys.detail(id) : [],
+    queryKey: isId ? productKeys.detail(id).queryKey : [],
     queryFn: async ({ signal }) => {
       if (!isId) throw new Error("id is required");
       return unwrap(await fetchProductDetailById(id, { signal }));
@@ -151,7 +153,7 @@ export function useProductDetail({
 
 export const useAttributes = ({ enabled = true }: { enabled?: boolean }) => {
   return useQuery({
-    queryKey: attributeKeys.all(),
+    queryKey: attributeKeys.all.queryKey,
     queryFn: async ({ signal }) => unwrap(await fetchProductAttributes({ signal })),
     enabled,
   });
@@ -164,14 +166,14 @@ export const useRemoveProduct = () => {
   return useMutation({
     mutationFn: async (id: EntityId) => unwrap(await deleteProduct(id, token)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: productKeys.list.queryKey });
     },
   });
 };
 
 export const useColors = ({ enabled = true }: { enabled?: boolean } = {}) => {
   return useQuery({
-    queryKey: colorKeys.all(),
+    queryKey: colorKeys.all.queryKey,
     queryFn: async ({ signal }) => unwrap(await fetchProductColors({ signal })),
     enabled,
     staleTime: Infinity,

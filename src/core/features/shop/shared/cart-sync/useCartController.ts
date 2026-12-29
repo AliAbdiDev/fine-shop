@@ -8,7 +8,6 @@ import {
   isString,
   isUndefined,
 } from "@sindresorhus/is";
-import { useQuery } from "@tanstack/react-query";
 
 import {
   type CartSnapshotResponse,
@@ -16,7 +15,7 @@ import {
   type GuestCartItemRecord,
 } from "@/core/contracts/cart";
 import { isApiClientError } from "@/core/services/configs/fetcher/unwrap";
-import { fetchSessionStatus } from "@/core/services/domains/auth/auth-api";
+import { useSessionStatus } from "@/core/services/domains/auth/auth-queries";
 import {
   useCartQuery,
   useDeleteCartItemMutation,
@@ -32,8 +31,6 @@ import {
 import { type EntityId } from "@/core/types/entities.types";
 
 import { computeHeaderTotalQuantity } from "./cart-sync-utils";
-
-const AUTH_SESSION_STATUS_KEY = ["auth", "session-status"] as const;
 
 export type CartControllerOptions = {
   /**
@@ -93,14 +90,7 @@ export function useCartSessionStatus() {
   const token = useAuthSelector.useToken();
   const tokenIsHydrated = useAuthSelector.useTokenIsHydrated();
 
-  const sessionQuery = useQuery({
-    queryKey: AUTH_SESSION_STATUS_KEY,
-    queryFn: ({ signal }) => fetchSessionStatus(signal),
-    enabled: !tokenIsHydrated,
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: true,
-  });
+  const sessionQuery = useSessionStatus({ enabled: !tokenIsHydrated });
 
   const isSignedIn = tokenIsHydrated
     ? isString(token) && !isEmptyString(token)

@@ -15,7 +15,7 @@ export function useUsers(params: ListParams) {
   const token = useAuthSelector.useToken();
 
   return useQuery({
-    queryKey: userKeys.list(params),
+    queryKey: userKeys.list._ctx.page(params).queryKey,
     queryFn: async ({ signal }) =>
       unwrap(await fetchUsers(params, token, { signal })),
     enabled: !!token,
@@ -30,7 +30,7 @@ export const useActivateUser = () => {
     mutationFn: async (payload: ActivateUserPayload) =>
       unwrap(await activateUser(payload, token)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: userKeys.list.queryKey });
     },
     meta: {
       toastMessage: (error) => {

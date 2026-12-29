@@ -12,7 +12,7 @@ export function useCategoriesInfiniteSelect(
   params: ListParams,
 ): CategoriesSelectResult {
   const query = useInfiniteQuery({
-    queryKey: categoryKeys.list(params),
+    queryKey: categoryKeys.list._ctx.page(params).queryKey,
     initialPageParam: 1,
     queryFn: async ({ pageParam, signal }) => {
       const full = { ...params, page: pageParam };
@@ -47,7 +47,7 @@ export function useCategoriesInfiniteSelect(
 
 export function useCategories() {
   return useQuery({
-    queryKey: categoryKeys.all(),
+    queryKey: categoryKeys.all.queryKey,
     queryFn: async ({ signal }) => unwrap(await fetchAllCategories({ signal })),
     staleTime: Infinity,
   });

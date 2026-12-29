@@ -1,10 +1,6 @@
-import { createKeys } from "../../shared/keys";
+import { createQueryKeys } from "@lukemorales/query-key-factory";
 
-const baseKeys = createKeys("cart");
-
-export const cartKeys = {
-  ...baseKeys,
-  snapshot: () => [...baseKeys.all(), "snapshot"] as const,
-  preview: (signature: string) =>
-    [...baseKeys.all(), "preview", signature] as const,
-};
+export const cartKeys = createQueryKeys("cart", {
+  snapshot: null,
+  preview: (signature: string) => [signature],
+});

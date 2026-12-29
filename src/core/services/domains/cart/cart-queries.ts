@@ -35,7 +35,7 @@ function serializePreviewSignature(items: CartItemInput[]): string {
 
 export function useCartQuery({ enabled = true }: CartQueryOptions = {}) {
   return useQuery({
-    queryKey: cartKeys.snapshot(),
+    queryKey: cartKeys.snapshot.queryKey,
     queryFn: async () => unwrap(await actionGetCart()).data,
     refetchOnWindowFocus: true,
     enabled,
@@ -49,7 +49,7 @@ export function usePreviewCartQuery({
   const signature = serializePreviewSignature(items);
 
   return useQuery({
-    queryKey: cartKeys.preview(signature),
+    queryKey: cartKeys.preview(signature).queryKey,
     queryFn: async ({ signal }) => {
       const res = unwrap(await previewCart(items, { signal }));
       return unwrapCartEnvelope(res.data);
@@ -83,7 +83,7 @@ export function useSetCartItemMutation() {
       unwrap(await actionSetCartItemQuantity(variantId, quantity)).data,
     onSuccess: (snapshot) => {
       queryClient.setQueryData<CartSnapshotResponse>(
-        cartKeys.snapshot(),
+        cartKeys.snapshot.queryKey,
         snapshot,
       );
     },
@@ -102,7 +102,7 @@ export function useDeleteCartItemMutation() {
       unwrap(await actionDeleteCartItem(variantId)).data,
     onSuccess: (snapshot) => {
       queryClient.setQueryData<CartSnapshotResponse>(
-        cartKeys.snapshot(),
+        cartKeys.snapshot.queryKey,
         snapshot,
       );
     },
@@ -121,7 +121,7 @@ export function useMergeCartMutation() {
       unwrap(await actionMergeCart(items)).data,
     onSuccess: (result) => {
       queryClient.setQueryData<CartSnapshotResponse>(
-        cartKeys.snapshot(),
+        cartKeys.snapshot.queryKey,
         result.cart,
       );
     },

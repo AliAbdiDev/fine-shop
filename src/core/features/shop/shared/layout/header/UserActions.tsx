@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { type ComponentProps } from "react";
 
 import { type Route } from "next";
 
@@ -17,76 +17,34 @@ import {
 } from "@/core/components/ui/popover";
 import { ROUTES } from "@/core/constants/misc";
 import { type UserResponse } from "@/core/contracts/user";
-import { useCartController } from "@/core/features/shop/shared/cart-sync";
 import { useIsMobile } from "@/core/hooks/use-mobile";
-import { fetchSessionStatus } from "@/core/services/domains/auth/auth-api";
-import { type SessionStatus } from "@/core/services/domains/auth/auth-types";
-import { useAuthSelector } from "@/core/states/auth";
 import { toPersianNum } from "@/core/utils/helpers";
 
-/* ─────────────────────────────────────────────
-   Shared
-   ───────────────────────────────────────────── */
-function useAuthState() {
-  const token = useAuthSelector.useToken();
-  const tokenIsHydrated = useAuthSelector.useTokenIsHydrated();
-  const userInfo = useAuthSelector.useUserInfo();
-  const resetAuth = useAuthSelector.useReset();
-  const tokenRef = useRef(token);
-  const [session, setSession] = useState<SessionStatus | null>(null);
+export type HeaderAuthState = {
+  isLoading: boolean;
+  isSignedIn: boolean;
+  isSuperuser: boolean;
+};
 
-  useEffect(() => {
-    tokenRef.current = token;
-  }, [token]);
+export type HeaderCartBadgeState = {
+  headerTotalQuantity: number;
+  isSignedIn: boolean;
+  isGuestHydrated: boolean;
+  isSessionLoading: boolean;
+};
 
-  useEffect(() => {
-    const controller = new AbortController();
+export type UserActionsProps = {
+  showText?: boolean;
+  authState: HeaderAuthState;
+  cartBadge: HeaderCartBadgeState;
+};
 
-    fetchSessionStatus(controller.signal)
-      .then((data) => {
-        if (!data) {
-          setSession({ isSignedIn: false, isSuperuser: false });
-          return;
-        }
-        // Clear any stale client auth state after logout redirects back to the shop.
-        if (!data.isSignedIn && tokenRef.current) {
-          resetAuth();
-        }
-        setSession(data);
-      })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-        setSession({ isSignedIn: false, isSuperuser: false });
-      });
-
-    return () => controller.abort();
-  }, [resetAuth]);
-
-  if (tokenIsHydrated) {
-    return {
-      isLoading: false,
-      isSignedIn: Boolean(token),
-      isSuperuser: Boolean(userInfo?.isSuperuser),
-    };
-  }
-
-  return {
-    isLoading: session === null,
-    isSignedIn: Boolean(session?.isSignedIn),
-    isSuperuser: Boolean(session?.isSuperuser),
-  };
-}
-
-function CartBadge() {
-  const {
-    headerTotalQuantity,
-    isSignedIn,
-    isGuestHydrated,
-    isSessionLoading,
-  } = useCartController();
-
+function CartBadge({
+  headerTotalQuantity,
+  isSignedIn,
+  isGuestHydrated,
+  isSessionLoading,
+}: HeaderCartBadgeState) {
   if (!isSignedIn && !isGuestHydrated) {
     return null;
   }
@@ -123,8 +81,16 @@ const routeDetection = ({
 /* ─────────────────────────────────────────────
    Desktop: inline actions
    ───────────────────────────────────────────── */
-function DesktopActions({ showText }: { showText: boolean }) {
-  const { isLoading, isSignedIn, isSuperuser } = useAuthState();
+function DesktopActions({
+  showText,
+  authState,
+  cartBadge,
+}: {
+  showText: boolean;
+  authState: HeaderAuthState;
+  cartBadge: HeaderCartBadgeState;
+}) {
+  const { isLoading, isSignedIn, isSuperuser } = authState;
 
   return (
     <div className="mr-auto flex items-center gap-1 tablet:gap-3">
@@ -162,7 +128,7 @@ function DesktopActions({ showText }: { showText: boolean }) {
         {showText && (
           <span className="hidden text-[13px] tablet:inline">سبد خرید</span>
         )}
-        <CartBadge />
+        <CartBadge {...cartBadge} />
       </Button>
     </div>
   );
@@ -186,8 +152,14 @@ function MenuTrigger(props: ComponentProps<typeof Button>) {
   );
 }
 
-function MobileMenu() {
-  const { isLoading, isSignedIn } = useAuthState();
+function MobileMenu({
+  authState,
+  cartBadge,
+}: {
+  authState: HeaderAuthState;
+  cartBadge: HeaderCartBadgeState;
+}) {
+  const { isLoading, isSignedIn } = authState;
 
   return (
     <Popover>
@@ -218,7 +190,7 @@ function MobileMenu() {
             >
               <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden />
               <span className="flex-1">سبد خرید</span>
-              <CartBadge />
+              <CartBadge {...cartBadge} />
             </Link>
           </li>
         </ul>
@@ -231,7 +203,11 @@ function MobileMenu() {
    Public API — picks one based on viewport
    ───────────────────────────────────────────── */
 
-export function UserActions({ showText = true }: { showText?: boolean }) {
+export function UserActions({
+  showText = true,
+  authState,
+  cartBadge,
+}: UserActionsProps) {
   const isMobile = useIsMobile();
 
   if (isMobile === undefined) {
@@ -247,5 +223,13 @@ export function UserActions({ showText = true }: { showText?: boolean }) {
     );
   }
 
-  return isMobile ? <MobileMenu /> : <DesktopActions showText={showText} />;
+  return isMobile ? (
+    <MobileMenu authState={authState} cartBadge={cartBadge} />
+  ) : (
+    <DesktopActions
+      showText={showText}
+      authState={authState}
+      cartBadge={cartBadge}
+    />
+  );
 }
