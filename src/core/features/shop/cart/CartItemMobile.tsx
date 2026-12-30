@@ -2,7 +2,6 @@
 
 import { type Route } from "next";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "cn";
@@ -56,13 +55,13 @@ export function CartItemMobile({
           )}
         >
           {item.image?.url ? (
-            <Image
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
               src={item.image.url}
               alt={item.image.alt || item.title}
-              fill
-              className="object-cover"
-              sizes="80px"
-              unoptimized
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
             <div className="text-muted-foreground flex h-full w-full items-center justify-center">

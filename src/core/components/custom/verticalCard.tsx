@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 
 import { type Route } from "next";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "cn";
 import { ImageIcon } from "lucide-react";
 
+import { Badge } from "@/core/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -67,8 +67,6 @@ export function VerticalCard({
   mediaOverlay,
   href,
   aspect = "4/3",
-  priority = false,
-  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
   className,
   mediaClassName,
   headerClassName,
@@ -97,14 +95,16 @@ export function VerticalCard({
         )}
       >
         {hasImage ? (
-          <Image
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             src={image as string}
             alt={imageAlt ?? ""}
-            fill
-            sizes={sizes}
-            className={cn("object-cover", imageClassName)}
-            {...(priority ? { preload: true } : { loading: "lazy" })}
-            quality={75}
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover",
+              imageClassName,
+            )}
+            loading="lazy"
+            decoding="async"
           />
         ) : (
           <div
@@ -125,11 +125,7 @@ export function VerticalCard({
             headerClassName,
           )}
         >
-          {badge && (
-            <div className="text-destructive text-[10px] font-medium tablet-sm:text-xs">
-              {badge}
-            </div>
-          )}
+          {badge && <Badge variant="destructive">{badge}</Badge>}
 
           {title && (
             <CardTitle

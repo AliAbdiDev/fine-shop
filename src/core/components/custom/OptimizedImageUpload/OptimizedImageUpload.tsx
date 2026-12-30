@@ -2,8 +2,6 @@
 
 import * as React from "react";
 
-import Image from "next/image";
-
 import { cn } from "cn";
 import { Camera, Loader2, RefreshCw, X } from "lucide-react";
 
@@ -85,7 +83,7 @@ export const OptimizedImageUpload: React.FC<OptimizedImageUploadProps> = ({
       onClick={isDisabled ? undefined : handlers.triggerPicker}
       title={title}
       className={cn(
-        "group relative flex size-32 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors duration-200 ease-in-out",
+        "group relative isolate flex size-32 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors duration-200 ease-in-out",
         "border-border hover:border-muted-foreground/50 hover:bg-accent/50",
         isDragging && !isDisabled && "border-primary bg-primary/10",
         error && "border-destructive bg-destructive/10",
@@ -96,13 +94,13 @@ export const OptimizedImageUpload: React.FC<OptimizedImageUploadProps> = ({
     >
       {previewUrl ? (
         <>
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={previewUrl}
             alt="Preview"
-            fill
-            sizes="128px"
-            className="object-cover"
             loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
           />
 
           {isLoading && (
@@ -165,7 +163,7 @@ export const OptimizedImageUpload: React.FC<OptimizedImageUploadProps> = ({
                 handlers.handleRemove();
                 onRemove?.();
               }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute top-1 right-1 z-20 rounded-full p-1"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute top-1 right-1 z-10 rounded-full p-1"
               aria-label="حذف تصویر"
             >
               <X className="size-7 tablet:size-6" />

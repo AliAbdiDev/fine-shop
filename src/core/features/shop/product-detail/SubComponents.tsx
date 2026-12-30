@@ -55,7 +55,8 @@ export function ProductGallery({
           <img
             src={images[safeIndex]}
             alt={productName}
-            loading="eager"
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />
           <span className="bg-background/90 text-muted-foreground absolute bottom-3 left-3 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
@@ -137,7 +138,8 @@ export function ProductMobileCarousel({
               <img
                 src={src}
                 alt={`${productName} - ${toPersianNum(i + 1)}`}
-                loading={i === 0 ? "eager" : "lazy"}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </button>
@@ -478,7 +480,7 @@ export function ProductPurchaseActions({
         >
           <Minus className="h-4 w-4" />
         </Button>
-        <span className="w-9 text-center text-sm font-semibold tabular-nums">
+        <span className="w-9 text-center text-sm font-vazir-bold tabular-nums">
           {toPersianNum(quantity)}
         </span>
         <Button
