@@ -297,6 +297,8 @@ export interface UseOptimizedImageUploadProps
     result: OptimizeResult,
     feedback: OptimizationUxFeedback,
   ) => void;
+  /** Invoked whenever this slot starts or stops optimizing (including failures and unmount). */
+  onOptimizingChange?: (isOptimizing: boolean) => void;
 }
 
 export function useOptimizedImageUpload({
@@ -322,11 +324,17 @@ export function useOptimizedImageUpload({
   disableOptimization = false,
   optimizerConfig,
   onOptimizationComplete,
+  onOptimizingChange,
 }: UseOptimizedImageUploadProps) {
   const isMountedRef = React.useRef(true);
   const optimizerRef = React.useRef<ImageOptimizerInstance | null>(null);
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const lastOriginalFileRef = React.useRef<File | null>(null);
+  const onOptimizingChangeRef = React.useRef(onOptimizingChange);
+
+  React.useEffect(() => {
+    onOptimizingChangeRef.current = onOptimizingChange;
+  }, [onOptimizingChange]);
 
   const [optimizationPhase, setOptimizationPhase] =
     React.useState<OptimizationPhase>("idle");
@@ -377,20 +385,32 @@ export function useOptimizedImageUpload({
     disabled,
   });
 
-  const pendingPreviewUrl = React.useMemo(() => {
+  const [pendingObjectUrlEntry, setPendingObjectUrlEntry] = React.useState<{
+    source: File;
+    url: string;
+  } | null>(null);
+
+  // Manage pending preview object URL inside an effect so Strict Mode remounts
+  // never retain a revoked blob URL.
+  React.useEffect(() => {
     if (isNull(pendingPreviewFile) || typeof window === "undefined") {
-      return null;
+      return;
     }
-    return URL.createObjectURL(pendingPreviewFile);
+
+    const nextUrl = URL.createObjectURL(pendingPreviewFile);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPendingObjectUrlEntry({ source: pendingPreviewFile, url: nextUrl });
+
+    return () => {
+      URL.revokeObjectURL(nextUrl);
+    };
   }, [pendingPreviewFile]);
 
-  React.useEffect(() => {
-    return () => {
-      if (!isNull(pendingPreviewUrl)) {
-        URL.revokeObjectURL(pendingPreviewUrl);
-      }
-    };
-  }, [pendingPreviewUrl]);
+  const pendingPreviewUrl =
+    !isNull(pendingPreviewFile) &&
+    pendingObjectUrlEntry?.source === pendingPreviewFile
+      ? pendingObjectUrlEntry.url
+      : null;
 
   const resetOptimizationState = React.useCallback(() => {
     setOptimizationPhase("idle");
@@ -457,27 +477,41 @@ export function useOptimizedImageUpload({
         optimizerRef.current = instance;
       }
 
-      const result = await instance.optimizeImage(file, {
-        preset,
-        maxDimension,
-        quality,
-        stripMetadata,
-        allowJpegFallback,
-        maxInputBytes,
-        maxDecodeDimension,
-        maxDecodePixels,
-        maxAspectRatio,
-        timeoutMs,
-        wasmUrl,
-        wasmSimdUrl,
-        loadWasm,
-        signal: controller.signal,
-        onProgress: (percent) => {
-          if (isMountedRef.current && !controller.signal.aborted) {
-            setOptimizationProgress(Math.min(100, Math.max(0, percent)));
-          }
-        },
-      });
+      let result: OptimizeResult;
+      try {
+        result = await instance.optimizeImage(file, {
+          preset,
+          maxDimension,
+          quality,
+          stripMetadata,
+          allowJpegFallback,
+          maxInputBytes,
+          maxDecodeDimension,
+          maxDecodePixels,
+          maxAspectRatio,
+          timeoutMs,
+          wasmUrl,
+          wasmSimdUrl,
+          loadWasm,
+          signal: controller.signal,
+          onProgress: (percent) => {
+            if (isMountedRef.current && !controller.signal.aborted) {
+              setOptimizationProgress(Math.min(100, Math.max(0, percent)));
+            }
+          },
+        });
+      } catch {
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+        }
+        if (isMountedRef.current && !controller.signal.aborted) {
+          setPendingPreviewFile(null);
+          setOptimizationPhase("fallback");
+          setOptimizationProgress(0);
+          setOptimizationFeedback(null);
+        }
+        return;
+      }
 
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
@@ -595,6 +629,16 @@ export function useOptimizedImageUpload({
   );
 
   const isOptimizing = optimizationPhase === "optimizing";
+
+  React.useEffect(() => {
+    onOptimizingChangeRef.current?.(isOptimizing);
+  }, [isOptimizing]);
+
+  React.useEffect(() => {
+    return () => {
+      onOptimizingChangeRef.current?.(false);
+    };
+  }, []);
   const effectiveError = rejectionError ?? upload.error;
   const uploadState = isOptimizing
     ? "processing"

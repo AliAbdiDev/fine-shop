@@ -31,7 +31,7 @@ export const productVariantSchema = z.object({
 
 
 export const productSchema = z.object({
-    title: maxCharacter().trim(),
+    title: maxCharacter().min(1, "نام محصول الزامی است"),
     category: maxCharacter().refine(
         (val) => {
             const num = Number(val);
@@ -41,7 +41,7 @@ export const productSchema = z.object({
     ),
     categoryLabel: stringSchema.optional(),
     isAvailable: z.boolean(),
-    description: maxCharacter(5000).trim().optional(),
+    description: maxCharacter(5000).trim(),
     attributeList: z
         .array(
             z.object({

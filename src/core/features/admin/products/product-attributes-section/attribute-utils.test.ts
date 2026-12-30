@@ -16,6 +16,7 @@ const baseValidProduct = {
   title: "محصول تست",
   category: "1",
   isAvailable: true,
+  description: "توضیحات تست",
   variants: [],
 };
 

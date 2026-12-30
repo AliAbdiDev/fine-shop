@@ -431,7 +431,7 @@ describe("discountPercent boundaries (1..100 and empty)", () => {
 
     expect(result.isValid).toBe(false);
     expect(result.errors.discountPercent).toBe(
-      "این درصد تخفیف قیمت نهایی معتبری ایجاد نمی‌کند",
+      "این درصد تخفیف قیمت نهایی معتبری ایجاد نمی‌کند؛ درصد تخفیف را بیشتر کنید یا قیمت پایه را افزایش دهید",
     );
   });
 });

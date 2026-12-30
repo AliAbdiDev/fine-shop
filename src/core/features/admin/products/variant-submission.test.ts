@@ -40,6 +40,7 @@ const makeFormValues = (
   attributeList: [],
   colorList: [],
   variants: [],
+  description: 'توضیحات تست',
   ...overrides,
 });
 

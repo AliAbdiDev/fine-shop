@@ -195,7 +195,7 @@ function validateSingleVariantRow(
         discountResult.data.finalPrice >= basePrice
       ) {
         errors.discountPercent =
-          "این درصد تخفیف قیمت نهایی معتبری ایجاد نمی‌کند";
+          "این درصد تخفیف قیمت نهایی معتبری ایجاد نمی‌کند؛ درصد تخفیف را بیشتر کنید یا قیمت پایه را افزایش دهید";
       }
     }
   }

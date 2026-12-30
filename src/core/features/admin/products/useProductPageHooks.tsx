@@ -23,6 +23,10 @@ import {
   type ProductImageResponse,
 } from "@/core/contracts/product";
 import {
+  type ImageRetryState,
+  syncProductImages,
+} from "@/core/features/admin/products/product-image-sync";
+import {
   buildVariantFromDraft,
   hasDraftVariantInput,
 } from "@/core/features/admin/products/product-variants-section/variant-utils";
@@ -35,7 +39,6 @@ import {
   useProductDetail,
   useUploadProductImage,
 } from "@/core/services/domains/products/products-queries";
-import { type EntityId } from "@/core/types/entities.types";
 import { isFile } from "@/core/utils/helpers";
 
 export function useProductPageParams() {
@@ -162,11 +165,6 @@ type PendingEditState = {
   imageChanges: ProductImageChanges;
 };
 
-type ImageRetryState = {
-  id: EntityId;
-  changes: ProductImageChanges;
-};
-
 export function useProductSubmit({
   editMode,
   id,
@@ -184,19 +182,6 @@ export function useProductSubmit({
   const [pendingEdit, setPendingEdit] = useState<PendingEditState | null>(null);
   const [imageRetryState, setImageRetryState] =
     useState<ImageRetryState | null>(null);
-
-  const uploadImagesIfNeeded = useCallback(
-    async (targetId: EntityId, changes: ProductImageChanges) => {
-      const formData = buildProductImagesFormData(changes);
-      if (isNull(formData)) return;
-
-      await uploadImages.mutateAsync({
-        id: targetId,
-        payload: formData,
-      });
-    },
-    [uploadImages],
-  );
 
   const handleSubmit = useCallback(
     async (values: ProductFormValues) => {
@@ -237,25 +222,26 @@ export function useProductSubmit({
           removeImageIds: [],
         };
 
-        if (
-          !isUndefined(createdId) &&
-          !isNull(buildProductImagesFormData(createImageChanges))
-        ) {
-          try {
-            await uploadImagesIfNeeded(createdId, createImageChanges);
-          } catch {
-            notify.error(
-              "محصول ایجاد شد اما آپلود تصاویر ناموفق بود. از بخش ویرایش دوباره تلاش کنید.",
-            );
-            router.replace(`${ROUTES.PRODUCTS}?edit=true&id=${createdId}`);
+        if (!isUndefined(createdId)) {
+          const imageResult = await syncProductImages({
+            id: createdId,
+            changes: createImageChanges,
+            upload: uploadImages.mutateAsync,
+          });
+
+          if (imageResult.status === "failed") {
+            // Open image retry modal with the created product id and preserved files.
+            setImageRetryState(imageResult.retryState);
             return;
           }
         }
+
+        router.replace(ROUTES.PRODUCTS);
       } catch {
         /* empty */
       }
     },
-    [create, editMode, id, initialImages, router, uploadImagesIfNeeded],
+    [create, editMode, id, initialImages, router, uploadImages.mutateAsync],
   );
 
   const confirmEditSubmit = useCallback(async () => {
@@ -271,23 +257,22 @@ export function useProductSubmit({
       return;
     }
 
-    const formData = buildProductImagesFormData(imageChanges);
-    if (!isNull(formData)) {
-      try {
-        await uploadImages.mutateAsync({
-          id,
-          payload: formData,
-        });
-      } catch {
-        // Close confirmation modal and open image retry modal with preserved changes.
-        setPendingEdit(null);
-        setImageRetryState({ id, changes: imageChanges });
-        return;
-      }
-    }
+    const imageResult = await syncProductImages({
+      id,
+      changes: imageChanges,
+      upload: uploadImages.mutateAsync,
+    });
 
     setPendingEdit(null);
-  }, [edit, id, pendingEdit, uploadImages]);
+
+    if (imageResult.status === "failed") {
+      // Open image retry modal with preserved changes.
+      setImageRetryState(imageResult.retryState);
+      return;
+    }
+
+    router.replace(ROUTES.PRODUCTS);
+  }, [edit, id, pendingEdit, router, uploadImages.mutateAsync]);
 
   const cancelPendingEdit = useCallback(() => {
     setPendingEdit(null);
@@ -309,7 +294,8 @@ export function useProductSubmit({
 
     setImageRetryState(null);
     notify.success("تغییرات تصاویر با موفقیت ثبت شد.");
-  }, [imageRetryState, uploadImages]);
+    router.replace(ROUTES.PRODUCTS);
+  }, [imageRetryState, router, uploadImages]);
 
   const declineImageRetry = useCallback(() => {
     setImageRetryState(null);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { isNull } from "@sindresorhus/is";
 
@@ -26,6 +26,7 @@ import {
   useProductPageParams,
   useProductSubmit,
 } from "@/core/features/admin/products/useProductPageHooks";
+import { MobileNavSubmitAction } from "@/core/features/admin/shared/mobile/MobileNavActionContext";
 import { useBreadcrumbLabel } from "@/core/states/breadcrumb";
 import { toPersianNum } from "@/core/utils/helpers";
 
@@ -40,7 +41,7 @@ export default function ProductPage() {
 
   const title = editMode ? "ویرایش محصول" : "ایجاد محصول";
   const formKey = editMode
-    ? `edit-${id ?? "invalid"}-${productData?.id ?? "loading"}`
+    ? `edit-${id ?? "invalid"}-${productData?.id ?? "loading"}-${getProduct.dataUpdatedAt}`
     : "create";
 
   const defaultValues = useMemo(
@@ -66,10 +67,37 @@ export default function ProductPage() {
     pendingEdit?.imageChanges.removeImageIds.length ?? 0;
   const newImagesCount = pendingEdit?.imageChanges.newFiles.length ?? 0;
 
+  const [optimizingSlots, setOptimizingSlots] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const handleOptimizingChange = useCallback(
+    (slotKey: string, isOptimizing: boolean) => {
+      setOptimizingSlots((prev) => {
+        const hasKey = prev.has(slotKey);
+        if (isOptimizing && hasKey) return prev;
+        if (!isOptimizing && !hasKey) return prev;
+
+        const next = new Set(prev);
+        if (isOptimizing) {
+          next.add(slotKey);
+        } else {
+          next.delete(slotKey);
+        }
+        return next;
+      });
+    },
+    [],
+  );
+  const hasOptimizingImages = optimizingSlots.size > 0;
+
   useBreadcrumbLabel({ route: "/admin/products/create-update", title });
 
   return (
-    <Page isLoading={editMode && !isNull(id) && getProduct.isPending}>
+    <Page
+      isLoading={
+        editMode && !isNull(id) && (getProduct.isPending || getProduct.isFetching)
+      }
+    >
       <PageHeader goBack>
         <PageHeading>
           <PageTitle>{title}</PageTitle>
@@ -81,6 +109,7 @@ export default function ProductPage() {
 
       <PageContent>
         <Form
+          id="admin-product-form"
           key={formKey}
           schema={productSchema}
           warnOnUnsavedChanges
@@ -88,16 +117,27 @@ export default function ProductPage() {
           defaultValues={defaultValues}
         >
           <div className="flex flex-col gap-6">
-            <ProductFields categoriesSelect={categoriesSelect} />
+            <ProductFields
+              categoriesSelect={categoriesSelect}
+              onOptimizingChange={handleOptimizingChange}
+            />
             <ProductAttributesSection />
             <ProductColorsSection />
             <ProductVariantsSection />
           </div>
 
+          <MobileNavSubmitAction
+            form="admin-product-form"
+            ariaLabel="ذخیره محصول"
+            loading={isSubmitting}
+            disabled={hasOptimizingImages}
+          />
+
           <PageFooter className="pt-6 pb-4">
             <FormSubmit
               loading={isSubmitting}
-              className="min-h-11 w-full tablet-sm:min-h-10 tablet-sm:w-auto"
+              disabled={hasOptimizingImages}
+              className="tablet-sm:min-h-10 tablet-sm:w-auto min-h-11 w-full"
             >
               ذخیره محصول
             </FormSubmit>
@@ -142,10 +182,10 @@ export default function ProductPage() {
 
       <AlertModal
         open={!isNull(imageRetryState)}
-        title="خطا در ثبت تصاویر محصول"
-        description="همه اطلاعات محصول به‌جز تصاویر ثبت شدند و ثبت تصاویر با خطا مواجه شد. آیا مایل به تلاش مجدد برای آپلود تصاویر هستید؟"
-        confirmText="بله، تلاش مجدد"
-        cancelText="خیر، بازگشت به لیست محصولات"
+        title="خطا در ثبت تصاویر"
+        description="همه اطلاعات به‌جز تصاویر ثبت شدند و ثبت تصاویر با خطا مواجه شد. آیا مایل به تلاش مجدد برای آپلود تصاویر هستید؟"
+        confirmText="بله"
+        cancelText="خیر، ادامه بدون تصاویر"
         loading={isSubmitting}
         onConfirm={retryImageSubmit}
         onCancel={declineImageRetry}

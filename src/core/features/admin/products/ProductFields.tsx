@@ -51,6 +51,7 @@ const OPTIMIZATION_TONE_CLASS: Record<OptimizationTone, string> = {
 };
 
 const fileSlotTokens = new WeakMap<File, number>();
+const pinnedSlotKeys = new WeakMap<File, string>();
 let nextFileSlotToken = 0;
 
 function getFileSlotToken(file: File): number {
@@ -62,16 +63,22 @@ function getFileSlotToken(file: File): number {
   return token;
 }
 
+function bindFileToSlotKey(file: File, slotKey: string): void {
+  pinnedSlotKeys.set(file, slotKey);
+}
+
 function getImageSlotKey(
   item: unknown,
   seenKeys: Map<string, number>,
+  emptySlotKey: string,
 ): string {
-  if (isNullOrUndefined(item)) return "empty-slot";
+  if (isNullOrUndefined(item)) return emptySlotKey;
 
-  const baseKey = isExistingProductImage(item)
-    ? `img-${item.id}`
-    : isFile(item)
-      ? `file-${item.name}-${item.size}-${item.lastModified}-${getFileSlotToken(item)}`
+  const baseKey = isFile(item)
+    ? (pinnedSlotKeys.get(item) ??
+      `file-${item.name}-${item.size}-${item.lastModified}-${getFileSlotToken(item)}`)
+    : isExistingProductImage(item)
+      ? `img-${item.id}`
       : isPlainObject(item) && "url" in item && isString(item.url)
         ? `url-${item.url}`
         : "unknown-slot";
@@ -82,9 +89,14 @@ function getImageSlotKey(
   return occurrence === 0 ? baseKey : `${baseKey}-${occurrence}`;
 }
 
-function ProductImagesField() {
+function ProductImagesField({
+  onOptimizingChange,
+}: {
+  onOptimizingChange?: (slotKey: string, isOptimizing: boolean) => void;
+}) {
   const [lastFeedback, setLastFeedback] =
     useState<OptimizationUxFeedback | null>(null);
+  const [emptySlotNonce, setEmptySlotNonce] = useState(0);
 
   return (
     <FormField name="images" label="آپلود تصویر">
@@ -95,13 +107,18 @@ function ProductImagesField() {
         const reachedMax = currentImages.length >= MAX_IMAGES;
         const slotCount = reachedMax ? MAX_IMAGES : currentImages.length + 1;
         const seenSlotKeys = new Map<string, number>();
+        const emptySlotKey = `empty-slot-${emptySlotNonce}`;
 
         return (
           <>
             <div className="grid grid-cols-2 gap-3 tablet-sm:flex tablet-sm:flex-wrap tablet-sm:gap-4">
               {Array.from({ length: slotCount }).map((_, i) => {
                 const currentItem = currentImages[i];
-                const slotKey = getImageSlotKey(currentItem, seenSlotKeys);
+                const slotKey = getImageSlotKey(
+                  currentItem,
+                  seenSlotKeys,
+                  emptySlotKey,
+                );
                 const removeAtIndex = () => {
                   field.onChange(
                     currentImages.filter((_, index) => index !== i),
@@ -117,8 +134,19 @@ function ProductImagesField() {
                       maxSize={MAX_PRODUCT_IMAGE_SIZE_BYTES}
                       onOptimizationFeedback={setLastFeedback}
                       onRemoveFeedback={() => setLastFeedback(null)}
+                      onOptimizingChange={
+                        onOptimizingChange
+                          ? (optimizing) =>
+                              onOptimizingChange(slotKey, optimizing)
+                          : undefined
+                      }
                       onChange={(v) => {
                         if (isFile(v)) {
+                          // Preserve the slot's React key so completing optimization never remounts it.
+                          bindFileToSlotKey(v, slotKey);
+                          if (isNullOrUndefined(currentItem)) {
+                            setEmptySlotNonce((n) => n + 1);
+                          }
                           const next = [...currentImages];
                           next[i] = v;
                           field.onChange(next);
@@ -169,8 +197,10 @@ function ProductImagesField() {
 
 export function ProductFields({
   categoriesSelect,
+  onOptimizingChange,
 }: {
   categoriesSelect: CategoriesSelectResult;
+  onOptimizingChange?: (slotKey: string, isOptimizing: boolean) => void;
 }) {
   return (
     <Card>
@@ -252,7 +282,7 @@ export function ProductFields({
           </FormField>
         </FormGrid>
 
-        <ProductImagesField />
+        <ProductImagesField onOptimizingChange={onOptimizingChange} />
       </CardContent>
     </Card>
   );

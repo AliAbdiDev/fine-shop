@@ -153,7 +153,7 @@ function variantToPayload(
         discountedPrice: finalDiscountedPrice,
         stock: Number(variant.stock ?? 0),
         attributes: cleanAttributes,
-        color: variant.color ?? 0,
+        color: variant.color ?? null,
     };
 }
 
@@ -256,8 +256,10 @@ export function buildProductImagesFormData(
     return toFormData(
         {
             images: changes.newFiles,
-            removeImageIds: changes.removeImageIds,
+            removeImageIds: is.emptyArray(changes.removeImageIds)
+                ? undefined
+                : changes.removeImageIds,
         },
-        { fileKeys: ["images"] },
+        { fileKeys: ["images"], jsonKeys: ["removeImageIds"] },
     );
 }

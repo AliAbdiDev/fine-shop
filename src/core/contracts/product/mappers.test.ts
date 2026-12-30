@@ -121,7 +121,7 @@ describe("productFormToCreatePayload", () => {
           discountedPrice: null,
           stock: 7,
           attributes: { size: "xl" },
-          color: 0,
+          color: null,
         },
       ],
     });
@@ -456,7 +456,7 @@ describe("extractProductImageChanges and buildProductImagesFormData", () => {
     const singleFd = buildProductImagesFormData(singleDelete);
     expect(singleFd).toBeInstanceOf(FormData);
     expect(singleFd?.getAll("images")).toEqual([]);
-    expect(singleFd?.getAll("removeImageIds")).toEqual(["2"]);
+    expect(singleFd?.getAll("removeImageIds")).toEqual(["[2]"]);
 
     const multiDelete = extractProductImageChanges([img1, img2, img3], [img2]);
     expect(multiDelete).toEqual({
@@ -466,7 +466,7 @@ describe("extractProductImageChanges and buildProductImagesFormData", () => {
     const multiFd = buildProductImagesFormData(multiDelete);
     expect(multiFd).toBeInstanceOf(FormData);
     expect(multiFd?.getAll("images")).toEqual([]);
-    expect(multiFd?.getAll("removeImageIds")).toEqual(["1", "3"]);
+    expect(multiFd?.getAll("removeImageIds")).toEqual(["[1,3]"]);
   });
 
   it("handles replacing an existing image slot with a new File", () => {
@@ -484,7 +484,7 @@ describe("extractProductImageChanges and buildProductImagesFormData", () => {
     const formData = buildProductImagesFormData(changes);
     expect(formData).toBeInstanceOf(FormData);
     expect(formData?.getAll("images")).toEqual([replacementFile]);
-    expect(formData?.getAll("removeImageIds")).toEqual(["1"]);
+    expect(formData?.getAll("removeImageIds")).toEqual(["[1]"]);
   });
 
   it("handles adding a new File without deleting existing images", () => {
@@ -559,7 +559,7 @@ describe("extractProductImageChanges and buildProductImagesFormData", () => {
     const formData = buildProductImagesFormData(changes);
     expect(formData).toBeInstanceOf(FormData);
     expect(formData?.getAll("images")).toEqual([]);
-    expect(formData?.getAll("removeImageIds")).toEqual(["10", "20"]);
+    expect(formData?.getAll("removeImageIds")).toEqual(["[10,20]"]);
   });
 
   it("deduplicates duplicate IDs in initialImages", () => {
@@ -577,7 +577,7 @@ describe("extractProductImageChanges and buildProductImagesFormData", () => {
     const formData = buildProductImagesFormData(changes);
     expect(formData).toBeInstanceOf(FormData);
     expect(formData?.getAll("images")).toEqual([]);
-    expect(formData?.getAll("removeImageIds")).toEqual(["5", "6"]);
+    expect(formData?.getAll("removeImageIds")).toEqual(["[5,6]"]);
   });
 
   it("safely ignores invalid IDs (0, negative, float, NaN, missing)", () => {
@@ -613,7 +613,7 @@ describe("extractProductImageChanges and buildProductImagesFormData", () => {
 
     const formData = buildProductImagesFormData(mixedChanges);
     expect(formData?.getAll("images")).toEqual([]);
-    expect(formData?.getAll("removeImageIds")).toEqual(["7"]);
+    expect(formData?.getAll("removeImageIds")).toEqual(["[7]"]);
   });
 
   it("handles undefined passed for initialImages or currentImages", () => {
@@ -642,6 +642,6 @@ describe("extractProductImageChanges and buildProductImagesFormData", () => {
     });
     const removedFd = buildProductImagesFormData(fromUndefinedCurrent);
     expect(removedFd?.getAll("images")).toEqual([]);
-    expect(removedFd?.getAll("removeImageIds")).toEqual(["1", "2"]);
+    expect(removedFd?.getAll("removeImageIds")).toEqual(["[1,2]"]);
   });
 });

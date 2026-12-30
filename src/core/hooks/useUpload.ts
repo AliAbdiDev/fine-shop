@@ -54,6 +54,34 @@ function validateFile(
     return null;
 }
 
+function resolveStaticPreviewUrl(value: unknown): string | null {
+    if (!value) return null;
+
+    if (typeof value === "string") return value;
+
+    if (Array.isArray(value)) {
+        return typeof value[0] === "string" ? value[0] : null;
+    }
+
+    if (typeof value === "object") {
+        if ("url" in value && typeof value.url === "string") {
+            return value.url;
+        }
+        if ("src" in value && typeof value.src === "string") {
+            return value.src;
+        }
+    }
+
+    return null;
+}
+
+function isBlobLike(value: unknown): value is File | Blob {
+    return (
+        typeof window !== "undefined" &&
+        (value instanceof File || value instanceof Blob)
+    );
+}
+
 // ==========================================
 // 2. The Custom Hook (Logic Layer)
 // ==========================================
@@ -96,49 +124,32 @@ export function useImageUpload({
         }
     }, [currentValue, uploadState]);
 
-    // مدیریت امن Preview URL و جلوگیری از کرش Overload resolution failed
-    const previewUrl = React.useMemo(() => {
-        if (!currentValue) return null;
+    const [objectUrlEntry, setObjectUrlEntry] = React.useState<{
+        source: File | Blob;
+        url: string;
+    } | null>(null);
 
-        // اگر استرینگ است مستقیما برگردان
-        if (typeof currentValue === "string") return currentValue;
-
-        // تنها در صورتی که واقعاً فایل یا Blob باشد به createObjectURL بفرست
-        if (typeof window !== "undefined" && (currentValue instanceof File || currentValue instanceof Blob)) {
-            return URL.createObjectURL(currentValue);
+    // Manage object URL lifecycle inside an effect so React Strict Mode remounts
+    // always allocate a fresh URL after cleanup revokes the previous one.
+    React.useEffect(() => {
+        if (!isBlobLike(currentValue)) {
+            return;
         }
 
-        // هندل کردن زمانی که مقدار از فرمت آرایه است (مثلاً مقدار پیش‌فرض hook-form)
-        if (Array.isArray(currentValue)) {
-            return typeof currentValue[0] === "string" ? currentValue[0] : null;
-        }
+        const nextUrl = URL.createObjectURL(currentValue);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setObjectUrlEntry({ source: currentValue, url: nextUrl });
 
-        // هندل کردن زمانی که API یک آبجکت برمی‌گرداند (مثل { url: "..." })
-        if (typeof currentValue === "object" && currentValue !== null) {
-            if ("url" in currentValue && typeof currentValue.url === "string") {
-                return currentValue.url;
-            }
-            if ("src" in currentValue && typeof currentValue.src === "string") {
-                return currentValue.src;
-            }
-        }
-
-        return null;
+        return () => {
+            URL.revokeObjectURL(nextUrl);
+        };
     }, [currentValue]);
 
-    // Memory Leak Prevention
-    React.useEffect(() => {
-        return () => {
-            // فقط زمانی revoke کن که واقعاً توسط createObjectURL ساخته شده باشد
-            if (
-                previewUrl &&
-                typeof window !== "undefined" &&
-                (currentValue instanceof File || currentValue instanceof Blob)
-            ) {
-                URL.revokeObjectURL(previewUrl);
-            }
-        };
-    }, [previewUrl, currentValue]);
+    const previewUrl = isBlobLike(currentValue)
+        ? objectUrlEntry?.source === currentValue
+            ? objectUrlEntry.url
+            : null
+        : resolveStaticPreviewUrl(currentValue);
 
     // منطق اصلی پردازش فایل
     const processFile = React.useCallback(

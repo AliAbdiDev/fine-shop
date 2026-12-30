@@ -44,7 +44,7 @@ export type ProductVariantResponse = {
     basePrice: number;
     discountedPrice: number | null;
     attributes: Record<string, string>;
-    color: ProductColorResponse;
+    color: ProductColorResponse | null;
 };
 
 type ProductResponseBase = {
@@ -76,7 +76,7 @@ export type CreateProductVariantPayload = {
     discountedPrice: string | null;
     stock: number;
     attributes: Record<string, string>;
-    color: number;
+    color: number | null;
 };
 
 export type UpdateProductVariantPayload = CreateProductVariantPayload & {

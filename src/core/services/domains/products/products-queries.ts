@@ -74,6 +74,7 @@ export function useEditProduct({ id }: { id: EntityId | null }) {
       if (isId) {
         queryClient.invalidateQueries({
           queryKey: productKeys.detail(id).queryKey,
+          refetchType: "none",
         });
       }
     },
@@ -96,6 +97,7 @@ export const useUploadProductImage = () => {
       queryClient.invalidateQueries({ queryKey: productKeys.list.queryKey });
       queryClient.invalidateQueries({
         queryKey: productKeys.detail(variables.id).queryKey,
+        refetchType: "none",
       });
     },
     meta: {
