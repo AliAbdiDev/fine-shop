@@ -11,6 +11,7 @@ import {
   MobileAdminHeader,
   MobileAdminNav,
 } from "@/core/features/admin/shared/mobile/MobileAdminShell";
+import { MobileNavActionProvider } from "@/core/features/admin/shared/mobile/MobileNavActionContext";
 import { dataPanel } from "@/core/features/admin/shared/sidebarData";
 import { useBreadCrumbSelector } from "@/core/states/breadcrumb";
 
@@ -33,19 +34,21 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
         <AppSidebar data={dataPanel} side="right" variant="inset" />
       </div>
 
-      <SidebarInset className="flex min-h-dvh w-full flex-col tablet:h-[calc(100vh-1rem)] tablet:overflow-hidden">
-        <MobileAdminHeader />
+      <MobileNavActionProvider>
+        <SidebarInset className="flex min-h-dvh w-full flex-col tablet:h-[calc(100vh-1rem)] tablet:overflow-hidden">
+          <MobileAdminHeader />
 
-        <div className="hidden tablet:block">
-          <FloatingHeader />
-        </div>
+          <div className="hidden tablet:block">
+            <FloatingHeader />
+          </div>
 
-        <div className="bg-background w-full flex-1 px-3 py-4 pb-24 tablet:overflow-y-auto tablet:px-6 tablet:py-5">
-          {children}
-        </div>
+          <div className="bg-background w-full flex-1 px-3 py-4 pb-24 tablet:overflow-y-auto tablet:px-6 tablet:py-5">
+            {children}
+          </div>
 
-        <MobileAdminNav />
-      </SidebarInset>
+          <MobileAdminNav />
+        </SidebarInset>
+      </MobileNavActionProvider>
     </SidebarProvider>
   );
 }

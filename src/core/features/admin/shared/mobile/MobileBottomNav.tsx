@@ -21,6 +21,8 @@ import { DrawerDialog } from "@/core/components/custom/modal-drawer/DrawerDialog
 import { ROUTES } from "@/core/constants/misc";
 import { useSpringIndicator } from "@/core/hooks/useSpringIndicator";
 
+import { useSetMobileNavActionSlot } from "./MobileNavActionContext";
+
 type NavItem = {
   href: Route;
   icon: React.ComponentType<{ className?: string }>;
@@ -76,6 +78,7 @@ export function MobileBottomNav() {
   const pathname = usePathname();
   const [openAtPathname, setOpenAtPathname] = useState<string | null>(null);
   const menuOpen = openAtPathname === pathname;
+  const setActionSlot = useSetMobileNavActionSlot();
 
   const isDrawerRouteActive = DRAWER_NAV_ITEMS.some(
     (item) =>
@@ -100,11 +103,16 @@ export function MobileBottomNav() {
     <>
       <nav
         aria-label="ناوبری پنل فروشنده"
-        className="pointer-events-none fixed inset-x-0 bottom-2.5 z-30 flex justify-center px-3"
+        className="pointer-events-none fixed inset-x-0 bottom-2.5 z-30 flex items-center justify-center gap-2.5 px-4 mobile-lg:gap-3"
       >
+        <div
+          ref={setActionSlot}
+          className="pointer-events-auto shrink-0 empty:hidden"
+        />
+
         <ul
           ref={listRef}
-          className="border-border bg-background/95 recessed pointer-events-auto relative flex w-fit max-w-lg justify-between gap-1 rounded-3xl border px-2 py-px shadow-lg backdrop-blur-md [&>li]:relative [&>li]:z-10 [&>li]:max-w-23 [&>li]:min-w-17"
+          className="border-border bg-background/95 recessed pointer-events-auto relative flex w-fit max-w-lg justify-between gap-0.5 rounded-3xl border px-1.5 py-px shadow-lg backdrop-blur-md mobile-lg:gap-1 mobile-lg:px-2 [&>li]:relative [&>li]:z-10 [&>li]:max-w-23 [&>li]:min-w-12 mobile-lg:[&>li]:min-w-17"
         >
           {isReady && (
             <div

@@ -19,6 +19,7 @@ import {
   userSchema,
 } from "@/core/contracts/user";
 import { MobileListSkeleton } from "@/core/features/admin/shared/mobile/MobileListSkeleton";
+import { MobileNavSubmitAction } from "@/core/features/admin/shared/mobile/MobileNavActionContext";
 import {
   useRemoveAvatar,
   useUpdateProfile,
@@ -65,6 +66,7 @@ export function MobileProfileView() {
       <Card className="rounded-2xl shadow-xs">
         <CardContent className="p-4">
           <Form
+            id="admin-mobile-profile-form"
             schema={userSchema}
             warnOnUnsavedChanges
             onSubmit={handleSubmit}
@@ -156,6 +158,11 @@ export function MobileProfileView() {
                 </div>
               )}
             </FormField>
+
+            <MobileNavSubmitAction
+              form="admin-mobile-profile-form"
+              ariaLabel="ذخیره تغییرات"
+            />
 
             <div className="pt-2">
               <FormSubmit className="min-h-11 w-full">
