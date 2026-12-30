@@ -39,7 +39,7 @@ export function LifestyleSection() {
         {cards.map((card, i) => (
           <VerticalCard
             key={card.title}
-            image={`/images/landing/lifestyle${i + 1}.png`}
+            image={`/images/landing/lifestyle${i + 1}.webp`}
             imageAlt={card.title}
             href="#"
             aspect="4/3"

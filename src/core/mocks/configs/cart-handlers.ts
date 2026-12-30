@@ -86,7 +86,7 @@ function createGeneratedCatalogEntries(): Array<
         title: `کالای تستی ${id}`,
         image: {
           id: id * 10,
-          url: "/images/landing/cats/cat-1.png",
+          url: "/images/landing/cats/cat-1.webp",
           alt: `کالای تستی ${id}`,
         },
         color: { value: "black", label: "مشکی", hex: "#000000" },
@@ -109,7 +109,7 @@ export const MOCK_CART_CATALOG = new Map<number, MockCartCatalogVariant>([
       title: "پیراهن کتان",
       image: {
         id: 1011,
-        url: "/images/landing/lifestyle1.png",
+        url: "/images/landing/lifestyle1.webp",
         alt: "پیراهن کتان مشکی",
       },
       color: { value: "black", label: "مشکی", hex: "#000000" },
@@ -127,7 +127,7 @@ export const MOCK_CART_CATALOG = new Map<number, MockCartCatalogVariant>([
       title: "پیراهن کتان",
       image: {
         id: 1021,
-        url: "/images/landing/lifestyle2.png",
+        url: "/images/landing/lifestyle2.webp",
         alt: "پیراهن کتان سفید",
       },
       color: { value: "white", label: "سفید", hex: "#FFFFFF" },
@@ -145,7 +145,7 @@ export const MOCK_CART_CATALOG = new Map<number, MockCartCatalogVariant>([
       title: "هدفون بی‌سیم",
       image: {
         id: 2011,
-        url: "/images/landing/lifestyle3.png",
+        url: "/images/landing/lifestyle3.webp",
         alt: "هدفون بی‌سیم",
       },
       color: { value: "silver", label: "نقره‌ای", hex: "#C0C0C0" },
@@ -163,7 +163,7 @@ export const MOCK_CART_CATALOG = new Map<number, MockCartCatalogVariant>([
       title: "کفش ورزشی سفید",
       image: {
         id: 3011,
-        url: "/images/landing/hero1.png",
+        url: "/images/landing/hero1.webp",
         alt: "کفش ورزشی سفید",
       },
       color: { value: "white", label: "سفید", hex: "#FFFFFF" },

@@ -8,15 +8,15 @@ import { HeroSlider, type HeroSlide } from "./hero-slider";
 
 const slides: HeroSlide[] = [
   {
-    src: "/images/landing/hero1.png",
+    src: "/images/landing/hero1.webp",
     alt: "هدفون، کوله و کفش منتخب",
   },
   {
-    src: "/images/landing/hero2.jfif",
+    src: "/images/landing/hero2.webp",
     alt: "محصولات فصل جدید",
   },
   {
-    src: "/images/landing/hero3.jfif",
+    src: "/images/landing/hero3.webp",
     alt: "کالکشن تازه بارزونو",
   },
 ];

@@ -101,7 +101,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                       fill
                       sizes="(max-width: 1024px) 448px, (max-width: 1280px) 512px, 576px"
                       draggable={false}
-                      quality={85}
+                      unoptimized
                       className="object-cover"
                       onLoad={i === 0 ? handleFirstLoad : undefined}
                       {...(i === 0 ? { priority: true } : {})}

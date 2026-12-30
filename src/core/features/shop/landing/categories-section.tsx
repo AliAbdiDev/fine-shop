@@ -43,10 +43,10 @@ export function CategoriesSection() {
             >
               <div className="relative h-20 w-20 tablet-sm:h-24 tablet-sm:w-24">
                 <Image
-                  src={`/images/landing/cats/cat-${i + 1}.png`}
+                  src={`/images/landing/cats/cat-${i + 1}.webp`}
                   alt={item.title}
                   fill
-                  quality={85}
+                  unoptimized
                   loading="lazy"
                   decoding="async"
                   sizes="(max-width: 640px) 96px, 120px"

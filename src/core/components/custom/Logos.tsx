@@ -33,8 +33,8 @@ const logoVariants = cva("inline-flex shrink-0 items-center", {
 });
 
 const types = {
-  logo: "/images/logo.png",
-  logoType: "/images/logo-type.png",
+  logo: "/images/logo.webp",
+  logoType: "/images/logo-type.webp",
 };
 export interface LogoProps
   extends
@@ -42,7 +42,6 @@ export interface LogoProps
     VariantProps<typeof logoVariants> {
   alt?: string;
   priority?: boolean;
-  quality?: number;
   type?: keyof typeof types;
 }
 
@@ -52,7 +51,6 @@ export function Logo({
   rounded,
   priority,
   className,
-  quality = 75,
   type = "logo",
   ...props
 }: LogoProps) {
@@ -72,7 +70,7 @@ export function Logo({
         height={64}
         sizes="64px"
         preload={priority}
-        quality={quality}
+        unoptimized
         draggable={false}
         className="h-full w-fit object-cover object-center"
       />
