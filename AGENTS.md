@@ -34,6 +34,7 @@ Single source of truth for AI agents in this repo. Detailed domain rules live in
 7. **Breakpoints**: semantic classes (`mobile-lg:`, `tablet-sm:`, `tablet:`, `laptop:`, `desktop:`, `wide:`) and `BREAKPOINTS` only; never hardcoded px or raw `xs:/sm:/md:/lg:/xl:/2xl:` (see `.agents/rules/responsive-ui.md`).
 8. **Type guards**: prefer `@sindresorhus/is` (`isNull`, `isUndefined`, `isNullOrUndefined`, `isEmptyString`, `isNumber`, `isPositiveNumber`, `isString`, `isObject`) over manual `typeof`/`null`/`undefined` checks.
 9. **Current docs (Context7)**: for unfamiliar, config, or major-version package APIs, verify via `context7_context7` (`resolve-library-id` -> `query-docs` w/ `package.json` version) instead of stale memory; skip for local/verified patterns (see `.agents/rules/context7-docs.md`).
+10. **Bold typography**: when using bold text, use `font-vazir-bold`; if it is unavailable, notify the user and fall back to Tailwind's standard `font-bold`.
 
 ## 5. Modular Project Rules (`.agents/rules/`)
 - `api-services.md` (`glob`): API transport, `normalizeApiError`, `transformKeys`, domain suffixes, caching, contracts.

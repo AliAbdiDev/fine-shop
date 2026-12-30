@@ -17,8 +17,14 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'http',
+        hostname: 'localhost', // for local development with Docker
+        port: '8080',
+        pathname: '/**',
+      },
+      {
+        protocol: 'http', // this temp
         hostname: 'localhost',
-        port: '8000',
+        port: '',
         pathname: '/**',
       },
     ],
