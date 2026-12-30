@@ -144,7 +144,7 @@ export function Pagination<TData extends RowData>({
                   ? "text-muted-foreground cursor-default"
                   : "hover:bg-muted cursor-pointer border border-transparent",
                 pageIndex + 1 === page
-                  ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 font-bold"
+                  ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 font-vazir-bold"
                   : "",
               )}
             >

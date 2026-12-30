@@ -47,13 +47,12 @@ export function ProductCard({ product, priority }: ProductCardProps) {
           !isOutOfStock && discount > 0 ? (
             <Badge
               variant="destructive"
-              className="absolute top-2.5 left-2.5 rounded-full px-2 text-xs font-bold"
+              className="font-vazir-bold border-destructive-foreground/20 bg-destructive/75 text-destructive-foreground absolute top-2.5 left-2.5 rounded-full border px-2.5 text-xs shadow-sm backdrop-blur-xs"
             >
               {toPersianNum(discount)}٪
             </Badge>
           ) : null
         }
-        // badge={category}
         title={product.title}
         headerClassName="p-3.5 pb-1"
         footerClassName="p-3.5 pt-0"

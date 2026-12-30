@@ -173,7 +173,7 @@ function OrderCardItem({
       <CardHeader className="bg-muted/20 border-b pb-4">
         <div className="flex flex-col gap-3 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5 font-mono text-sm font-semibold">
+            <div className="flex items-center gap-1.5 font-mono text-sm font-vazir-bold">
               <Hash
                 className="text-muted-foreground size-4"
                 aria-hidden="true"
@@ -259,7 +259,7 @@ function OrderCardItem({
               >
                 <Package className="size-5 text-white/80" aria-hidden="true" />
                 {item.quantity > 1 && (
-                  <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-[10px] font-bold">
+                  <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-[10px] font-vazir-bold">
                     {toPersianNum(item.quantity)}
                   </span>
                 )}
@@ -302,7 +302,7 @@ function OrderCardItem({
       <CardFooter className="bg-muted/10 flex flex-col gap-3 border-t py-3 tablet-sm:flex-row tablet-sm:items-center tablet-sm:justify-between">
         <div className="flex items-baseline gap-2">
           <span className="text-muted-foreground text-xs">مبلغ کل سفارش:</span>
-          <span className="text-foreground text-sm font-bold tablet-sm:text-base">
+          <span className="text-foreground text-sm font-vazir-bold tablet-sm:text-base">
             {formatToman(order.totalPrice)}
           </span>
         </div>

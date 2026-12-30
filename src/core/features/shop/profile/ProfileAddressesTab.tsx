@@ -251,7 +251,7 @@ export function ProfileAddressesTab() {
           <div className="bg-primary/10 text-primary mb-4 flex size-16 items-center justify-center rounded-full">
             <MapPin className="size-8" />
           </div>
-          <h3 className="text-foreground text-base font-semibold">
+          <h3 className="text-foreground text-base font-vazir-bold">
             هنوز آدرسی ثبت نکرده‌اید
           </h3>
           <p className="text-muted-foreground mt-1 max-w-sm text-xs tablet-sm:text-sm">
@@ -294,7 +294,7 @@ export function ProfileAddressesTab() {
                       )}
                     </div>
                     <div>
-                      <CardTitle className="text-foreground text-sm font-semibold tablet-sm:text-base">
+                      <CardTitle className="text-foreground text-sm font-vazir-bold tablet-sm:text-base">
                         {address.title}
                       </CardTitle>
                       <p className="text-muted-foreground text-xs">

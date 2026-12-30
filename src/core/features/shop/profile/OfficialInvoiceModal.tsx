@@ -130,7 +130,7 @@ export function OfficialInvoiceModal({
         {/* Modal Header & Download Action */}
         <DialogHeader className="border-b pb-4 flex flex-row items-center justify-between gap-3 text-right">
           <div>
-            <DialogTitle className="text-base tablet-sm:text-lg font-bold flex items-center gap-2">
+            <DialogTitle className="text-base tablet-sm:text-lg font-vazir-bold flex items-center gap-2">
               <FileText className="size-5 text-primary" aria-hidden="true" />
               <span>فاکتور رسمی سفارش {order.orderNumber}</span>
             </DialogTitle>
@@ -180,7 +180,7 @@ export function OfficialInvoiceModal({
                 <p className="text-xs text-neutral-600">
                   شرکت توسعه تجارت الکترونیک سرو پایدار (سهامی خاص)
                 </p>
-                <h3 className="text-sm tablet-sm:text-base font-bold text-neutral-800 pt-1">
+                <h3 className="text-sm tablet-sm:text-base font-vazir-bold text-neutral-800 pt-1">
                   صورتحساب رسمی فروش کالا و خدمات
                 </h3>
               </div>
@@ -188,7 +188,7 @@ export function OfficialInvoiceModal({
               <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 tablet-sm:min-w-[230px] space-y-1.5 text-neutral-700">
                 <div className="flex justify-between">
                   <span className="font-medium text-neutral-500">شماره سفارش:</span>
-                  <span className="font-mono font-bold text-neutral-900">
+                  <span className="font-mono font-vazir-bold text-neutral-900">
                     {order.orderNumber}
                   </span>
                 </div>
@@ -202,7 +202,7 @@ export function OfficialInvoiceModal({
                   <span className="font-medium text-neutral-500">وضعیت پرداخت:</span>
                   <Badge
                     variant="outline"
-                    className="border-emerald-600 text-emerald-800 bg-emerald-50 text-[11px] font-semibold gap-1"
+                    className="border-emerald-600 text-emerald-800 bg-emerald-50 text-[11px] font-vazir-bold gap-1"
                   >
                     <CheckCircle2 className="size-3" aria-hidden="true" />
                     پرداخت شده
@@ -216,13 +216,13 @@ export function OfficialInvoiceModal({
           <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
             {/* Seller */}
             <div className="rounded-xl border border-neutral-200 p-3.5 space-y-2 bg-neutral-50/50">
-              <h4 className="font-bold text-neutral-900 border-b border-neutral-200 pb-1.5 text-xs tablet-sm:text-sm">
+              <h4 className="font-vazir-bold text-neutral-900 border-b border-neutral-200 pb-1.5 text-xs tablet-sm:text-sm">
                 مشخصات فروشنده
               </h4>
               <div className="grid grid-cols-2 gap-y-1.5 text-neutral-700 text-[11px] tablet-sm:text-xs">
                 <div>
                   <span className="text-neutral-500">فروشنده: </span>
-                  <span className="font-semibold">فروشگاه آنلاین سرو</span>
+                  <span className="font-vazir-bold">فروشگاه آنلاین سرو</span>
                 </div>
                 <div>
                   <span className="text-neutral-500">شناسه ملی: </span>
@@ -249,13 +249,13 @@ export function OfficialInvoiceModal({
 
             {/* Buyer */}
             <div className="rounded-xl border border-neutral-200 p-3.5 space-y-2 bg-neutral-50/50">
-              <h4 className="font-bold text-neutral-900 border-b border-neutral-200 pb-1.5 text-xs tablet-sm:text-sm">
+              <h4 className="font-vazir-bold text-neutral-900 border-b border-neutral-200 pb-1.5 text-xs tablet-sm:text-sm">
                 مشخصات خریدار
               </h4>
               <div className="grid grid-cols-2 gap-y-1.5 text-neutral-700 text-[11px] tablet-sm:text-xs">
                 <div>
                   <span className="text-neutral-500">تحویل‌گیرنده: </span>
-                  <span className="font-semibold">
+                  <span className="font-vazir-bold">
                     {order.customerName || "سارا احمدی"}
                   </span>
                 </div>
@@ -292,7 +292,7 @@ export function OfficialInvoiceModal({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-right text-xs">
               <thead>
-                <tr className="border-y-2 border-neutral-900 bg-neutral-100 font-bold text-neutral-900">
+                <tr className="border-y-2 border-neutral-900 bg-neutral-100 font-vazir-bold text-neutral-900">
                   <th className="py-2.5 px-3 w-10 text-center">ردیف</th>
                   <th className="py-2.5 px-3">شرح کالا یا خدمات</th>
                   <th className="py-2.5 px-3 w-14 text-center">تعداد</th>
@@ -310,14 +310,14 @@ export function OfficialInvoiceModal({
                         {toPersianNum(index + 1)}
                       </td>
                       <td className="py-2.5 px-3">
-                        <p className="font-semibold">{item.title}</p>
+                        <p className="font-vazir-bold">{item.title}</p>
                         {item.variantTitle && (
                           <p className="text-[11px] text-neutral-500">
                             {item.variantTitle}
                           </p>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-semibold">
+                      <td className="py-2.5 px-3 text-center font-mono font-vazir-bold">
                         {toPersianNum(item.quantity)}
                       </td>
                       <td className="py-2.5 px-3 text-left font-mono">
@@ -326,7 +326,7 @@ export function OfficialInvoiceModal({
                       <td className="py-2.5 px-3 text-left font-mono text-neutral-500">
                         {toPersianNum(0)}
                       </td>
-                      <td className="py-2.5 px-3 text-left font-mono font-bold">
+                      <td className="py-2.5 px-3 text-left font-mono font-vazir-bold">
                         {toPersianNum(lineTotal.toLocaleString("fa-IR"))}
                       </td>
                     </tr>
@@ -339,7 +339,7 @@ export function OfficialInvoiceModal({
           {/* Financial Totals */}
           <div className="border-t-2 border-neutral-900 pt-4 flex flex-col tablet-sm:flex-row justify-between gap-4">
             <div className="space-y-1.5 text-neutral-600 tablet-sm:max-w-md text-[11px]">
-              <p className="font-bold text-neutral-800 text-xs">توضیحات و شرایط فروش:</p>
+              <p className="font-vazir-bold text-neutral-800 text-xs">توضیحات و شرایط فروش:</p>
               <p className="leading-relaxed">
                 این فاکتور رسمی به صورت الکترونیکی صادر شده و طبق مقررات قانون تجارت
                 الکترونیک دارای ارزش قانونی است.
@@ -373,7 +373,7 @@ export function OfficialInvoiceModal({
                 <span className="font-mono">{toPersianNum(0)} تومان</span>
               </div>
 
-              <div className="flex justify-between items-center border-t-2 border-neutral-900 pt-2 text-xs tablet-sm:text-sm font-bold text-neutral-900">
+              <div className="flex justify-between items-center border-t-2 border-neutral-900 pt-2 text-xs tablet-sm:text-sm font-vazir-bold text-neutral-900">
                 <span>مبلغ کل پرداختی:</span>
                 <span className="font-mono text-sm tablet-sm:text-base font-black text-primary">
                   {formatToman(finalTotal)}
@@ -385,13 +385,13 @@ export function OfficialInvoiceModal({
           {/* Signatures */}
           <div className="mt-8 grid grid-cols-2 gap-6 border-t border-neutral-200 pt-6 text-center text-xs text-neutral-600">
             <div className="space-y-6">
-              <p className="font-bold text-neutral-800">مهر و امضای فروشنده</p>
+              <p className="font-vazir-bold text-neutral-800">مهر و امضای فروشنده</p>
               <div className="mx-auto flex h-14 w-32 items-center justify-center rounded-xl border border-dashed border-neutral-300 text-[10px] text-neutral-400">
                 محل مهر رسمی شرکت
               </div>
             </div>
             <div className="space-y-6">
-              <p className="font-bold text-neutral-800">امضای خریدار / تحویل‌گیرنده</p>
+              <p className="font-vazir-bold text-neutral-800">امضای خریدار / تحویل‌گیرنده</p>
               <div className="mx-auto flex h-14 w-32 items-center justify-center rounded-xl border border-dashed border-neutral-300 text-[10px] text-neutral-400">
                 امضاء و اثر انگشت
               </div>
