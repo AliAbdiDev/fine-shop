@@ -9,18 +9,19 @@ Single source of truth for AI agents in this repo. Detailed domain rules live in
 - **Data/State**: TanStack Query v5, `axios` (`src/core/services/configs/fetcher/`), Zustand + `auto-zustand-selectors-hook`, `nuqs`
 - **Forms/Validation**: `react-hook-form`, `@hookform/resolvers`, Zod
 - **Tables/Virtual**: `@tanstack/react-table`, `@tanstack/react-virtual`
-- **Type Guards**: `@sindresorhus/is` v8 (skill: `~/.gemini/config/skills/sindresorhus-is/SKILL.md`)
+- **Type Guards**: `@sindresorhus/is` v8 (use the `sindresorhus-is` skill when installed)
 - **Mocking/Testing/PM**: MSW (`src/instrumentation.ts` when `NEXT_PUBLIC_API_MOCKING=true`), Vitest (`vitest.config.ts`, `node` env, `src/**/*.test.ts`), `pnpm`
 
 ## 2. Directory Map
-- `public/`: static assets, MSW `mockServiceWorker.js` | `scripts/`: shell & maintenance scripts
+- `spec/`: local drop folder for feature specs (contents gitignored except `spec/README.md`) | `public/`: static assets, MSW `mockServiceWorker.js` | `scripts/`: shell & maintenance scripts
 - `src/app/`: `(shop)/` (`/`, `/shop`, `/shop/[slug]`, `/shop/category/[slug]`, `/cart`, `/profile/*`), `admin/` (`/admin/products`, `/admin/products/create-update`, `/admin/users`, `/admin/profile`), `signin/` (`/signin`, `/signin/verify`), `globals.css`, `layout.tsx`
-- `src/core/`: `components/` (`ui/`, `custom/{layout,modal-drawer,table}/`), `constants/` (`breakpoints.{json,ts}`, `misc.ts`, `product-attribute-colors.ts`), `contracts/` (`product/`), `features/` (`admin/`, `shop/`, `signin/`), `hooks/`, `mocks/`, `services/` (`configs/`, `domains/`, `shared/`, `error-messages.ts`), `states/` (`auth.tsx`, `breadcrumb.ts`, `cart.ts`), `types/`, `utils/`, `validation-schema/`
+- `src/core/`: `components/` (`ui/`, `custom/{layout,modal-drawer,table}/`), `constants/` (`breakpoints.{json,ts}`, `misc.ts`, `product-attribute-colors.ts`), `contracts/` (`address/`, `cart/`, `category/`, `product/`, `user/`), `features/` (`admin/`, `shop/`, `signin/`), `hooks/`, `mocks/`, `services/` (`configs/`, `domains/{auth,cart,categories,products,profile,users}/`, `shared/`, `error-messages.ts`), `states/` (`auth.tsx`, `breadcrumb.ts`, `cart.ts`), `types/`, `utils/`, `validation-schema/`
+- `src/lib/`: `image-optimizer/` (client/server image optimization pipeline + unit tests)
 - `src/instrumentation.ts`, `src/proxy.ts` | Root: `components.json`, `eslint.config.mjs`, `next.config.ts`, `package.json`, `tsconfig.json`, `vitest.config.ts`
 
 ## 3. Commands (`pnpm`)
 - `dev` (sync breakpoints + typegen/tsc + Turbopack) | `typegen` (route types + `tsc --noEmit`) | `check` (`tsc --noEmit`) | `lint` (ESLint)
-- `full-check` (breakpoints-check + `tsc` + ESLint) | `build` (sync breakpoints + typegen + `tsc` + `next build`)
+- `full-check` (breakpoints-check + `tsc` + ESLint) | `verify` (`full-check` + Vitest) | `build` (sync breakpoints + typegen + `tsc` + `next build`)
 - `breakpoints-sync` / `breakpoints-check` (generate / verify `src/app/breakpoints.generated.css`)
 - `mock-sync` / `mock-init` (sync MSW schema / re-init `public/mockServiceWorker.js`) | `test` / `test-watch` (Vitest)
 
@@ -43,8 +44,18 @@ Single source of truth for AI agents in this repo. Detailed domain rules live in
 - `context7-docs.md` (`model_decision`): Context7 MCP workflow and token-saving rules for package docs.
 - `ram-cpu-auditor-invariant.md` (`model_decision`): Next.js RAM/CPU audit invariants.
 
-## 6. On-Demand Skills (`.agents/skills/`)
+## 6. On-Demand Skills (`.agents/skills/`) & Agents (`.agents/agents/`)
+- `fine-shop-engineer` (`.agents/agents/fine-shop-engineer.md`): bounded single-slice dev/maintenance specialist (`live-map.mjs` + `verify-task.mjs` + dev hooks).
+- `fine-shop-engineer-intro`: manual concise introduction card for `fine-shop-engineer` (`.agents/skills/fine-shop-engineer-intro/SKILL.md`).
 - `spec-harness`: gated 6-doc Persian spec/task generator + validator (`.agents/skills/spec-harness/SKILL.md`).
+- `spec-to-code-harness`: approved spec -> frontend vertical slice execution + `check-fe-slice.mjs` (`.agents/skills/spec-to-code-harness/SKILL.md`).
+- `gh-issue-projector`: finalized specs -> ephemeral `.tmp/gh-issue-<slug>.md` draft (`.agents/skills/gh-issue-projector/SKILL.md`).
+- `draft-gh-issue`: slash-command wrapper invoking `gh-issue-projector` (`.agents/skills/draft-gh-issue/SKILL.md`).
+- `nextjs-ram-cpu-auditor`: read-only Next.js server RAM/CPU diagnostic matrix (`.agents/skills/nextjs-ram-cpu-auditor/SKILL.md`).
+- `audit-ram-cpu`: slash-command runbook activating baseline snapshot + read-only audit hooks (`.agents/skills/audit-ram-cpu/SKILL.md`).
+- `shadcn`: shadcn/ui component, registry, and design-system workflow (`.agents/skills/shadcn/SKILL.md`).
+- `migrate-radix-to-base`: Radix UI to Base UI migration reference (`.agents/skills/migrate-radix-to-base/SKILL.md`).
+- `vercel-react-best-practices`: React/Next.js performance optimization rules (`.agents/skills/vercel-react-best-practices/SKILL.md`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

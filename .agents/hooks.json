@@ -31,5 +31,40 @@
         "timeout": 15
       }
     ]
+  },
+  "fine-shop-engineer-guard": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/session-start-dev.mjs",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/pre-invocation-dev.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/guard-dev-pre-tool.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/gate-dev-stop.mjs",
+        "timeout": 15
+      }
+    ]
   }
 }
