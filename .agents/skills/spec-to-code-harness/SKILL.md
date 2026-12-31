@@ -1,8 +1,8 @@
 ---
 name: spec-to-code-harness
 description: >-
-  Reads approved engineering specs (from an Obsidian vault path such as
-  D:\obd\fine-shop\features\<slug> or local docs/features/<slug>), aligns them
+  Reads approved engineering specs (from an external vault path such as
+  <external-vault-path>/features/<slug> or local docs/features/<slug>), aligns them
   with fine-shop's real contracts, architecture, and rules via a mandatory
   Alignment Gate, implements the frontend vertical slice task-by-task, and
   verifies results with deterministic black-box checks. Use when asked to
@@ -17,7 +17,7 @@ description: >-
 
 1. **Reuse Repo Rules, Never Duplicate:** Defer to `AGENTS.md` and `.agents/rules/` (`api-services.md`, `responsive-ui.md`, `feature-architecture.md`, `context7-docs.md`) instead of copying their content into plans or output.
 2. **Scoped Read Budget:** Never scan the whole repository. Read ONLY the target spec files and the exact existing repo slices touched by the feature.
-3. **External Vault Friendly:** Accept an absolute spec folder path (e.g., `D:\obd\fine-shop\features\<slug>`) or local `docs/features/<slug>`. Never copy Obsidian vault files into the repository or modify vault files unless explicitly asked.
+3. **External Vault Friendly:** Accept an absolute spec folder path (e.g., `<external-vault-path>/features/<slug>`) or local `docs/features/<slug>`. Never copy Obsidian vault files into the repository or modify vault files unless explicitly asked.
 4. **English Comments Only:** Every code comment and config annotation must be clear English (never Persian). Keep Persian UX Copy strings strictly in UI/copy constants matching `frontend-tasks.md`.
 5. **No Scope Creep:** Implement only what the approved `FE-xx` tasks and spec require — no extra props, aliases, speculative installs, or unrelated refactors.
 6. **Black-Box Scripts:** Execute `.agents/skills/spec-to-code-harness/scripts/check-fe-slice.mjs` directly (or with `--help`). Never read the script's source code into context.
@@ -28,7 +28,7 @@ description: >-
 1. **Read ONLY relevant spec files:**
    - `frontend-tasks.md` (tasks + UX Copy table)
    - `backend-requirements.md` (endpoint paths, JSON contracts, error/warning codes)
-   - Related domain doc(s) (e.g., `domains/*<domain>*.md`)
+   - Related domain doc(s) (e.g., `domain/<domain>.md` or `domains/*<domain>*.md`)
    - Frontend & Integration sections of `test-tasks.md`
    - Any `adr/` file referenced for non-negotiable frontend constraints
 2. **Inspect ONLY relevant repo paths:**

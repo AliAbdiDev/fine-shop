@@ -23,7 +23,7 @@ description: >-
 - `feature_slug` (required): kebab-case slug corresponding to `features/<feature_slug>/` (for example, `cart`).
 - `repo_blob_base_url` (optional): base GitHub blob URL for links.
   - Detect dynamically from `git remote get-url origin` and the current default branch when running inside the docs repository.
-  - Fall back to `https://github.com/AliAbdiDev/docs-fine-shop/blob/main` if unavailable or if `origin` points to a code repository rather than the docs repository.
+  - If unavailable or if `origin` points to a code repository rather than the docs repository, ask the user for `repo_blob_base_url` (or omit blob links cleanly instead of guessing a hardcoded URL).
 - **User Story & Acceptance Criteria (REQUIRED from the user — HARD GATE):**
   - Never write, invent, guess, paraphrase, or substitute a domain/technical sentence for `## 🎯 یوزر استوری` or `## ✅ معیارهای پذیرش (Acceptance Criteria)`.
   - Only populate the User Story and Acceptance Criteria using the exact product-focused text explicitly provided by the user.

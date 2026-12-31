@@ -8,13 +8,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const HELP_TEXT = `Usage:
-  node .agents/skills/spec-harness/scripts/validate-specs.mjs --feature <slug> --domain <slug> [--adr <filename>]
+  node .agents/skills/spec-harness/scripts/validate-specs.mjs --feature <slug> --domain <slug> [--adr <filename>] [--docs-root <path>] [--strict]
 
 Options:
-  --feature <slug>   Feature directory slug under docs/features/<slug>/ (required)
-  --domain <slug>    Domain file slug under docs/domain/<slug>.md (required)
-  --adr <filename>   Optional ADR filename under docs/adr/ (or relative path)
-  -h, --help         Show this help message and exit 0
+  --feature <slug>     Feature directory slug under <docs-root>/features/<slug>/ (required)
+  --domain <slug>      Domain file slug under <docs-root>/domain/<slug>.md or <docs-root>/domains/<slug>.md (required)
+  --adr <filename>     Optional ADR filename under <docs-root>/adr/ (or relative/absolute path)
+  --docs-root <path>   Optional docs root directory (defaults to ./docs; supports external vault paths)
+  --strict             Exit non-zero on warnings as well as failures
+  -h, --help           Show this help message and exit 0
 `;
 
 const PLACEHOLDER_CHECKS = [
@@ -47,11 +49,13 @@ const TEST_SECTIONS = [
 ];
 
 function parseArgs(argv) {
-  const args = { feature: null, domain: null, adr: null, help: false };
+  const args = { feature: null, domain: null, adr: null, docsRoot: null, strict: false, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '-h' || token === '--help') {
       args.help = true;
+    } else if (token === '--strict') {
+      args.strict = true;
     } else if (token === '--feature') {
       args.feature = argv[++i] ?? null;
     } else if (token.startsWith('--feature=')) {
@@ -64,6 +68,10 @@ function parseArgs(argv) {
       args.adr = argv[++i] ?? null;
     } else if (token.startsWith('--adr=')) {
       args.adr = token.slice('--adr='.length) || null;
+    } else if (token === '--docs-root') {
+      args.docsRoot = argv[++i] ?? null;
+    } else if (token.startsWith('--docs-root=')) {
+      args.docsRoot = token.slice('--docs-root='.length) || null;
     } else {
       throw new Error(`Unknown argument: ${token}`);
     }
@@ -71,20 +79,110 @@ function parseArgs(argv) {
   return args;
 }
 
-function toDisplayPath(cwd, filePath) {
-  return path.relative(cwd, filePath).split(path.sep).join('/');
+function toDisplayPath(baseDir, filePath) {
+  const rel = path.relative(baseDir, filePath);
+  if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) {
+    return rel.split(path.sep).join('/');
+  }
+  return filePath.split(path.sep).join('/');
 }
 
-function resolveAdrPath(cwd, adrArg) {
+function resolveAdrPath(cwd, docsRoot, adrArg) {
+  if (path.isAbsolute(adrArg)) {
+    return path.resolve(adrArg);
+  }
   const normalized = adrArg.replace(/\\/g, '/');
   if (normalized.startsWith('docs/')) {
     return path.resolve(cwd, normalized);
   }
-  return path.resolve(cwd, 'docs', 'adr', normalized);
+  return path.resolve(docsRoot, 'adr', normalized);
+}
+
+function resolveDomainPath(docsRoot, domainSlug) {
+  const singular = path.resolve(docsRoot, 'domain', `${domainSlug}.md`);
+  const plural = path.resolve(docsRoot, 'domains', `${domainSlug}.md`);
+  if (fs.existsSync(singular)) return singular;
+  if (fs.existsSync(plural)) return plural;
+  return singular;
 }
 
 function recordError(errors, fileLabel, reason) {
   errors.push(`[FAIL] ${fileLabel}: ${reason}`);
+}
+
+function recordWarning(warnings, fileLabel, reason) {
+  warnings.push(`[WARN] ${fileLabel}: ${reason}`);
+}
+
+function stripFrontmatter(content) {
+  return content.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+}
+
+const PERSIAN_CHAR_RE = /[\u0600-\u06FF]/;
+const TASK_BULLET_RE = /^\s*-\s+(?:\[[ xX]\]\s+|\*\*تسک\s+\[[A-Z]+-\d+\]:?\*\*|\*\*\[[A-Z]+-\d+\]\*\*)/;
+
+function checkRequiredAny(errors, fileLabel, content, alternatives, kindLabel) {
+  if (!alternatives.some((item) => content.includes(item))) {
+    recordError(errors, fileLabel, `Missing mandatory ${kindLabel} (one of: ${alternatives.map((a) => `"${a}"`).join(' | ')})`);
+  }
+}
+
+function checkRtlAndSpacing(warnings, fileLabel, content) {
+  const body = stripFrontmatter(stripCodeFences(content));
+  const lines = body.split(/\r?\n/);
+  let rtlViolations = 0;
+  let spacingViolations = 0;
+  let prevWasListItem = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+
+    if (!trimmed) {
+      prevWasListItem = false;
+      continue;
+    }
+
+    const isHorizontalRule = /^([-*_])\1{2,}$/.test(trimmed);
+    const isTableSep = /^\|[\s:|-]+\|$/.test(trimmed);
+    const isHtmlLine = /^<\/?[a-zA-Z][^>]*>$/.test(trimmed);
+    if (isHorizontalRule || isTableSep || isHtmlLine) {
+      prevWasListItem = false;
+      continue;
+    }
+
+    const isListItem = /^(?:[-*+]|\d+\.)\s+/.test(trimmed);
+    if (isListItem && prevWasListItem) {
+      spacingViolations += 1;
+    }
+    prevWasListItem = isListItem;
+
+    // Strip markdown prefixes before inspecting the first visible token.
+    let probe = trimmed
+      .replace(/^#{1,6}\s+/, '')
+      .replace(/^>\s+/, '')
+      .replace(/^(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s+)?/, '')
+      .replace(/^\|+\s*/, '')
+      .replace(/^[*_~`]+/, '')
+      .trim();
+
+    // Skip pure ADR title lines like "001 — ..." and pure link/numeric cells.
+    if (/^\d{3}\s+[—-]/.test(probe) || /^(?:https?:\/\/|\[|—|-|\d+\.?\s*$)/.test(probe)) {
+      continue;
+    }
+
+    const firstChar = probe.charAt(0);
+    if (firstChar && /[A-Za-z]/.test(firstChar) && PERSIAN_CHAR_RE.test(probe)) {
+      rtlViolations += 1;
+    }
+  }
+
+  if (rtlViolations > 0) {
+    recordWarning(warnings, fileLabel, `${rtlViolations} line(s) start with a Latin character in Persian prose (RTL-safety Rule 7)`);
+  }
+  if (spacingViolations > 0) {
+    recordWarning(warnings, fileLabel, `${spacingViolations} consecutive list item(s) lack a blank line separator (Rule 12)`);
+  }
 }
 
 function stripCodeFences(content) {
@@ -112,13 +210,13 @@ function checkTaskOutcomes(errors, fileLabel, content) {
   const taskStarts = [];
 
   for (let i = 0; i < lines.length; i += 1) {
-    if (/^\s*-\s+\[[ xX]\]\s+/.test(lines[i])) {
+    if (TASK_BULLET_RE.test(lines[i])) {
       taskStarts.push(i);
     }
   }
 
   if (taskStarts.length === 0) {
-    recordError(errors, fileLabel, 'No checkbox task items found');
+    recordError(errors, fileLabel, 'No task items found (expected "- **تسک [BE-01]:**" / "- **تسک [FE-01]:**" plain bullets or checkboxes)');
     return;
   }
 
@@ -242,12 +340,13 @@ function main() {
   }
 
   const cwd = process.cwd();
-  const featureDir = path.resolve(cwd, 'docs', 'features', args.feature);
+  const docsRoot = args.docsRoot ? path.resolve(args.docsRoot) : path.resolve(cwd, 'docs');
+  const featureDir = path.resolve(docsRoot, 'features', args.feature);
 
   const targets = [
     {
       key: 'domain',
-      filePath: path.resolve(cwd, 'docs', 'domain', `${args.domain}.md`),
+      filePath: resolveDomainPath(docsRoot, args.domain),
     },
     {
       key: 'backend-requirements',
@@ -270,11 +369,12 @@ function main() {
   if (args.adr) {
     targets.unshift({
       key: 'adr',
-      filePath: resolveAdrPath(cwd, args.adr),
+      filePath: resolveAdrPath(cwd, docsRoot, args.adr),
     });
   }
 
   const errors = [];
+  const warnings = [];
   const loaded = [];
 
   for (const target of targets) {
@@ -291,6 +391,7 @@ function main() {
     const { key, fileLabel, filePath, content } = doc;
 
     checkPlaceholders(errors, fileLabel, content);
+    checkRtlAndSpacing(warnings, fileLabel, content);
 
     if (key === 'adr') {
       if (!/^#\s+/m.test(content)) {
@@ -308,16 +409,25 @@ function main() {
       if (!/^##\s+/m.test(content)) {
         recordError(errors, fileLabel, 'Missing at least one subsection heading ("## ")');
       }
+      if (!content.includes('## ایجاد ذهنیت')) {
+        recordWarning(warnings, fileLabel, 'Missing recommended mental-model section ("## ایجاد ذهنیت")');
+      }
     } else if (key === 'backend-requirements') {
       if (!/^##\s+عملیات\s+/m.test(content)) {
         recordError(errors, fileLabel, 'Missing at least one operation heading ("## عملیات ")');
       }
+      checkRequiredAny(
+        errors,
+        fileLabel,
+        content,
+        ['چه کسی می‌تواند صدا بزند', 'احراز هویت و دسترسی'],
+        'access-rule field',
+      );
       checkRequiredStrings(
         errors,
         fileLabel,
         content,
         [
-          'احراز هویت و دسترسی',
           'ورودی (Request Contract)',
           'قوانین الزامی سرور',
           'خروجی موفق',
@@ -326,6 +436,9 @@ function main() {
         ],
         'field',
       );
+      if (!content.includes('## ایجاد ذهنیت')) {
+        recordWarning(warnings, fileLabel, 'Missing recommended mental-model section ("## ایجاد ذهنیت")');
+      }
     } else if (key === 'backend-tasks') {
       checkRequiredStrings(errors, fileLabel, content, ['## ترتیب پیشنهادی اجرا'], 'heading');
       checkTaskOutcomes(errors, fileLabel, content);
@@ -339,14 +452,21 @@ function main() {
     checkLinksAndDocsPaths(errors, fileLabel, filePath, cwd, content);
   }
 
-  if (errors.length > 0) {
+  for (const line of warnings) {
+    console.warn(line);
+  }
+
+  if (errors.length > 0 || (args.strict && warnings.length > 0)) {
     for (const line of errors) {
       console.error(line);
+    }
+    if (args.strict && errors.length === 0 && warnings.length > 0) {
+      console.error(`[FAIL] cli: --strict mode failed due to ${warnings.length} warning(s).`);
     }
     process.exit(1);
   }
 
-  console.log(`[PASS] Validated ${loaded.length} spec files for feature "${args.feature}" and domain "${args.domain}".`);
+  console.log(`[PASS] Validated ${loaded.length} spec files for feature "${args.feature}" and domain "${args.domain}" (${warnings.length} warning(s)).`);
   process.exit(0);
 }
 

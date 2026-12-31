@@ -5,12 +5,13 @@ import path from "node:path";
 
 const CHECKABLE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".css"]);
 const PERSIAN_OR_ARABIC_RE = /[\u0600-\u06FF]/;
-const RAW_BREAKPOINT_RE = /(?:^|[\s"'`])(?:xs|sm|md|lg|xl|2xl):(?![/])/g;
-const DEEP_RELATIVE_IMPORT_RE = /(?:from\s+|import\s*\(\s*)["'](?:\.\.\/){3,}/g;
-const EXPLICIT_ANY_RE = /:\s*any\b|\bas\s+any\b|<any>/g;
+const RAW_BREAKPOINT_RE = /(?:^|[\s"'`:])(?:max-|min-)?(?:xs|sm|md|lg|xl|2xl):(?![/])/g;
+const DEEP_RELATIVE_IMPORT_RE = /^(?:['"`])(?:\.\.\/){3,}/;
+const EXPLICIT_ANY_RE = /:\s*any\b|\bas\s+any\b|<any>|Array<\s*any\s*>|Promise<\s*any\s*>|Record<[^,>]+,\s*any\s*>|\bany\[\]/g;
 const EMPTY_CATCH_RE = /catch\s*(?:\([^)]*\))?\s*\{\s*\}/g;
 const MANUAL_TYPE_GUARD_RE = /\btypeof\s+\w+\s*===\s*["']|===\s*(?:null|undefined)\b|!==\s*(?:null|undefined)\b/g;
 const CONSOLE_LOG_RE = /\bconsole\.log\s*\(/g;
+const RAW_FONT_BOLD_RE = /(?:^|[\s"'`:])font-bold(?=$|[\s"'`])/g;
 
 function printHelp() {
   console.log(`Usage:
@@ -149,6 +150,40 @@ function tokenizeSource(content, isCss) {
       continue;
     }
 
+    // Skip regex literals in JS/TS so "/" or quotes inside patterns do not desync tokenization.
+    if (
+      !isCss &&
+      ch === "/" &&
+      next !== "/" &&
+      next !== "*" &&
+      /(?:^|[=(,[!:&|?{};]|\breturn|\bcase|\bin|\bof|\bthrow|\btypeof)\s*$/.test(currentCodeLine)
+    ) {
+      let inCharClass = false;
+      currentCodeLine += "/";
+      i += 1;
+      while (i < len && content[i] !== "\n") {
+        const rc = content[i];
+        currentCodeLine += rc;
+        if (rc === "\\" && i + 1 < len) {
+          i += 1;
+          currentCodeLine += content[i];
+        } else if (rc === "[") {
+          inCharClass = true;
+        } else if (rc === "]") {
+          inCharClass = false;
+        } else if (rc === "/" && !inCharClass) {
+          i += 1;
+          while (i < len && /[a-z]/i.test(content[i])) {
+            currentCodeLine += content[i];
+            i += 1;
+          }
+          break;
+        }
+        i += 1;
+      }
+      continue;
+    }
+
     // String or template literal.
     if (ch === "'" || ch === '"' || (!isCss && ch === "`")) {
       const quote = ch;
@@ -226,21 +261,33 @@ function checkFile(absPath, displayPath) {
     }
   }
 
-  // 2. Raw Tailwind breakpoints inside string literals (TS/JS/CSS) or CSS selectors/rules.
+  // 2. Raw Tailwind breakpoints, font-bold reminders, and deep relative imports inside non-comment string literals.
   for (const literal of stringLiterals) {
+    if (isTsOrJs && DEEP_RELATIVE_IMPORT_RE.test(literal.text)) {
+      add("FAIL", literal.line, "path-aliases", "Deep relative import (../../../+) found; use @/core/... or @/...");
+    }
+
     if (literal.text.includes("http://") || literal.text.includes("https://")) {
       continue;
     }
+
     RAW_BREAKPOINT_RE.lastIndex = 0;
     const match = RAW_BREAKPOINT_RE.exec(literal.text);
     if (match) {
-      const matchedToken = match[0].replace(/^[\s"'`]+/, "").trim();
+      const matchedToken = match[0].replace(/^[\s"'`:]+/, "").trim();
       add(
         "FAIL",
         literal.line,
         "semantic-breakpoints",
         `Raw breakpoint "${matchedToken}" found; use semantic breakpoints (mobile-lg:, tablet-sm:, tablet:, laptop:, desktop:, wide:)`,
       );
+    }
+
+    if (!isTestFile) {
+      RAW_FONT_BOLD_RE.lastIndex = 0;
+      if (RAW_FONT_BOLD_RE.test(literal.text)) {
+        add("WARN", literal.line, "font-vazir-bold", 'Use "font-vazir-bold" instead of "font-bold" per AGENTS.md Rule 10');
+      }
     }
   }
 
@@ -265,17 +312,7 @@ function checkFile(absPath, displayPath) {
       }
     }
 
-    // 4. Deep relative imports (check raw non-comment lines so string paths are visible).
-    const rawLines = content.split(/\r?\n/);
-    for (let idx = 0; idx < rawLines.length; idx += 1) {
-      const raw = rawLines[idx];
-      DEEP_RELATIVE_IMPORT_RE.lastIndex = 0;
-      if (DEEP_RELATIVE_IMPORT_RE.test(raw)) {
-        add("FAIL", idx + 1, "path-aliases", "Deep relative import (../../../+) found; use @/core/... or @/...");
-      }
-    }
-
-    // 5. Empty catch blocks (across joined stripped code to catch multi-line empty catches).
+    // 4. Empty catch blocks (across joined stripped code to catch multi-line empty catches).
     const joinedCode = codeLines.map((c) => c.text).join("\n");
     EMPTY_CATCH_RE.lastIndex = 0;
     let catchMatch;

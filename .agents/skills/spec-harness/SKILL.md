@@ -97,11 +97,15 @@ Generate files one by one in this exact order. Before writing each file, read ON
 6. **Test Tasks (Both Sides)** -> `docs/features/<feature-slug>/test-tasks.md` (template: `templates/test-tasks.md`)
 
 ### Phase 3: Deterministic Verification Gate
-Run the validator as a black box (do NOT read its source):
+Run the validator as a black box (use `--help` if flags are needed; do NOT read its source). Pass `--docs-root <path>` when specs live in an external vault (e.g. Obsidian), and optionally `--strict` to fail on warnings (`RTL`, list blank lines, `## ایجاد ذهنیت`):
 
 ```bash
-node .agents/skills/spec-harness/scripts/validate-specs.mjs --feature <feature-slug> --domain <domain-slug> [--adr <adr-filename>]
+node .agents/skills/spec-harness/scripts/validate-specs.mjs --feature <feature-slug> --domain <domain-slug> [--adr <adr-filename>] [--docs-root <path>] [--strict]
 ```
 
-- If exit code is non-zero, read ONLY the reported `[FAIL]` lines, fix ONLY the failing file(s), and re-run (max 2 retries).
+Validator contract summary:
+- Plain bullet tasks (`- **تسک [BE-01]:**`, `- **تسک [FE-01]:**`) are expected per Rule 6, each containing `معیار تحقق`.
+- `backend-requirements.md` must include `چه کسی می‌تواند صدا بزند` (or legacy `احراز هویت و دسترسی`) plus request/invariant/response/error/boundary fields.
+- Domain file lookup checks `<docs-root>/domain/<slug>.md` first and falls back to `<docs-root>/domains/<slug>.md`.
+- If exit code is non-zero, read ONLY the reported `[FAIL]` (and `[WARN]` in `--strict` mode) lines, fix ONLY the failing file(s), and re-run (max 2 retries).
 - Finish with a compact Persian summary table listing each created/updated file path and the validator status (`PASS`).
