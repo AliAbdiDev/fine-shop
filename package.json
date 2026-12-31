@@ -6,6 +6,7 @@
     "dev": "node scripts/sync-breakpoints.mjs && next typegen && tsc --noEmit && next dev --turbopack",
     "typegen": "next typegen && tsc --noEmit",
     "full-check": "node scripts/sync-breakpoints.mjs --check && tsc --noEmit && eslint",
+    "verify": "node scripts/sync-breakpoints.mjs --check && tsc --noEmit && eslint && vitest run",
     "check": "tsc --noEmit",
     "lint": "eslint",
     "build": "node scripts/sync-breakpoints.mjs && next typegen && tsc --noEmit && next build",

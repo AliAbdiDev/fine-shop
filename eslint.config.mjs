@@ -6,7 +6,7 @@ import eslintPluginImport from "eslint-plugin-import";
 import unusedImports from "eslint-plugin-unused-imports";
 
 const config = [
-  { ignores: [".next/**", "out/**", "build/**", "next-env.d.ts"] },
+  { ignores: [".next/**", "out/**", "build/**", "next-env.d.ts", ".agents/**", ".tmp/**"] },
   js.configs.recommended,
   ...nextVitals,
   ...nextTs,
@@ -70,7 +70,19 @@ const config = [
           zones: [
             // ====================  Core ====================
             {
-              target: "./src/core/*",
+              target: [
+                "./src/core/*",
+                "./src/core/components/**",
+                "./src/core/constants/**",
+                "./src/core/contracts/**",
+                "./src/core/hooks/**",
+                "./src/core/mocks/**",
+                "./src/core/services/**",
+                "./src/core/states/**",
+                "./src/core/types/**",
+                "./src/core/utils/**",
+                "./src/core/validation-schema/**",
+              ],
               from: "./src/core/features/**",
               message: "Core layer cannot import from features.",
             },

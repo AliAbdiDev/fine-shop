@@ -44,3 +44,7 @@ git-report.txt
 /portable-output
 
 .tmp/
+.agents/reports/ram-cpu/
+.agents/reports/dev/
+spec/*
+!spec/README.md
