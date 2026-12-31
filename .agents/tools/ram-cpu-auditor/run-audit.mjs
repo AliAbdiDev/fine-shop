@@ -19,6 +19,7 @@ const PERF_REPORT_PATH = path.join(REPORT_DIR, 'perf-report.json');
 const PROFILE_SUMMARY_PATH = path.join(REPORT_DIR, 'profile-summary.json');
 
 const APP_HOST = '127.0.0.1';
+const PROBE_HOST = '127.0.0.1';
 const APP_PORT = Number.parseInt(process.env.AUDIT_APP_PORT || '3099', 10);
 const PROBE_PORT = Number.parseInt(process.env.PERF_PROBE_PORT || '49999', 10);
 const PROFILE_APP_PORT = APP_PORT + 1;
@@ -259,8 +260,6 @@ async function fetchMetrics(probePort) {
   }
   return JSON.parse(res.body);
 }
-
-const PROBE_HOST = '127.0.0.1';
 
 async function waitForServerReady(appPort, probePort, childState) {
   const deadline = Date.now() + SERVER_READY_TIMEOUT_MS;
@@ -760,13 +759,20 @@ async function main() {
       fatalExitCode = 1;
     }
   } finally {
+    // Capture exit code before forced teardown so Windows taskkill does not masquerade as a crash.
+    if (
+      serverState &&
+      serverState.exited &&
+      typeof serverState.exitCode === 'number' &&
+      serverState.exitCode !== 0 &&
+      fatalExitCode === 0
+    ) {
+      fatalExitCode = serverState.exitCode;
+    }
     await terminateProcessTree(serverState);
   }
 
-  const exitCode =
-    serverState && typeof serverState.exitCode === 'number' && serverState.exitCode !== 0 && fatalExitCode === 0
-      ? serverState.exitCode
-      : fatalExitCode;
+  const exitCode = fatalExitCode;
 
   const wave1ToWave2HeapMB =
     metrics.afterWave1 && metrics.afterWave2

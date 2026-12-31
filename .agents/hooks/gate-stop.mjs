@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 
-import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DEFAULT_REPO_ROOT = path.resolve(__dirname, '..', '..');
+import {
+  BASELINE_FILE_NAME,
+  LOCK_FILE_NAME,
+  emit,
+  getAuditWorkspaceViolations,
+  getRepoRoot,
+  getReportDir,
+  isAuditActive,
+  readStdinJson,
+} from './audit-utils.mjs';
 
 const MAX_REPORT_AGE_MS = 15 * 60 * 1000;
 const REQUIRED_SECTIONS = [
@@ -17,37 +21,6 @@ const REQUIRED_SECTIONS = [
   'Verified Root Causes',
   'Proposed Patches',
 ];
-
-function readStdinJson() {
-  try {
-    const raw = fs.readFileSync(0, 'utf8').trim();
-    if (!raw) return {};
-    return JSON.parse(raw);
-  } catch {
-    return {};
-  }
-}
-
-function getRepoRoot(payload) {
-  if (Array.isArray(payload.workspacePaths) && payload.workspacePaths[0]) {
-    return path.resolve(payload.workspacePaths[0]);
-  }
-  if (typeof payload.cwd === 'string' && payload.cwd.trim()) {
-    return path.resolve(payload.cwd);
-  }
-  return DEFAULT_REPO_ROOT;
-}
-
-function isAuditActive(payload, repoRoot) {
-  if (payload.agentName === 'nextjs-ram-cpu-auditor') return true;
-  if (process.env.AGY_AGENT === 'nextjs-ram-cpu-auditor') return true;
-  const lockPath = path.join(repoRoot, '.agents', 'reports', 'ram-cpu', '.audit-active');
-  return fs.existsSync(lockPath);
-}
-
-function emit(result) {
-  process.stdout.write(`${JSON.stringify(result)}\n`);
-}
 
 function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -84,16 +57,17 @@ function main() {
     return;
   }
 
-  // Allow user-initiated cancellation to exit cleanly without looping.
-  if (payload.terminationReason === 'USER_CANCELED') {
+  // Allow user-initiated cancellation or already-continued stop retries to exit without looping.
+  if (payload.terminationReason === 'USER_CANCELED' || payload.continuationActive === true) {
     emit({ decision: 'allow' });
     return;
   }
 
-  const reportDir = path.join(repoRoot, '.agents', 'reports', 'ram-cpu');
+  const reportDir = getReportDir(repoRoot);
   const perfReportPath = path.join(reportDir, 'perf-report.json');
   const latestReportPath = path.join(reportDir, 'latest-report.md');
-  const lockPath = path.join(reportDir, '.audit-active');
+  const lockPath = path.join(reportDir, LOCK_FILE_NAME);
+  const baselinePath = path.join(reportDir, BASELINE_FILE_NAME);
 
   const failures = [];
   let report = null;
@@ -162,25 +136,16 @@ function main() {
     }
   }
 
-  // Gate 4: git diff --name-only shows zero modified files outside .agents/.
+  // Gate 4: Zero new/changed files (staged, unstaged, or untracked) outside .agents/reports/ram-cpu/.
   try {
-    const diffOutput = execFileSync('git', ['diff', '--name-only'], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    const outsideFiles = diffOutput
-      .split(/\r?\n/)
-      .map((line) => line.trim().replace(/\\/g, '/'))
-      .filter((line) => line.length > 0 && !line.startsWith('.agents/'));
-
-    if (outsideFiles.length > 0) {
+    const violations = getAuditWorkspaceViolations(repoRoot);
+    if (violations.length > 0) {
       failures.push(
-        `Gate 4 failed: git diff --name-only reports modified file(s) outside .agents/: ${outsideFiles.slice(0, 10).join(', ')}.`,
+        `Gate 4 failed: Detected workspace change(s) outside .agents/reports/ram-cpu/: ${violations.slice(0, 10).join(', ')}.`,
       );
     }
   } catch (err) {
-    failures.push(`Gate 4 failed: Could not run git diff --name-only (${err.message}).`);
+    failures.push(`Gate 4 failed: Could not inspect git status (${err.message}).`);
   }
 
   if (failures.length > 0) {
@@ -192,12 +157,14 @@ function main() {
     return;
   }
 
-  // Remove the session lock only after all 4 contract gates pass.
-  if (fs.existsSync(lockPath)) {
-    try {
-      fs.unlinkSync(lockPath);
-    } catch {
-      // Ignore cleanup errors if the lock file was already removed.
+  // Remove the session lock and baseline snapshot only after all 4 contract gates pass.
+  for (const cleanupPath of [lockPath, baselinePath]) {
+    if (fs.existsSync(cleanupPath)) {
+      try {
+        fs.unlinkSync(cleanupPath);
+      } catch {
+        // Ignore cleanup errors if the file was already removed.
+      }
     }
   }
 
