@@ -18,6 +18,10 @@ const makeQueryClient = () =>
         retry: 1,
         refetchOnWindowFocus: false,
       },
+      mutations: {
+        // Fail fast instead of pausing forever when there is no offline mutation queue UI.
+        networkMode: "always",
+      },
     },
 
     mutationCache: new MutationCache({
